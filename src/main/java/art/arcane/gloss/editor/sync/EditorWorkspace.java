@@ -386,13 +386,13 @@ public final class EditorWorkspace {
     boolean warningsMoved = !listing.warnings().equals(listingWarnings);
     listingWarnings = listing.warnings();
     entries = listing.documents();
-    read = true;
     Delta delta = new Delta(changed, deleted, changedImages, removedImages, null, null);
     if (delta.contentChanged() || warningsMoved) {
       notesDirty = true;
     }
     view = new View(List.copyOf(rows), Collections.unmodifiableMap(bodies), List.copyOf(images),
         Collections.unmodifiableMap(blobs), before.metaHash().isEmpty() ? metaHash() : before.metaHash(), before.notesHash());
+    read = true;
     return delta;
   }
 

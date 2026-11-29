@@ -208,7 +208,8 @@ public final class EditorService implements AutoCloseable {
   /**
    * Reads the workspace again on the file lane and sends what changed; at most one waits at a time. With
    * {@code ifMoved} it first compares file times and reads nothing when none moved. Each change is told as the
-   * server's when Gloss wrote that file (or its folder) lately, else as a file changed outside Gloss.
+   * server's when Gloss wrote that file (or its folder) lately, else as a file changed outside Gloss. The first read
+   * is the baseline the catalog answers from, so it sends nothing.
    */
   private void refresh(boolean ifMoved) {
     EditorApi active = api;
@@ -220,9 +221,10 @@ public final class EditorService implements AutoCloseable {
         refreshQueued.set(false);
         try {
           EditorWorkspace workspace = active.parts().workspace();
-          if (!ifMoved || !workspace.read() || workspace.moved()) {
+          boolean first = !workspace.read();
+          if (!ifMoved || first || workspace.moved()) {
             EditorWorkspace.Delta delta = workspace.refresh();
-            if (delta.contentChanged()) {
+            if (!first && delta.contentChanged()) {
               active.parts().events().publish(EditorCatalogEvents.catalog(delta, this::sourceOf));
             }
           }

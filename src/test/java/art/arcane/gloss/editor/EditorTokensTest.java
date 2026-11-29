@@ -11,7 +11,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -25,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class EditorTokensTest {
   @TempDir
@@ -37,6 +35,12 @@ class EditorTokensTest {
 
   private EditorTokens<EditorScope> tokens() throws IOException {
     return EditorLink.tokens(data, clock, warnings::add);
+  }
+
+  static Path blockWrites(Path store) throws IOException {
+    Files.delete(store);
+    Files.createDirectories(store);
+    return Files.writeString(store.resolve("blocker"), "");
   }
 
   private EditorTokens.Grant<EditorScope> grant(List<String> folders, Duration lifetime) {
@@ -142,15 +146,15 @@ class EditorTokensTest {
     EditorTokens<EditorScope> tokens = tokens();
     EditorTokens.Pairing<EditorScope> pairing = tokens.pair(grant(List.of(), Duration.ofDays(7)));
     String bearer = tokens.exchange(pairing.tokenId(), pairing.secret(), Optional.empty()).getKey();
-    Path folder = data.resolve(EditorLink.TOKENS_PATH).getParent();
-    Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("r-xr-xr-x"));
+    Path store = data.resolve(EditorLink.TOKENS_PATH);
+    Path blocker = blockWrites(store);
     try {
-      assumeFalse(Files.isWritable(folder), "this user writes into read-only folders");
       assertThrows(IOException.class, () -> tokens.revoke(pairing.tokenId()));
       assertEquals(EditorRefusal.Code.TOKEN_REVOKED,
           assertThrows(EditorRefusal.class, () -> tokens.authenticate(bearer)).code());
     } finally {
-      Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwxr-xr-x"));
+      Files.delete(blocker);
+      Files.delete(store);
     }
 
     tokens.expire();

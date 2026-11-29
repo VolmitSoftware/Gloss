@@ -12,7 +12,6 @@ import java.net.URI;
 import java.net.http.HttpRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class EditorServiceTest {
   @TempDir
@@ -63,14 +61,14 @@ class EditorServiceTest {
       String token = server.pair();
       EditorTestServer.Events events = server.events(token);
       assertNotNull(events.next("open", Duration.ofSeconds(5)));
-      Path folder = data.resolve("editor");
-      Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("r-xr-xr-x"));
+      Path store = data.resolve(EditorLink.TOKENS_PATH);
+      Path blocker = EditorTokensTest.blockWrites(store);
       IOException failure;
       try {
-        assumeFalse(Files.isWritable(folder), "this user writes into read-only folders");
         failure = assertThrows(IOException.class, () -> server.service.revoke("all"));
       } finally {
-        Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwxr-xr-x"));
+        Files.delete(blocker);
+        Files.delete(store);
       }
       JsonObject closing = events.next("closing", Duration.ofSeconds(3));
       events.close();
