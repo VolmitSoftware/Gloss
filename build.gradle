@@ -451,7 +451,6 @@ pluginPackaging {
             policyName = 'Gloss'
             taskName = 'universalJar'
             packed = true
-            packedCompactPayload = true
             packedMaximumBootstrapClasses = 127
             packedPayloadOnlyPrefixes = ['assets/mappings/', 'schema/', 'defaults/', 'previews/', 'examples/', 'forge/',
                                          'baselines/', 'proxy-defaults/emoji/', 'proxy-defaults/animations/',
