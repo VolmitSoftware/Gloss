@@ -1,7 +1,6 @@
 import org.gradle.api.tasks.WriteProperties
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
-import art.arcane.volmit.packaging.PackagingMode
 
 buildscript {
     repositories {
@@ -126,10 +125,7 @@ shadowJarTask.configure {
         }
         List<String> segments = relative.tokenize('/')
         String capability = segments[0] == 'common' || segments[0].startsWith('v') ? segments[1] : segments[0]
-        if (!['block', 'scoreboard', 'proxy'].contains(capability)) {
-            return true
-        }
-        return false
+        return !['block', 'scoreboard', 'proxy'].contains(capability)
     }
     destinationDirectory.set(layout.buildDirectory.dir('platform'))
     archiveClassifier.set('bukkit')
@@ -176,7 +172,6 @@ tasks.named('processResources').configure {
 }
 
 tasks.named('compileJava', JavaCompile).configure {
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.debugOptions.debugLevel = 'none'
     options.release.set(25)
@@ -200,7 +195,6 @@ tasks.register('compileSpigotCompatibility', JavaCompile) {
         !dependency.name.startsWith('paper-api-')
     }) + configurations.spigotCompatibility
     destinationDirectory.set(layout.buildDirectory.dir('classes/java/spigotCompatibility'))
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.debugOptions.debugLevel = 'none'
     options.release.set(25)
@@ -454,14 +448,14 @@ pluginPackaging {
     }
     artifacts {
         create('distribution') {
-            packed = true
-            stripDirectories = true
-            stripLocalVariables = true
-            releaseCompression = providers.gradleProperty('compactRelease')
-                .map { String value -> value.toBoolean() }
-                .getOrElse(!PackagingMode.resolve(providers).development())
-            taskName = 'universalJar'
             policyName = 'Gloss'
+            taskName = 'universalJar'
+            packed = true
+            packedCompactPayload = true
+            packedMaximumBootstrapClasses = 127
+            packedPayloadOnlyPrefixes = ['assets/mappings/', 'schema/', 'defaults/', 'previews/', 'examples/', 'forge/',
+                                         'baselines/', 'proxy-defaults/emoji/', 'proxy-defaults/animations/',
+                                         'proxy-defaults/surfaces/', 'proxy-defaults/boards/']
             prunePrefixes = ['art/arcane/volmlib/']
             keepPrefixes = ['art/arcane/volmlib/util/matter/slices/', 'art/arcane/volmlib/nativelib/']
             shrinkRules = [file('packaging/shrink.pro')]
@@ -494,7 +488,6 @@ pluginPackaging {
             ]
         }
         create('bukkit') {
-            taskName = 'shadowJar'
             policyName = 'Gloss'
             intermediate = true
             shrink = false
