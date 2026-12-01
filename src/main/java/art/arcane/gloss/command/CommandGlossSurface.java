@@ -111,6 +111,6 @@ public class CommandGlossSurface {
     }
 
     private SurfaceService surfaces() {
-        return plugin.service(SurfaceService.class);
+        return plugin.runtime().service(SurfaceService.class);
     }
 }

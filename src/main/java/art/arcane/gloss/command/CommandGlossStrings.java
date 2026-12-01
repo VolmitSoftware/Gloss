@@ -38,7 +38,7 @@ public class CommandGlossStrings {
         if (GlossCommandMessages.denied(sender, PERMISSION)) {
             return;
         }
-        StringsService strings = plugin.service(StringsService.class);
+        StringsService strings = plugin.runtime().service(StringsService.class);
         List<String> locales = strings == null ? List.of() : strings.locales();
         DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
         List<String> lines = new ArrayList<>();
@@ -66,7 +66,7 @@ public class CommandGlossStrings {
         if (GlossCommandMessages.denied(sender, PERMISSION)) {
             return;
         }
-        StringsService strings = plugin.service(StringsService.class);
+        StringsService strings = plugin.runtime().service(StringsService.class);
         List<String> missing = strings == null ? List.of() : strings.missing(locale);
         if (missing.isEmpty()) {
             GlossLocalization.sendGlobal(sender, GlossMessages.STRINGS_MISSING_NONE,
@@ -94,7 +94,7 @@ public class CommandGlossStrings {
         if (GlossCommandMessages.denied(sender, RESET_PERMISSION)) {
             return;
         }
-        StringsService strings = plugin.service(StringsService.class);
+        StringsService strings = plugin.runtime().service(StringsService.class);
         GlossCommandMessages.sendResetResult(sender, "strings", name,
             strings == null ? List.of() : strings.resetToDefault(name));
     }
@@ -104,7 +104,7 @@ public class CommandGlossStrings {
         public KList<String> getPossibilities() {
             KList<String> locales = new KList<>();
             Gloss plugin = Gloss.instance;
-            StringsService strings = plugin == null ? null : plugin.service(StringsService.class);
+            StringsService strings = plugin == null ? null : plugin.runtime().service(StringsService.class);
             if (strings != null) {
                 locales.addAll(strings.locales());
             }

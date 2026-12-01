@@ -141,7 +141,7 @@ public final class CommandGlossBehavior {
     }
 
     private BehaviorService service(CommandSender sender) {
-        BehaviorService service = plugin == null ? null : plugin.service(BehaviorService.class);
+        BehaviorService service = plugin == null ? null : plugin.runtime().service(BehaviorService.class);
         if (service == null || !service.enabled()) {
             GlossCommandMessages.send(sender, GlossMessages.BEHAVIORS_OFF);
             return null;

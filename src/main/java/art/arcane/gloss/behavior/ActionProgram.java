@@ -287,7 +287,7 @@ public final class ActionProgram {
         }
 
         private static PendingTimers.Limits timerLimits(Gloss plugin) {
-            GlossConfig config = plugin.cfg();
+            GlossConfig config = plugin.runtime().cfg();
             if (config == null) {
                 return PendingTimers.Limits.DEFAULT;
             }

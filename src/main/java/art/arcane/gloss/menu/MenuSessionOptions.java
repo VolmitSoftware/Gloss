@@ -44,7 +44,7 @@ public record MenuSessionOptions(ApiMenuHandle apiHandle, MenuTransform transfor
         apiHandle,
         transform,
         true,
-        request -> Gloss.instance.getSessionManager().navigateSession(viewer, request),
+        request -> Gloss.instance.runtime().getSessionManager().navigateSession(viewer, request),
         1F,
         args
     );

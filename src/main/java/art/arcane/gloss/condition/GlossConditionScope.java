@@ -33,7 +33,7 @@ public final class GlossConditionScope implements ExprScope {
     public GlossConditionScope(Gloss plugin, GlossConditionContext context) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.context = Objects.requireNonNull(context, "context");
-        this.standardScope = plugin.text().expressionScope(context.viewer());
+        this.standardScope = plugin.runtime().text().expressionScope(context.viewer());
         this.nowMs = System.currentTimeMillis();
     }
 
@@ -195,14 +195,14 @@ public final class GlossConditionScope implements ExprScope {
             case "clientViewDistance" -> (double) player.getClientViewDistance();
             case "gameMode" -> player.getGameMode().name().toLowerCase(Locale.ROOT);
             case "gameModeName" -> NamesService.name(NameCategory.GAME_MODES, player.getGameMode().name());
-            case "groupName" -> NamesService.name(NameCategory.GROUPS, plugin.groups().primaryGroupFor(player).orElse(""));
+            case "groupName" -> NamesService.name(NameCategory.GROUPS, plugin.runtime().groups().primaryGroupFor(player).orElse(""));
             case "locale" -> player.getLocale();
             case "bedrock" -> isBedrock(player);
             case "sneaking" -> player.isSneaking();
             case "sprinting" -> player.isSprinting();
             case "flying" -> player.isFlying();
             case "allowFlight" -> player.getAllowFlight();
-            case "group" -> plugin.groups().primaryGroupFor(player).orElse("");
+            case "group" -> plugin.runtime().groups().primaryGroupFor(player).orElse("");
             default -> null;
         };
     }
@@ -256,7 +256,7 @@ public final class GlossConditionScope implements ExprScope {
     private Object inGroup(List<Object> args) {
         Player player = rolePlayer(args, "inGroup");
         String group = stringArgument(args, 1, "inGroup");
-        return player != null && plugin.groups().primaryGroupFor(player)
+        return player != null && plugin.runtime().groups().primaryGroupFor(player)
             .map(value -> value.equalsIgnoreCase(group))
             .orElse(false);
     }
@@ -298,7 +298,7 @@ public final class GlossConditionScope implements ExprScope {
     }
 
     private boolean isBedrock(Player player) {
-        BedrockService service = plugin.bedrock();
+        BedrockService service = plugin.runtime().bedrock();
         return player != null && service != null && service.isBedrock(player.getUniqueId());
     }
 

@@ -31,7 +31,7 @@ class BedrockAudienceTest {
 
             BedrockPolicy policy = new BedrockPolicy(new BedrockService(BedrockService.Detection.UUID),
                 () -> new GlossConfig.Bedrock("uuid", true, true, true, true, true, true));
-            CharacterizationSupport.setField(plugin, "bedrockPolicy", policy);
+            CharacterizationSupport.setField(plugin.runtime(), "bedrockPolicy", policy);
             assertSame(policy, BedrockPolicy.of(plugin));
         } finally {
             CharacterizationSupport.restoreServer((Server) previousServer);

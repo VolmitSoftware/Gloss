@@ -194,7 +194,7 @@ final class HologramLineRenderer {
     }
 
     private static ItemStack head(Gloss plugin, String name) {
-        PlayerHeadService heads = plugin.playerHeads();
+        PlayerHeadService heads = plugin.runtime().playerHeads();
         String fallback = GlossConfig.current().playerHeads().unknownFallbackItem();
         if (heads == null) {
             return new ItemStack(PlayerHeadItems.fallbackMaterial(fallback));
@@ -212,7 +212,7 @@ final class HologramLineRenderer {
             } else if (icon instanceof ItemStackIconData stack) {
                 resolved = stack.stack().clone();
             } else if (icon instanceof CustomItemIconData custom) {
-                ItemProviderRegistry registry = plugin.getItemProviders();
+                ItemProviderRegistry registry = plugin.runtime().getItemProviders();
                 resolved = registry == null ? null : registry.resolve(custom.provider(), custom.item());
             }
         } catch (MenuIconException | RuntimeException failure) {

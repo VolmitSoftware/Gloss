@@ -49,7 +49,7 @@ class CompositorTitleSlotTest {
         gloss = named(CharacterizationSupport.bareGloss(server), "Gloss");
         GlossConfigFile file = new GlossConfigFile();
         file.normalize();
-        CharacterizationSupport.setField(gloss, "config", GlossConfig.from(file));
+        CharacterizationSupport.setField(gloss.runtime(), "config", GlossConfig.from(file));
         previousGloss = CharacterizationSupport.installGloss(gloss);
         delivery = new CompositorDelivery(gloss);
         viewer = new FakeViewer();

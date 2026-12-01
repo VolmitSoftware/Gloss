@@ -95,7 +95,7 @@ public class TextImageMenuIcon extends MenuIcon<TextImageIconData> {
   private List<Component> createComponents() throws MenuIconException {
     String path = data.requirePath();
     try {
-      Optional<ImageAssets.PreparedImage> prepared = Gloss.instance.getImageAssets().prepared(path);
+      Optional<ImageAssets.PreparedImage> prepared = Gloss.instance.runtime().getImageAssets().prepared(path);
       if (prepared.isEmpty()) {
         return MISSING;
       }

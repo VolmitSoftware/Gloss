@@ -79,7 +79,7 @@ public final class MarkerService implements GlossService, Listener {
     public void enable() {
         registry.reload();
         rebuild(registry.snapshot());
-        plugin.watchdog().register(MarkerDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(MarkerDoc.KIND, this::poll);
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         if (enabled()) {
             startDriver();
@@ -88,7 +88,7 @@ public final class MarkerService implements GlossService, Listener {
 
     @Override
     public void disable() {
-        plugin.watchdog().unregister(MarkerDoc.KIND);
+        plugin.runtime().watchdog().unregister(MarkerDoc.KIND);
         HandlerList.unregisterAll(this);
         stopDriver();
         destroyAll();
@@ -129,7 +129,7 @@ public final class MarkerService implements GlossService, Listener {
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().markers().enabled();
+        return plugin.runtime().cfg().modules().markers().enabled();
     }
 
     @EventHandler
@@ -167,14 +167,14 @@ public final class MarkerService implements GlossService, Listener {
         if (driverTaskId != -1) {
             return;
         }
-        driverTaskId = plugin.scheduler().sr(this::drive, DRIVE_INTERVAL_TICKS);
+        driverTaskId = plugin.runtime().scheduler().sr(this::drive, DRIVE_INTERVAL_TICKS);
     }
 
     private void stopDriver() {
         if (driverTaskId == -1) {
             return;
         }
-        plugin.scheduler().csr(driverTaskId);
+        plugin.runtime().scheduler().csr(driverTaskId);
         driverTaskId = -1;
     }
 
@@ -193,9 +193,9 @@ public final class MarkerService implements GlossService, Listener {
             return;
         }
         List<MarkerCandidate> selected = MarkerSelection.select(candidates(viewer),
-            plugin.cfg().modules().markers().maxPerViewer());
+            plugin.runtime().cfg().modules().markers().maxPerViewer());
         publishWaypoints(viewer, selected);
-        if (plugin.bedrock().isBedrock(viewer)) {
+        if (plugin.runtime().bedrock().isBedrock(viewer)) {
             MarkerRenderer bedrock = renderers.remove(viewer.getUniqueId());
             if (bedrock != null) {
                 bedrock.destroyAll();
@@ -224,7 +224,7 @@ public final class MarkerService implements GlossService, Listener {
             candidate.distance()));
         try {
             String label = candidate.spec().label().isEmpty() ? ""
-                : plugin.text().render(viewer, candidate.spec().label());
+                : plugin.runtime().text().render(viewer, candidate.spec().label());
             double scale = candidate.runtime().scale(GlossConditionScope.viewer(plugin, viewer));
             EdgeIndicatorMath.Indicator indicator = candidate.spec().edge().enabled()
                 ? EdgeIndicatorMath.resolve(eye.getYaw(), eye.getPitch(),
@@ -245,11 +245,11 @@ public final class MarkerService implements GlossService, Listener {
     /** A trail is the viewer's own particle line to the marker, re-walked only when they move. */
     private void renderTrail(Player viewer, MarkerCandidate candidate, Location eye, Location anchor) {
         MarkerSpec.Trail trail = candidate.spec().trail();
-        if (!trail.enabled() || plugin.governor().tier(viewer, VisibilityGovernor.Surface.MARKER,
+        if (!trail.enabled() || plugin.runtime().governor().tier(viewer, VisibilityGovernor.Surface.MARKER,
             candidate.distance() * candidate.distance()) != VisibilityGovernor.Tier.FULL) {
             return;
         }
-        BeamService beams = plugin.service(BeamService.class);
+        BeamService beams = plugin.runtime().service(BeamService.class);
         if (beams == null) {
             return;
         }
@@ -258,7 +258,7 @@ public final class MarkerService implements GlossService, Listener {
     }
 
     private void publishWaypoints(Player viewer, List<MarkerCandidate> selected) {
-        WaypointService waypoints = plugin.service(WaypointService.class);
+        WaypointService waypoints = plugin.runtime().service(WaypointService.class);
         if (waypoints == null) {
             return;
         }
@@ -274,7 +274,7 @@ public final class MarkerService implements GlossService, Listener {
     private List<MarkerCandidate> candidates(Player viewer) {
         World world = viewer.getWorld();
         Location eye = viewer.getEyeLocation();
-        double viewRange = plugin.cfg().modules().markers().viewRange();
+        double viewRange = plugin.runtime().cfg().modules().markers().viewRange();
         ExprScope scope = GlossConditionScope.viewer(plugin, viewer);
         List<MarkerCandidate> candidates = new ArrayList<>();
         MarkerLifetimes lifetime = lifetimes.computeIfAbsent(viewer.getUniqueId(), ignored -> new MarkerLifetimes());
@@ -322,7 +322,7 @@ public final class MarkerService implements GlossService, Listener {
     }
 
     private Location resolve(MarkerAnchor anchor, World world) {
-        return plugin.anchorSnapshots().position(anchor, world);
+        return plugin.runtime().anchorSnapshots().position(anchor, world);
     }
 
     private void forget(UUID viewerId) {
@@ -330,7 +330,7 @@ public final class MarkerService implements GlossService, Listener {
         if (renderer != null) {
             renderer.destroyAll();
         }
-        BeamService beams = plugin.service(BeamService.class);
+        BeamService beams = plugin.runtime().service(BeamService.class);
         if (beams != null) {
             beams.forget(viewerId);
         }

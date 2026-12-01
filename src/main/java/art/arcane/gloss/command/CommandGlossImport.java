@@ -65,7 +65,7 @@ public final class CommandGlossImport {
     closed = true;
     previews.clear();
     if (expiryTask != -1) {
-      plugin.scheduler().car(expiryTask);
+      plugin.runtime().scheduler().car(expiryTask);
       expiryTask = -1;
     }
   }
@@ -160,8 +160,8 @@ public final class CommandGlossImport {
     String identity = sender instanceof Player player ? player.getUniqueId().toString() : sender.getName();
     if (!apply) {
       HoloUiDataImporter importer = new HoloUiDataImporter(plugin.getDataFolder(),
-          new HoloUiDataImporter.Services(plugin.configLoader(), plugin.getProjectTransaction(),
-              plugin.getPersistenceCoordinator()));
+          new HoloUiDataImporter.Services(plugin.runtime().configLoader(), plugin.runtime().getProjectTransaction(),
+              plugin.runtime().getPersistenceCoordinator()));
       HoloUiDataImporter.Plan plan = importer.preview(overwrite);
       if (!plan.sourcePresent()) {
         sendLater(sender, () -> GlossCommandMessages.send(sender, GlossMessages.IMPORT_HOLOUI_MISSING));
@@ -185,7 +185,7 @@ public final class CommandGlossImport {
     }
     HoloUiDataImporter.Result result = preview.importer().apply(preview.plan());
     if (result.applied() && result.backupPath() != null) {
-      SchedulerUtils.runGlobal(plugin, plugin::reloadAll);
+      SchedulerUtils.runGlobal(plugin, () -> plugin.runtime().reloadAll());
     }
     long copied = result.count(HoloUiImportDisposition.COPIED) + result.count(HoloUiImportDisposition.APPROXIMATED);
     long overlaid = result.count(HoloUiImportDisposition.OVERLAID_CONFIG_KEY);
@@ -219,11 +219,11 @@ public final class CommandGlossImport {
   }
 
   private synchronized boolean rememberPreview(String format, String sender, Preview preview) {
-    if (closed || !previews.remember(new PreviewKey(format, sender), preview, plugin.cfg().imports(), System.nanoTime())) {
+    if (closed || !previews.remember(new PreviewKey(format, sender), preview, plugin.runtime().cfg().imports(), System.nanoTime())) {
       return false;
     }
     if (expiryTask == -1) {
-      expiryTask = plugin.scheduler().ar(this::expirePreviews, 20);
+      expiryTask = plugin.runtime().scheduler().ar(this::expirePreviews, 20);
       if (expiryTask == -1) {
         previews.clear();
         return false;
@@ -235,7 +235,7 @@ public final class CommandGlossImport {
   private synchronized void expirePreviews() {
     previews.expire(System.nanoTime());
     if (previews.isEmpty() && expiryTask != -1) {
-      plugin.scheduler().car(expiryTask);
+      plugin.runtime().scheduler().car(expiryTask);
       expiryTask = -1;
     }
   }
@@ -341,8 +341,8 @@ public final class CommandGlossImport {
     try {
       if (!apply) {
         LegacyGlossDataImporter importer = new LegacyGlossDataImporter(plugin.getDataFolder(),
-            new LegacyGlossDataImporter.Services(plugin.configLoader(), plugin.getProjectTransaction(),
-                plugin.getPersistenceCoordinator()));
+            new LegacyGlossDataImporter.Services(plugin.runtime().configLoader(), plugin.runtime().getProjectTransaction(),
+                plugin.runtime().getPersistenceCoordinator()));
         LegacyGlossDataImporter.Plan plan = importer.preview();
         if (!rememberPreview("legacy", identity, new LegacyPreview(importer, plan))) {
           sendLater(sender, () -> GlossCommandMessages.send(sender, GlossMessages.IMPORT_PREVIEW_CAPACITY));
@@ -363,7 +363,7 @@ public final class CommandGlossImport {
       }
       LegacyGlossDataImporter.Result result = preview.importer().apply(preview.plan());
       if (result.backupPath() != null) {
-        SchedulerUtils.runGlobal(plugin, plugin::reloadAll);
+        SchedulerUtils.runGlobal(plugin, () -> plugin.runtime().reloadAll());
       }
       sendLater(sender, () -> {
         GlossCommandMessages.send(sender, GlossMessages.IMPORT_LEGACY_DONE,
@@ -518,7 +518,7 @@ public final class CommandGlossImport {
   }
 
   private static LegacyHologramImportService importer() {
-    return Gloss.instance.getMenuCatalog().legacyImporter();
+    return Gloss.instance.runtime().getMenuCatalog().legacyImporter();
   }
 
   /**
@@ -580,7 +580,7 @@ public final class CommandGlossImport {
     reportDocumentEntries(sender, plan);
     Gloss plugin = Gloss.instance;
     if (plugin != null && !applied.isEmpty()) {
-      plugin.publishEditorSyncRuntime(DocumentImportService.kindsOf(applied), false);
+      plugin.runtime().publishEditorSyncRuntime(DocumentImportService.kindsOf(applied), false);
     }
   }
 
@@ -611,13 +611,13 @@ public final class CommandGlossImport {
     Gloss plugin = Gloss.instance;
     Path data = plugin.getDataFolder().toPath().toAbsolutePath().normalize();
     return new DocumentImportService(data.getParent().getParent(),
-        data, plugin.getProjectTransaction(),
-        plugin.getPersistenceCoordinator(), this::recordHistory);
+        data, plugin.runtime().getProjectTransaction(),
+        plugin.runtime().getPersistenceCoordinator(), this::recordHistory);
   }
 
   private void recordHistory(String kind, String id, byte[] content, String source) {
     Gloss plugin = Gloss.instance;
-    HistoryService history = plugin == null ? null : plugin.service(HistoryService.class);
+    HistoryService history = plugin == null ? null : plugin.runtime().service(HistoryService.class);
     if (history != null) {
       history.record(kind, id, content, source);
     }
@@ -643,7 +643,7 @@ public final class CommandGlossImport {
   }
 
   private static void send(CommandSender sender, TextKey key, MessageArgs arguments) {
-    Gloss.instance.getLocalization().send(sender, key, arguments);
+    Gloss.instance.runtime().getLocalization().send(sender, key, arguments);
   }
 
   private static Throwable rootCause(Throwable failure) {

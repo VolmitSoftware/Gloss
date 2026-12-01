@@ -31,9 +31,9 @@ final class ChatListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        ChannelService channels = plugin.service(ChannelService.class);
+        ChannelService channels = plugin.runtime().service(ChannelService.class);
         if (channels == null || !channels.active()) {
-            event.setMessage(plugin.text().chat(event.getPlayer(), event.getMessage()));
+            event.setMessage(plugin.runtime().text().chat(event.getPlayer(), event.getMessage()));
             return;
         }
         SpigotChatSink sink = new SpigotChatSink(channels, event.getPlayer());
@@ -59,11 +59,11 @@ final class ChatListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMonitor(AsyncPlayerChatEvent event) {
-        ChannelService channels = plugin.service(ChannelService.class);
+        ChannelService channels = plugin.runtime().service(ChannelService.class);
         if (channels != null && channels.active()) {
             return;
         }
-        plugin.chat().dispatchHooks(event.getPlayer(), event.getMessage());
+        plugin.runtime().chat().dispatchHooks(event.getPlayer(), event.getMessage());
     }
 
     private static void retainRecipients(AsyncPlayerChatEvent event, List<Player> viewers) {

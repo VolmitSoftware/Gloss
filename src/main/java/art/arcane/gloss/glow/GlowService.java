@@ -104,8 +104,8 @@ public final class GlowService implements GlossService, Listener {
             registered = PacketEvents.getAPI().getEventManager().registerListener(listener);
         }
         if (sweepTaskId == -1) {
-            sweepTaskId = plugin.scheduler().sr(() -> sweep(System.currentTimeMillis()),
-                plugin.cfg().modules().glow().sweepIntervalTicks());
+            sweepTaskId = plugin.runtime().scheduler().sr(() -> sweep(System.currentTimeMillis()),
+                plugin.runtime().cfg().modules().glow().sweepIntervalTicks());
         }
     }
 
@@ -113,7 +113,7 @@ public final class GlowService implements GlossService, Listener {
     public void disable() {
         HandlerList.unregisterAll(this);
         if (sweepTaskId != -1) {
-            plugin.scheduler().csr(sweepTaskId);
+            plugin.runtime().scheduler().csr(sweepTaskId);
             sweepTaskId = -1;
         }
         if (registered != null && PacketEvents.getAPI() != null
@@ -129,9 +129,9 @@ public final class GlowService implements GlossService, Listener {
     @Override
     public void reload() {
         if (sweepTaskId != -1) {
-            plugin.scheduler().csr(sweepTaskId);
-            sweepTaskId = plugin.scheduler().sr(() -> sweep(System.currentTimeMillis()),
-                plugin.cfg().modules().glow().sweepIntervalTicks());
+            plugin.runtime().scheduler().csr(sweepTaskId);
+            sweepTaskId = plugin.runtime().scheduler().sr(() -> sweep(System.currentTimeMillis()),
+                plugin.runtime().cfg().modules().glow().sweepIntervalTicks());
         }
         if (!enabled()) {
             for (Key key : List.copyOf(entries.keySet())) {
@@ -150,7 +150,7 @@ public final class GlowService implements GlossService, Listener {
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().glow().enabled();
+        return plugin.runtime().cfg().modules().glow().enabled();
     }
 
     /**
@@ -257,7 +257,7 @@ public final class GlowService implements GlossService, Listener {
                     if (entry.tags.isEmpty()) {
                         entries.remove(mapped.getKey(), entry);
                         clearEntry(mapped.getKey(), entry);
-                    } else if (changed || plugin.cfg().modules().glow().viewerRange() > 0) {
+                    } else if (changed || plugin.runtime().cfg().modules().glow().viewerRange() > 0) {
                         entry.revision++;
                         refresh = true;
                     }
@@ -295,11 +295,11 @@ public final class GlowService implements GlossService, Listener {
     private Entry admit(Key key, Player viewer, Entity target) {
         synchronized (viewerLock(key.viewerId())) {
             Set<UUID> mine = viewerTargets(key.viewerId());
-            if (!mine.contains(key.targetId()) && mine.size() >= plugin.cfg().modules().glow().maxTargetsPerViewer()) {
+            if (!mine.contains(key.targetId()) && mine.size() >= plugin.runtime().cfg().modules().glow().maxTargetsPerViewer()) {
                 pruneExpired(key.viewerId(), System.currentTimeMillis());
                 mine = viewerTargets(key.viewerId());
             }
-            if (!mine.contains(key.targetId()) && mine.size() >= plugin.cfg().modules().glow().maxTargetsPerViewer()) {
+            if (!mine.contains(key.targetId()) && mine.size() >= plugin.runtime().cfg().modules().glow().maxTargetsPerViewer()) {
                 throw new IllegalStateException("Glow target limit exceeded for " + key.viewerId());
             }
             mine.add(key.targetId());
@@ -433,7 +433,7 @@ public final class GlowService implements GlossService, Listener {
             Sample sample;
             try {
                 sample = new Sample(entry.target.getEntityId(), entryName(entry.target),
-                    GlowFlags.of(entry.target, false), plugin.cfg().modules().glow().viewerRange() > 0
+                    GlowFlags.of(entry.target, false), plugin.runtime().cfg().modules().glow().viewerRange() > 0
                         ? entry.target.getLocation().clone() : null);
             } catch (RuntimeException failure) {
                 retired.run();
@@ -459,7 +459,7 @@ public final class GlowService implements GlossService, Listener {
     }
 
     private void apply(Key key, Entry entry, Sample sample) {
-        double range = plugin.cfg().modules().glow().viewerRange();
+        double range = plugin.runtime().cfg().modules().glow().viewerRange();
         Location viewerAt = range > 0 ? entry.viewer.getLocation() : null;
         boolean inRange = range <= 0 || sample.location() != null && viewerAt.getWorld() != null
             && viewerAt.getWorld().equals(sample.location().getWorld())
@@ -478,9 +478,9 @@ public final class GlowService implements GlossService, Listener {
         TeamAllocator.TeamStyle style = new TeamAllocator.TeamStyle("", "", top.color(),
             TeamAllocator.NameTagVisibility.ALWAYS, TeamAllocator.CollisionRule.ALWAYS);
         if (entry.handle == null) {
-            entry.handle = plugin.teams().claim(entry.viewer, PURPOSE, sample.name(), style);
+            entry.handle = plugin.runtime().teams().claim(entry.viewer, PURPOSE, sample.name(), style);
         } else {
-            plugin.teams().update(entry.handle, style);
+            plugin.runtime().teams().update(entry.handle, style);
         }
         byte flags = (byte) (sample.flags() | GlowFlags.GLOWING);
         if (entry.sentFlags == null || entry.sentFlags != flags) {
@@ -526,7 +526,7 @@ public final class GlowService implements GlossService, Listener {
 
     private void release(Entry entry) {
         if (entry.handle != null) {
-            plugin.teams().release(entry.handle);
+            plugin.runtime().teams().release(entry.handle);
             entry.handle = null;
         }
     }

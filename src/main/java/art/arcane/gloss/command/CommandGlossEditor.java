@@ -243,7 +243,7 @@ public final class CommandGlossEditor {
           .build());
       return null;
     }
-    EditorService editor = plugin.getEditorService();
+    EditorService editor = plugin.runtime().getEditorService();
     if (editor == null || editor.api().isEmpty()) {
       send(sender, GlossMessages.EDITOR_NOT_RUNNING, MessageArgs.empty());
       return null;
@@ -265,11 +265,11 @@ public final class CommandGlossEditor {
   }
 
   private String text(TextKey key, MessageArgs arguments) {
-    return plugin.getLocalization().text(key, arguments);
+    return plugin.runtime().getLocalization().text(key, arguments);
   }
 
   private void send(CommandSender sender, TextKey key, MessageArgs arguments) {
-    plugin.getLocalization().send(sender, key, arguments);
+    plugin.runtime().getLocalization().send(sender, key, arguments);
   }
 
   /** Completes {@code scopes=} with every scope name. */
@@ -304,8 +304,8 @@ public final class CommandGlossEditor {
       KList<String> options = new KList<>();
       options.add("all");
       Gloss plugin = Gloss.instance;
-      if (plugin != null && plugin.getEditorService() != null && plugin.getEditorService().api().isPresent()) {
-        plugin.getEditorService().api().get().parts().tokens().list()
+      if (plugin != null && plugin.runtime().getEditorService() != null && plugin.runtime().getEditorService().api().isPresent()) {
+        plugin.runtime().getEditorService().api().get().parts().tokens().list()
             .forEach((EditorTokens.Token<EditorScope> token) -> options.add(token.id()));
       }
       return options;

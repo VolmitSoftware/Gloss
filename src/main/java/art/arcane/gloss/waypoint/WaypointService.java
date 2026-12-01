@@ -64,8 +64,8 @@ public final class WaypointService implements GlossService, Listener {
     public WaypointService(Gloss plugin) {
         this.plugin = plugin;
         this.tracker = new WaypointTracker(() -> new WaypointTracker.Thresholds(
-            plugin.cfg().modules().waypoints().positionThreshold(),
-            plugin.cfg().modules().waypoints().azimuthThreshold()));
+            plugin.runtime().cfg().modules().waypoints().positionThreshold(),
+            plugin.runtime().cfg().modules().waypoints().azimuthThreshold()));
         File folder = new File(plugin.getDataFolder(), WaypointDoc.KIND);
         this.registry = DocumentRegistry.folder(WaypointDoc.KIND, folder, WaypointDoc::parse,
             WaypointDoc::revision);
@@ -81,7 +81,7 @@ public final class WaypointService implements GlossService, Listener {
         running = true;
         registry.reload();
         rebuild(registry.snapshot());
-        plugin.watchdog().register(WaypointDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(WaypointDoc.KIND, this::poll);
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         if (enabled() || !pendingClears.isEmpty()) {
             startDriver();
@@ -91,7 +91,7 @@ public final class WaypointService implements GlossService, Listener {
     @Override
     public void disable() {
         running = false;
-        plugin.watchdog().unregister(WaypointDoc.KIND);
+        plugin.runtime().watchdog().unregister(WaypointDoc.KIND);
         HandlerList.unregisterAll(this);
         stopDriver();
         untrackEveryone();
@@ -117,7 +117,7 @@ public final class WaypointService implements GlossService, Listener {
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().waypoints().enabled();
+        return plugin.runtime().cfg().modules().waypoints().enabled();
     }
 
     public DocumentRegistry<WaypointDoc> registry() {
@@ -170,14 +170,14 @@ public final class WaypointService implements GlossService, Listener {
         if (driverTaskId != -1) {
             return;
         }
-        driverTaskId = plugin.scheduler().sr(this::drive, plugin.cfg().modules().waypoints().refreshTicks());
+        driverTaskId = plugin.runtime().scheduler().sr(this::drive, plugin.runtime().cfg().modules().waypoints().refreshTicks());
     }
 
     private void stopDriver() {
         if (driverTaskId == -1) {
             return;
         }
-        plugin.scheduler().csr(driverTaskId);
+        plugin.runtime().scheduler().csr(driverTaskId);
         driverTaskId = -1;
     }
 
@@ -236,7 +236,7 @@ public final class WaypointService implements GlossService, Listener {
         }
         Location eye = viewer.getEyeLocation();
         List<WaypointTarget> desired = WaypointTracker.capByDistance(targets(viewer, eye),
-            eye.getX(), eye.getY(), eye.getZ(), plugin.cfg().modules().waypoints().maxPerViewer());
+            eye.getX(), eye.getY(), eye.getZ(), plugin.runtime().cfg().modules().waypoints().maxPerViewer());
         tracker.reconcile(viewer.getUniqueId(), desired, changes -> send(viewer, changes));
     }
 
@@ -254,7 +254,7 @@ public final class WaypointService implements GlossService, Listener {
 
     /** Bedrock has no locator bar, and the packet does not exist before the version that shipped it. */
     private boolean supported(Player viewer) {
-        if (plugin.bedrock().isBedrock(viewer)) {
+        if (plugin.runtime().bedrock().isBedrock(viewer)) {
             return false;
         }
         try {
@@ -306,13 +306,13 @@ public final class WaypointService implements GlossService, Listener {
         if (key.builtIn()) {
             return key.resourceKey();
         }
-        GlyphService glyphs = plugin.service(GlyphService.class);
+        GlyphService glyphs = plugin.runtime().service(GlyphService.class);
         return key.select(fallback, PackNamespace.loaded(viewer) && glyphs != null
             && glyphs.glyphs().waypointStyles().containsKey(key.value()));
     }
 
     private Location resolve(MarkerAnchor anchor, World world) {
-        return plugin.anchorSnapshots().position(anchor, world);
+        return plugin.runtime().anchorSnapshots().position(anchor, world);
     }
 
     private boolean send(Player viewer, List<WaypointTracker.Change> changes) {

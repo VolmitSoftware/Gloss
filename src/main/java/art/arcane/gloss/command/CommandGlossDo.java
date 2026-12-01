@@ -26,7 +26,7 @@ public final class CommandGlossDo {
         if (GlossCommandMessages.denied(sender, "gloss.behaviors.do")) {
             return;
         }
-        BehaviorService service = plugin == null ? null : plugin.service(BehaviorService.class);
+        BehaviorService service = plugin == null ? null : plugin.runtime().service(BehaviorService.class);
         if (service == null || !service.enabled()) {
             GlossCommandMessages.send(sender, GlossMessages.BEHAVIORS_OFF);
             return;

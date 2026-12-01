@@ -32,7 +32,7 @@ public final class SessionNamespace implements ExprVariableNamespace {
         if (viewer == null || plugin == null) {
             return null;
         }
-        MenuSessionManager sessions = plugin.getSessionManager();
+        MenuSessionManager sessions = plugin.runtime().getSessionManager();
         SessionVariables variables = sessions == null ? null : sessions.sessionVariables(viewer.getUniqueId());
         if (variables != null) {
             return variables;

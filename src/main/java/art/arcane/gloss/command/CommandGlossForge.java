@@ -144,6 +144,6 @@ public class CommandGlossForge {
 
     private GlyphService service() {
         Gloss current = plugin == null ? Gloss.instance : plugin;
-        return current == null ? null : current.service(GlyphService.class);
+        return current == null ? null : current.runtime().service(GlyphService.class);
     }
 }

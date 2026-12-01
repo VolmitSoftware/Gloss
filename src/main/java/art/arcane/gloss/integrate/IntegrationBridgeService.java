@@ -45,19 +45,19 @@ public final class IntegrationBridgeService {
     }
 
     public void enable() {
-        bridge.configure(plugin.cfg().integration());
+        bridge.configure(plugin.runtime().cfg().integration());
         rediscover();
         enableListener = Events.listen(plugin, PluginEnableEvent.class, event -> rediscover());
         disableListener = Events.listen(plugin, PluginDisableEvent.class, event -> rediscover());
         if (taskId != NO_TASK) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
         }
-        taskId = plugin.scheduler().sr(this::sample, plugin.cfg().integration().sampleIntervalTicks());
+        taskId = plugin.runtime().scheduler().sr(this::sample, plugin.runtime().cfg().integration().sampleIntervalTicks());
     }
 
     public void disable() {
         if (taskId != NO_TASK) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
             taskId = NO_TASK;
         }
         if (enableListener != null) {
@@ -73,11 +73,11 @@ public final class IntegrationBridgeService {
     }
 
     public void restart(int intervalTicks) {
-        bridge.configure(plugin.cfg().integration());
+        bridge.configure(plugin.runtime().cfg().integration());
         if (taskId != NO_TASK) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
         }
-        taskId = plugin.scheduler().sr(this::sample, intervalTicks);
+        taskId = plugin.runtime().scheduler().sr(this::sample, intervalTicks);
     }
 
     public IntegrationBridge bridge() {
@@ -126,7 +126,7 @@ public final class IntegrationBridgeService {
         for (String key : bridge.allKeys()) {
             String name = FUNCTION_PREFIX + key;
             // Provider sample age is checked at render time, independently of the sampling cadence.
-            plugin.text().registerFunction(name, player -> bridge.render(key, System.currentTimeMillis()));
+            plugin.runtime().text().registerFunction(name, player -> bridge.render(key, System.currentTimeMillis()));
             functions.add(name);
         }
         for (String namespace : bridge.namespaces()) {
@@ -138,7 +138,7 @@ public final class IntegrationBridgeService {
 
     private void detach() {
         for (String name : functions) {
-            plugin.text().unregisterFunction(name);
+            plugin.runtime().text().unregisterFunction(name);
         }
         functions.clear();
         for (BridgeStateProvider provider : providers) {

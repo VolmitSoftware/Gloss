@@ -99,7 +99,7 @@ public final class CommandGlossWaypoint {
         if (GlossCommandMessages.denied(sender, "gloss.waypoints.info")) {
             return;
         }
-        WaypointService waypoints = plugin.service(WaypointService.class);
+        WaypointService waypoints = plugin.runtime().service(WaypointService.class);
         if (waypoints == null) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
             return;
@@ -120,7 +120,7 @@ public final class CommandGlossWaypoint {
     }
 
     private MarkerService service(CommandSender sender) {
-        MarkerService markers = plugin.service(MarkerService.class);
+        MarkerService markers = plugin.runtime().service(MarkerService.class);
         if (markers == null) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
         }

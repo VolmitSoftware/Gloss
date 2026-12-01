@@ -87,8 +87,8 @@ public final class NametagService implements GlossService, Listener {
         this.defaults = new ShippedDefaults(NametagDoc.KIND, folder, ShippedDocumentCatalog.NAMETAGS.names());
         this.registry = DocumentRegistry.folder(NametagDoc.KIND, folder, NametagDoc::parse, NametagDoc::revision);
         this.snapshots = new RoleSnapshotStore(new EntityRoleSnapshotRuntime(plugin, () -> plugin.isEnabled()),
-            () -> plugin.cfg().modules().nametags().snapshotReadLimit());
-        this.driver = new NametagDriver(plugin.teams(), this::render, this::distanceSquared);
+            () -> plugin.runtime().cfg().modules().nametags().snapshotReadLimit());
+        this.driver = new NametagDriver(plugin.runtime().teams(), this::render, this::distanceSquared);
         this.conditionErrors = BoundedConditionErrorCallback.bounded(100, error ->
             Gloss.logExceptionStackThrottled(false, "nametag-condition-" + error.path(), error.cause(),
                 "Nametag condition %s failed and was treated as false.", error.path()));
@@ -101,18 +101,18 @@ public final class NametagService implements GlossService, Listener {
 
     @Override
     public void enable() {
-        boolean enabled = plugin.cfg().modules().nametags().enabled();
+        boolean enabled = plugin.runtime().cfg().modules().nametags().enabled();
         if (enabled) {
             defaults.extractMissing();
         }
         loadAll();
-        plugin.watchdog().register(NametagDoc.KIND, this::pollRegistry);
+        plugin.runtime().watchdog().register(NametagDoc.KIND, this::pollRegistry);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         if (!enabled) {
             return;
         }
-        taskId = plugin.scheduler().sr(this::pass,
-            Math.max(1, plugin.cfg().modules().nametags().refreshIntervalTicks()));
+        taskId = plugin.runtime().scheduler().sr(this::pass,
+            Math.max(1, plugin.runtime().cfg().modules().nametags().refreshIntervalTicks()));
     }
 
     @Override
@@ -124,9 +124,9 @@ public final class NametagService implements GlossService, Listener {
         pairIdentities.clear();
         pendingPairs.clear();
         HandlerList.unregisterAll(this);
-        plugin.watchdog().unregister(NametagDoc.KIND);
+        plugin.runtime().watchdog().unregister(NametagDoc.KIND);
         if (taskId != -1) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
             taskId = -1;
         }
         for (Player viewer : Bukkit.getOnlinePlayers()) {
@@ -168,14 +168,14 @@ public final class NametagService implements GlossService, Listener {
                 dependencyEmojiGeneration = emoji;
             }
         }
-        return plugin.cfg().modules().nametags().enabled() && viewerDependent;
+        return plugin.runtime().cfg().modules().nametags().enabled() && viewerDependent;
     }
 
     public String displayName(Player viewer, Player subject) {
         if (subject == null) {
             return "";
         }
-        if (renderingIdentity.get() || !plugin.cfg().modules().nametags().enabled() || runtimes.isEmpty()) {
+        if (renderingIdentity.get() || !plugin.runtime().cfg().modules().nametags().enabled() || runtimes.isEmpty()) {
             return rawName(subject);
         }
         if (!viewerDependent()) {
@@ -229,16 +229,16 @@ public final class NametagService implements GlossService, Listener {
 
     /** Re-applies every tag now, for {@code /gloss nametag refresh}. */
     public void refresh() {
-        plugin.scheduler().s(this::pass);
+        plugin.runtime().scheduler().s(this::pass);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void on(PlayerJoinEvent event) {
         generation.incrementAndGet();
-        if (plugin.cfg().modules().nametags().enabled() && !viewerDependent()) {
+        if (plugin.runtime().cfg().modules().nametags().enabled() && !viewerDependent()) {
             refreshIdentity(event.getPlayer());
         }
-        plugin.scheduler().s(this::pass, 1);
+        plugin.runtime().scheduler().s(this::pass, 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -324,7 +324,7 @@ public final class NametagService implements GlossService, Listener {
             return;
         }
         long epoch = generation.get();
-        GlossConfig.Nametags config = plugin.cfg().modules().nametags();
+        GlossConfig.Nametags config = plugin.runtime().cfg().modules().nametags();
         driver.configure(config.viewerRange(), config.maxSubjectsPerViewer());
         List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
         if (players.isEmpty()) {
@@ -393,7 +393,7 @@ public final class NametagService implements GlossService, Listener {
             }
         }
         RolePositionIndex<Player> index = shared == null ? new RolePositionIndex<>(points) : null;
-        GlossConfig.Nametags limits = plugin.cfg().modules().nametags();
+        GlossConfig.Nametags limits = plugin.runtime().cfg().modules().nametags();
         AtomicInteger remaining = new AtomicInteger(players.size());
         for (Player viewer : players) {
             AtomicBoolean completed = new AtomicBoolean();
@@ -440,7 +440,7 @@ public final class NametagService implements GlossService, Listener {
     }
 
     private long expiry() {
-        return System.currentTimeMillis() + plugin.cfg().modules().nametags().refreshIntervalTicks() * 50L;
+        return System.currentTimeMillis() + plugin.runtime().cfg().modules().nametags().refreshIntervalTicks() * 50L;
     }
 
     private String refreshPair(Player viewer, Player subject, IdentityPair pair, Identity cached) {
@@ -479,7 +479,7 @@ public final class NametagService implements GlossService, Listener {
 
     public String displayNameFromScope(Player viewer, ExprScope scope) {
         String name = String.valueOf(scope.variable("subject.name"));
-        if (renderingIdentity.get() || !plugin.cfg().modules().nametags().enabled() || runtimes.isEmpty()) {
+        if (renderingIdentity.get() || !plugin.runtime().cfg().modules().nametags().enabled() || runtimes.isEmpty()) {
             return name;
         }
         renderingIdentity.set(true);
@@ -525,7 +525,7 @@ public final class NametagService implements GlossService, Listener {
         String name = renderIdentity(subject, subject);
         if (epoch == generation.get() && active == runtimes && subject.isOnline()) {
             identities.put(subject.getUniqueId(), new Identity(active, name, System.currentTimeMillis()
-                + plugin.cfg().modules().nametags().refreshIntervalTicks() * 50L));
+                + plugin.runtime().cfg().modules().nametags().refreshIntervalTicks() * 50L));
         }
         return name;
     }
@@ -534,7 +534,7 @@ public final class NametagService implements GlossService, Listener {
         boolean previous = renderingIdentity.get();
         renderingIdentity.set(true);
         try {
-            String rendered = plugin.text().renderScoped(viewer, raw, scope, UnaryOperator.identity());
+            String rendered = plugin.runtime().text().renderScoped(viewer, raw, scope, UnaryOperator.identity());
             return rendered == null ? "" : rendered;
         } finally {
             if (previous) {

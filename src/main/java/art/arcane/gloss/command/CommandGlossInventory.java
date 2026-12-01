@@ -46,17 +46,17 @@ public class CommandGlossInventory {
     InventoryMenuService service = service();
     List<String> ids = service == null ? List.of() : service.ids();
     if (ids.isEmpty()) {
-      plugin.getLocalization().send(sender, GlossMessages.FORMS_NO_INVENTORIES);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_NO_INVENTORIES);
       return;
     }
     DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
     List<String> entries = new ArrayList<>(ids.size());
     for (String id : ids) {
-      entries.add(GlossCommandPager.entry(id, plugin.getLocalization().text(GlossMessages.FORMS_INVENTORY_LIST_ENTRY,
+      entries.add(GlossCommandPager.entry(id, plugin.runtime().getLocalization().text(GlossMessages.FORMS_INVENTORY_LIST_ENTRY,
           MessageArgs.builder().untrusted("id", id).build()), theme));
     }
     DirectorMiniMenu.deliver(sender, GlossCommandPager.menu(
-        plugin.getLocalization().text(GlossMessages.FORMS_INVENTORY_LIST_HEADER), entries, page, LIST_COMMAND, theme));
+        plugin.runtime().getLocalization().text(GlossMessages.FORMS_INVENTORY_LIST_HEADER), entries, page, LIST_COMMAND, theme));
   }
 
   @Director(name = "info", description = "Show an inventory menu's size and slots",
@@ -75,7 +75,7 @@ public class CommandGlossInventory {
     if (runtime == null) {
       return;
     }
-    plugin.getLocalization().send(sender, GlossMessages.FORMS_INVENTORY_INFO, MessageArgs.builder()
+    plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_INVENTORY_INFO, MessageArgs.builder()
         .untrusted("id", id)
         .untrusted("kind", runtime.doc().resolution())
         .untrusted("count", String.valueOf(runtime.doc().resolveSlots().size()))
@@ -107,7 +107,7 @@ public class CommandGlossInventory {
     try {
       arguments = MenuArguments.parse(args);
     } catch (IllegalArgumentException badArguments) {
-      plugin.getLocalization().send(sender, GlossMessages.FORMS_BAD_ARGS,
+      plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_BAD_ARGS,
           MessageArgs.builder().untrusted("value", badArguments.getMessage()).build());
       return;
     }
@@ -116,11 +116,11 @@ public class CommandGlossInventory {
       return;
     }
     if (!service.open(target, id, arguments)) {
-      plugin.getLocalization().send(sender, GlossMessages.FORMS_UNKNOWN_INVENTORY,
+      plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_UNKNOWN_INVENTORY,
           MessageArgs.builder().untrusted("id", id).build());
       return;
     }
-    plugin.getLocalization().send(sender, GlossMessages.FORMS_INVENTORY_OPENED, MessageArgs.builder()
+    plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_INVENTORY_OPENED, MessageArgs.builder()
         .untrusted("id", id)
         .untrusted("player", target.getName())
         .build());
@@ -143,14 +143,14 @@ public class CommandGlossInventory {
   }
 
   private InventoryMenuService service() {
-    return plugin.service(InventoryMenuService.class);
+    return plugin.runtime().service(InventoryMenuService.class);
   }
 
   private InventoryRuntime runtime(CommandSender sender, String id) {
     InventoryMenuService service = service();
     InventoryRuntime runtime = service == null ? null : service.runtime(id);
     if (runtime == null) {
-      plugin.getLocalization().send(sender, GlossMessages.FORMS_UNKNOWN_INVENTORY,
+      plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_UNKNOWN_INVENTORY,
           MessageArgs.builder().untrusted("id", id).build());
     }
     return runtime;
@@ -160,14 +160,14 @@ public class CommandGlossInventory {
     if (playerName != null && !playerName.isBlank()) {
       Player named = Bukkit.getPlayerExact(playerName.trim());
       if (named == null) {
-        plugin.getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
+        plugin.runtime().getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
       }
       return named;
     }
     if (sender instanceof Player self) {
       return self;
     }
-    plugin.getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
+    plugin.runtime().getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
     return null;
   }
 
@@ -177,7 +177,7 @@ public class CommandGlossInventory {
     public KList<String> getPossibilities() {
       KList<String> out = new KList<>();
       Gloss plugin = Gloss.instance;
-      InventoryMenuService service = plugin == null ? null : plugin.service(InventoryMenuService.class);
+      InventoryMenuService service = plugin == null ? null : plugin.runtime().service(InventoryMenuService.class);
       if (service != null) {
         out.addAll(service.ids());
       }

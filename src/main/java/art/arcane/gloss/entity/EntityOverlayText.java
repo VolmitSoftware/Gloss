@@ -37,9 +37,9 @@ public final class EntityOverlayText {
 
     public static Prepared prepare(Gloss plugin, Player viewer, EntityOverlayDoc settings,
                                    Snapshot entity, List<String> insight) {
-        ExprScope standard = plugin.text().expressionScope(viewer);
+        ExprScope standard = plugin.runtime().text().expressionScope(viewer);
         ExprScope conditions = GlossConditionScope.viewer(plugin, viewer);
-        return prepare(plugin.text(), plugin.animator(), viewer, new ViewerScope(standard, conditions),
+        return prepare(plugin.runtime().text(), plugin.runtime().animator(), viewer, new ViewerScope(standard, conditions),
             settings, entity, insight);
     }
 
@@ -99,9 +99,9 @@ public final class EntityOverlayText {
             lines.add(authored(text, tokens, "", literals));
         }
         String marked = ParticleText.parse(String.join("\n", lines)).marked();
-        UnaryOperator<String> render = source -> plugin.text().renderScoped(viewer, source, scope, literals::add);
-        AnimationTemplate animation = plugin.animator() == null ? null
-            : plugin.animator().compileTemplate(List.of(marked), render, false);
+        UnaryOperator<String> render = source -> plugin.runtime().text().renderScoped(viewer, source, scope, literals::add);
+        AnimationTemplate animation = plugin.runtime().animator() == null ? null
+            : plugin.runtime().animator().compileTemplate(List.of(marked), render, false);
         String rendered = animation == null ? render.apply(marked) : null;
         TextFrameSource frames = animation == null ? ignored -> rendered : animation;
         return new Prepared(true, animation != null, frames, literals.snapshot());

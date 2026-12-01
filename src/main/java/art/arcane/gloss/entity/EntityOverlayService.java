@@ -113,7 +113,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         this.plugin = plugin;
         roleSnapshots = new RoleSnapshotStore(new EntityRoleSnapshotRuntime(plugin, () -> started),
             () -> settings == null ? 4096 : settings.snapshotReadLimit());
-        suppression = new NameplateSuppression(plugin.teams(), "entity-overlay");
+        suppression = new NameplateSuppression(plugin.runtime().teams(), "entity-overlay");
         File folder = new File(plugin.getDataFolder(), EntityOverlayDoc.KIND);
         defaults = new ShippedDefaults(EntityOverlayDoc.KIND, folder,
             ShippedDocumentCatalog.ENTITY_OVERLAYS.names());
@@ -127,13 +127,13 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         ecoMobsPresent = plugin.getServer().getPluginManager().isPluginEnabled("EcoMobs");
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         reload();
-        plugin.watchdog().register(EntityOverlayDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(EntityOverlayDoc.KIND, this::poll);
     }
 
     public void disable() {
         started = false;
         ecoMobsPresent = false;
-        plugin.watchdog().unregister(EntityOverlayDoc.KIND);
+        plugin.runtime().watchdog().unregister(EntityOverlayDoc.KIND);
         HandlerList.unregisterAll(this);
         stopDriver();
         registry.close();
@@ -153,7 +153,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
 
     public boolean enabled() {
         EntityOverlayDoc current = settings;
-        return started && current != null && current.enabled() && plugin.cfg().holograms().enabled();
+        return started && current != null && current.enabled() && plugin.runtime().cfg().holograms().enabled();
     }
 
     public List<String> resetToDefault(String name) {
@@ -247,10 +247,10 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             return;
         }
         if (taskId != -1) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
         }
         driverIntervalTicks = interval;
-        taskId = plugin.scheduler().sr(this::drive, interval);
+        taskId = plugin.runtime().scheduler().sr(this::drive, interval);
     }
 
     private double scanRange(EntityOverlayDoc current) {
@@ -372,13 +372,13 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         refreshText = updated != null && EntityOverlayText.refreshRequired(updated);
         trackDistance = updated != null && EntityOverlayText.usesDistance(updated);
         personalText = updated != null && EntityOverlayText.personalRequired(updated,
-            plugin.animations()::framesViewerSpecific);
+            plugin.runtime().animations()::framesViewerSpecific);
         refreshSources();
     }
 
     private void stopDriver() {
         if (taskId != -1) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
             taskId = -1;
         }
         driverIntervalTicks = 0;
@@ -432,23 +432,23 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
     }
 
     private void markStaleRenders() {
-        long render = plugin.text().renderGeneration();
+        long render = plugin.runtime().text().renderGeneration();
         long emoji = TextPipeline.emojiGeneration();
-        long animation = plugin.animations().generation();
+        long animation = plugin.runtime().animations().generation();
         boolean drift = render != renderGeneration || emoji != emojiGeneration
             || animation != animationGeneration;
         if (drift) {
             if (animation != animationGeneration) {
                 EntityOverlayDoc current = settings;
                 personalText = current != null && EntityOverlayText.personalRequired(current,
-                    plugin.animations()::framesViewerSpecific);
+                    plugin.runtime().animations()::framesViewerSpecific);
             }
             renderGeneration = render;
             emojiGeneration = emoji;
             animationGeneration = animation;
         }
-        boolean refreshPlayers = plugin.cfg().modules().nametags().enabled()
-            || plugin.cfg().modules().nameplates().enabled();
+        boolean refreshPlayers = plugin.runtime().cfg().modules().nametags().enabled()
+            || plugin.runtime().cfg().modules().nameplates().enabled();
         boolean refreshAll = drift || refreshText || trackDistance;
         if (!refreshAll && !refreshPlayers) {
             return;
@@ -556,7 +556,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         }
         for (EntityOverlayCell cell : EntityOverlayCell.bucket(anchors.values(), sequence, ANCHOR_GRACE_DRIVES)) {
             Location center = cell.center();
-            if (!plugin.scheduler().runAt(center, () -> scanCell(cell, current, sequence))) {
+            if (!plugin.runtime().scheduler().runAt(center, () -> scanCell(cell, current, sequence))) {
                 Gloss.warnThrottled("entity-overlay-cell-scheduling",
                     "Entity overlay scan could not reach a region thread; the pass was skipped.");
             }
@@ -587,13 +587,13 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
     }
 
     private boolean folia() {
-        return plugin.scheduler().isFoliaThreading();
+        return plugin.runtime().scheduler().isFoliaThreading();
     }
 
     private void splitCell(EntityOverlayCell cell, EntityOverlayDoc current, long sequence) {
         for (int index = 0; index < cell.size(); index++) {
             EntityOverlayCell.Anchor anchor = cell.anchor(index);
-            if (!plugin.scheduler().runAt(anchor.location(), () -> scanAnchor(anchor, current, sequence))) {
+            if (!plugin.runtime().scheduler().runAt(anchor.location(), () -> scanAnchor(anchor, current, sequence))) {
                 Gloss.warnThrottled("entity-overlay-cell-scheduling",
                     "Entity overlay scan could not reach a region thread; the pass was skipped.");
             }
@@ -727,7 +727,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         overlay.relationship = target.relationship();
         overlay.source = target.source();
         overlay.publish(target.snapshot(), target.anchor(), target.x(), target.y(), target.z());
-        NametagService nametags = plugin.service(NametagService.class);
+        NametagService nametags = plugin.runtime().service(NametagService.class);
         boolean personal = personalText || target.source() != null
             || target.entity() instanceof Player && nametags != null && nametags.viewerDependent()
             || insightFor(viewerId, target.targetId()) != null;
@@ -940,7 +940,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             || target == null || target instanceof Player || !overlay.audience.containsKey(viewerId)
             || render == null || render.display == null || !render.whitelist.contains(viewerId)
             || !render.admitted.contains(viewerId)
-            || viewer == null || plugin.bedrock() != null && plugin.bedrock().isBedrock(viewerId)) {
+            || viewer == null || plugin.runtime().bedrock() != null && plugin.runtime().bedrock().isBedrock(viewerId)) {
             return;
         }
         EntityRelationshipSnapshot relationship = overlay.relationship;
@@ -969,7 +969,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         ExprScope pairScope = new RoleSnapshotScope(GlossConditionScope.viewer(plugin, viewer),
             new ExprVariableContext(viewer, target, target, null, Map.of("subject", subject, "target", subject)));
         if (overlay.relationship != null && overlay.relationship.player()) {
-            NametagService nametags = plugin.service(NametagService.class);
+            NametagService nametags = plugin.runtime().service(NametagService.class);
             snapshot = snapshot.withName(nametags == null ? overlay.relationship.teamEntry()
                 : nametags.displayNameFromScope(viewer, pairScope));
         }
@@ -985,9 +985,9 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         }
         boolean presentationChanged = render.presentation != selected;
         current = selected;
-        long render0 = plugin.text().renderGeneration();
+        long render0 = plugin.runtime().text().renderGeneration();
         long emoji = TextPipeline.emojiGeneration();
-        long animation = plugin.animations().generation();
+        long animation = plugin.runtime().animations().generation();
         EntityOverlaySource source = overlay.source;
         boolean prepare = source != null || source != render.source || presentationChanged || render.prepared == null || refreshText || !snapshot.equals(render.snapshot)
             || !details.equals(render.details) || render0 != render.renderGeneration
@@ -1007,7 +1007,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             render.pane = pane;
             render.source = source;
             render.prepared = pane == null
-                ? EntityOverlayText.prepare(plugin.text(), plugin.animator(), viewer, pairScope, current, snapshot, details)
+                ? EntityOverlayText.prepare(plugin.runtime().text(), plugin.runtime().animator(), viewer, pairScope, current, snapshot, details)
                 : pane.prepared();
             render.snapshot = snapshot;
             render.details = details;
@@ -1056,13 +1056,13 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
                                             LivingEntity target, EntityOverlayDoc current, Location anchor,
                                             EntityOverlaySource.Pane pane) {
         double offset = pane == null ? current.verticalOffset() : pane.offset();
-        TemporaryHologram display = plugin.holograms().createTemporary(
+        TemporaryHologram display = plugin.runtime().holograms().createTemporary(
             "entity-overlay:" + target.getUniqueId(), anchor, Long.MAX_VALUE);
-        plugin.holograms().setVisibilitySurface(display, pane == null
+        plugin.runtime().holograms().setVisibilitySurface(display, pane == null
             ? VisibilityGovernor.Surface.OVERLAY : VisibilityGovernor.Surface.NAMEPLATE);
         EntityOverlaySource source = render.source;
         DisplayVisibility visibility = new DisplayVisibility(overlay, render, display, source);
-        plugin.holograms().setVisibilityObserver(display, (viewerId, visible) ->
+        plugin.runtime().holograms().setVisibilityObserver(display, (viewerId, visible) ->
             displayVisibility(visibility, viewerId, visible));
         display.viewers().whitelist();
         display.setStyle(pane == null ? current.style() : pane.style());

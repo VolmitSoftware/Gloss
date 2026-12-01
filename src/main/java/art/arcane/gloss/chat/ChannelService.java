@@ -73,7 +73,7 @@ public final class ChannelService implements GlossService, Listener {
 
     @Override
     public void enable() {
-        if (plugin.cfg().modules().channels().enabled()) {
+        if (plugin.runtime().cfg().modules().channels().enabled()) {
             start();
         }
         registerCommands();
@@ -88,7 +88,7 @@ public final class ChannelService implements GlossService, Listener {
     @Override
     public void reload() {
         applyPrivateMessageOwnership();
-        if (!plugin.cfg().modules().channels().enabled()) {
+        if (!plugin.runtime().cfg().modules().channels().enabled()) {
             if (started) {
                 stop();
             }
@@ -232,7 +232,7 @@ public final class ChannelService implements GlossService, Listener {
             return refuse(sender, sink, ChatDrop.REPEAT, GlossMessages.CHAT_REPEAT);
         }
         ChatContext context = ChatContext.PLAIN.withItem(snapshotItem(channel, sender, filtered));
-        plugin.chat().dispatchHooks(sender, filtered);
+        plugin.runtime().chat().dispatchHooks(sender, filtered);
         sink.audience(new ChatDispatch(channel, filtered, ChatAudience.viewers(channel, sender,
             plugin.getServer().getOnlinePlayers()), context));
         return true;
@@ -366,12 +366,12 @@ public final class ChannelService implements GlossService, Listener {
         registry.reload();
         rebuild(registry.snapshot());
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        plugin.watchdog().register(ChannelDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(ChannelDoc.KIND, this::poll);
     }
 
     private void stop() {
         started = false;
-        plugin.watchdog().unregister(ChannelDoc.KIND);
+        plugin.runtime().watchdog().unregister(ChannelDoc.KIND);
         HandlerList.unregisterAll(this);
         registry.close();
         index = Index.EMPTY;
@@ -388,7 +388,7 @@ public final class ChannelService implements GlossService, Listener {
      */
     private void registerCommands() {
         ChatCommands executor = new ChatCommands(plugin, this);
-        privateChannels = plugin.cfg().modules().channels().enabled();
+        privateChannels = plugin.runtime().cfg().modules().channels().enabled();
         PluginCommand channel;
         try {
             channel = plugin.getCommand(ChatCommands.CHANNEL_COMMAND);
@@ -462,7 +462,7 @@ public final class ChannelService implements GlossService, Listener {
     }
 
     private void applyPrivateMessageOwnership() {
-        boolean next = plugin.cfg().modules().channels().enabled();
+        boolean next = plugin.runtime().cfg().modules().channels().enabled();
         if (next == privateChannels) {
             return;
         }

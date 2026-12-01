@@ -48,7 +48,7 @@ public final class GlossPackService implements GlossService {
     }
 
     public boolean enabled() {
-        GlossConfig config = plugin.cfg();
+        GlossConfig config = plugin.runtime().cfg();
         return config != null && config.modules().glosspacks().enabled();
     }
 
@@ -74,7 +74,7 @@ public final class GlossPackService implements GlossService {
 
     public List<GlossPackPreview.Outcome> install(GlossPackArchive archive, String source)
             throws IOException {
-        List<GlossPackPreview.Outcome> outcomes = plugin.getPersistenceCoordinator()
+        List<GlossPackPreview.Outcome> outcomes = plugin.runtime().getPersistenceCoordinator()
                 .writeExternally(() -> installer().install(archive, source));
         publish(archive);
         return outcomes;
@@ -94,7 +94,7 @@ public final class GlossPackService implements GlossService {
             throw new IllegalArgumentException("pack source now carries a different pack: "
                     + archive.manifest().id());
         }
-        List<GlossPackPreview.Outcome> outcomes = plugin.getPersistenceCoordinator()
+        List<GlossPackPreview.Outcome> outcomes = plugin.runtime().getPersistenceCoordinator()
                 .writeExternally(() -> installer().update(archive, ledger.source()));
         publish(archive);
         return outcomes;
@@ -105,7 +105,7 @@ public final class GlossPackService implements GlossService {
         if (ledger == null) {
             throw new IllegalArgumentException("pack is not installed: " + id);
         }
-        List<GlossPackPreview.Outcome> outcomes = plugin.getPersistenceCoordinator()
+        List<GlossPackPreview.Outcome> outcomes = plugin.runtime().getPersistenceCoordinator()
                 .writeExternally(() -> installer().remove(id));
         publish(kindsOf(ledger.installedHashes().keySet()), imagesTouched(ledger.installedHashes().keySet()));
         return outcomes;
@@ -123,7 +123,7 @@ public final class GlossPackService implements GlossService {
         if (kinds.isEmpty() && !imagesChanged) {
             return;
         }
-        plugin.publishEditorSyncRuntime(kinds, imagesChanged);
+        plugin.runtime().publishEditorSyncRuntime(kinds, imagesChanged);
     }
 
     private Set<EditorSyncDocumentKind> kindsOf(Set<String> relativePaths) {
@@ -144,12 +144,12 @@ public final class GlossPackService implements GlossService {
 
     private GlossPackInstaller installer() {
         Path data = plugin.getDataFolder().toPath();
-        return new GlossPackInstaller(data, plugin.getProjectTransaction(), environment(),
+        return new GlossPackInstaller(data, plugin.runtime().getProjectTransaction(), environment(),
                 this::recordHistory);
     }
 
     private void recordHistory(String kind, String id, byte[] content, String source) {
-        HistoryService history = plugin.service(HistoryService.class);
+        HistoryService history = plugin.runtime().service(HistoryService.class);
         if (history != null) {
             history.record(kind, id, content, source);
         }
@@ -166,7 +166,7 @@ public final class GlossPackService implements GlossService {
                 plugins.add(installed.getName());
             }
         }
-        GlossConfig config = plugin.cfg();
+        GlossConfig config = plugin.runtime().cfg();
         boolean allowServerCommands = config != null
                 && config.modules().glosspacks().allowServerCommands();
         return new GlossPackEnvironment(plugin.getDescription().getVersion(), plugins,

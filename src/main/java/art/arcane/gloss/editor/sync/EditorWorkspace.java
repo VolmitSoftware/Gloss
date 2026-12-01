@@ -255,7 +255,7 @@ public final class EditorWorkspace {
   }
 
   private static Optional<String> readHistory(Gloss plugin, String collection, String id, long version) {
-    HistoryService service = plugin.service(HistoryService.class);
+    HistoryService service = plugin.runtime().service(HistoryService.class);
     if (service == null) {
       return Optional.empty();
     }

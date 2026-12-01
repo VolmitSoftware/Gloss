@@ -93,7 +93,7 @@ public abstract class MenuIcon<D extends MenuIconData> {
 
   private static ItemStack resolveCustomItem(CustomItemIconData data) throws MenuIconException {
     Gloss plugin = Gloss.instance;
-    ItemProviderRegistry registry = plugin == null ? null : plugin.getItemProviders();
+    ItemProviderRegistry registry = plugin == null ? null : plugin.runtime().getItemProviders();
     ItemStack resolved = registry == null ? null : registry.resolve(data.provider(), data.item());
     if (resolved == null)
       throw new MenuIconException("Unable to resolve custom item \"%s\" from provider \"%s\"",

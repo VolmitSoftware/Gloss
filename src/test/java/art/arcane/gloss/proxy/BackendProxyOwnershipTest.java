@@ -1,6 +1,8 @@
 package art.arcane.gloss.proxy;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.board.BoardService;
 import art.arcane.gloss.board.GlossBoardMeta;
@@ -73,6 +75,7 @@ class BackendProxyOwnershipTest {
             });
         field(Bukkit.class, "server").set(null, server);
         plugin = allocate(Gloss.class);
+        CharacterizationSupport.attachRuntime(plugin);
         set(plugin, JavaPlugin.class, "dataFolder", folder);
         set(plugin, JavaPlugin.class, "server", server);
         set(plugin, JavaPlugin.class, "logger", Logger.getAnonymousLogger());
@@ -81,19 +84,19 @@ class BackendProxyOwnershipTest {
         config.text.functions = false;
         config.text.placeholders = false;
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
-        set(plugin, Gloss.class, "imageAssets", new ImageAssets(folder, () -> plugin.cfg().images()));
-        set(plugin, Gloss.class, "text", new TextPipeline(plugin));
-        set(plugin, Gloss.class, "scheduler", new SchedulerRuntime(() -> plugin, Runnable::run,
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "imageAssets", new ImageAssets(folder, () -> plugin.runtime().cfg().images()));
+        set(plugin.runtime(), GlossRuntime.class, "text", new TextPipeline(plugin));
+        set(plugin.runtime(), GlossRuntime.class, "scheduler", new SchedulerRuntime(() -> plugin, Runnable::run,
             ignored -> {}, ignored -> {}, failure -> { throw new AssertionError(failure); }));
         ownership = new BackendProxyOwnership(plugin);
         set(ownership, BackendProxyOwnership.class, "enabled", true);
         set(ownership, BackendProxyOwnership.class, "key", KEY);
-        set(plugin, Gloss.class, "proxyOwnership", ownership);
+        set(plugin.runtime(), GlossRuntime.class, "proxyOwnership", ownership);
         tabs = new TablistService(plugin);
         boards = new BoardService(plugin);
-        set(plugin, Gloss.class, "tablist", tabs);
-        set(plugin, Gloss.class, "boards", boards);
+        set(plugin.runtime(), GlossRuntime.class, "tablist", tabs);
+        set(plugin.runtime(), GlossRuntime.class, "boards", boards);
         manager = allocate(RecordingManager.class);
         set(boards, BoardService.class, "ordinaryManager", manager);
         TablistDoc document = TablistDoc.parse("tablist.json", """

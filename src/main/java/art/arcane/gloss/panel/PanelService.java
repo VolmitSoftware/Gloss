@@ -384,8 +384,8 @@ public final class PanelService {
       }
     }
     Gloss plugin = Gloss.instance;
-    if (isRunning() && plugin != null && plugin.getPanelService() == this && plugin.watchdog() != null) {
-      plugin.watchdog().recordHotload(PanelRepository.DIRECTORY_NAME,
+    if (isRunning() && plugin != null && plugin.runtime().getPanelService() == this && plugin.runtime().watchdog() != null) {
+      plugin.runtime().watchdog().recordHotload(PanelRepository.DIRECTORY_NAME,
           publication.updates().size() + publication.removals().size());
     }
   }
@@ -632,7 +632,7 @@ public final class PanelService {
     StorageTaskRunner taskRunner = new ExecutorStorageTaskRunner(requiredPlugin.getClass().getClassLoader(),
         "Gloss-Panel-Storage");
     GlossPersistenceCoordinator coordinator = requiredPlugin instanceof Gloss holoUi
-        ? holoUi.getPersistenceCoordinator()
+        ? holoUi.runtime().getPersistenceCoordinator()
         : new GlossPersistenceCoordinator();
     return new Dependencies(new PanelRepository(requiredPlugin.getDataFolder()), taskRunner,
         requiredPlugin.getLogger(), coordinator, () -> {

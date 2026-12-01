@@ -56,18 +56,18 @@ public final class StringsService implements GlossService, LangResolver {
 
     @Override
     public void enable() {
-        if (!plugin.cfg().modules().strings().enabled()) {
+        if (!plugin.runtime().cfg().modules().strings().enabled()) {
             return;
         }
         started = true;
         reload();
-        plugin.watchdog().register(StringsDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(StringsDoc.KIND, this::poll);
     }
 
     @Override
     public void disable() {
         started = false;
-        plugin.watchdog().unregister(StringsDoc.KIND);
+        plugin.runtime().watchdog().unregister(StringsDoc.KIND);
         registry.close();
         catalog = StringsCatalog.EMPTY;
         ExprFunctionRegistry.global().unregister(LangFunction.NAME);
@@ -137,7 +137,7 @@ public final class StringsService implements GlossService, LangResolver {
         if (viewerId == null) {
             return serverLocale();
         }
-        return contentLocale(explicitLocale(viewerId), clientLocale(viewerId), plugin.cfg().language());
+        return contentLocale(explicitLocale(viewerId), clientLocale(viewerId), plugin.runtime().cfg().language());
     }
 
     /**
@@ -163,12 +163,12 @@ public final class StringsService implements GlossService, LangResolver {
     }
 
     private String serverLocale() {
-        String server = normalizeLocale(plugin.cfg().language());
+        String server = normalizeLocale(plugin.runtime().cfg().language());
         return server == null ? StringsCatalog.ROOT_LOCALE : server;
     }
 
     private String explicitLocale(UUID viewerId) {
-        GlossLocalization localization = plugin.getLocalization();
+        GlossLocalization localization = plugin.runtime().getLocalization();
         return localization == null ? null : localization.playerLocale(viewerId).orElse(null);
     }
 

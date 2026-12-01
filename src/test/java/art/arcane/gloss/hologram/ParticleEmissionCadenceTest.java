@@ -158,7 +158,7 @@ class ParticleEmissionCadenceTest {
             harness = new CharacterizationHarness(folder);
             world = harness.world("world");
             viewer = harness.join("Viewer", world, 0, 64, 0);
-            service = harness.gloss.particles();
+            service = harness.gloss.runtime().particles();
             frame = new ParticleFrame(harness.at(world, 0D, 65D, 2D),
                 new Vector(1D, 0D, 0D), new Vector(0D, 1D, 0D), new Vector(0D, 0D, 1D));
             Class<?> resolvedClass = Class.forName("art.arcane.gloss.particle.ParticleService$ResolvedParticle");

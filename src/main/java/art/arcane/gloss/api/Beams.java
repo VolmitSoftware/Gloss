@@ -39,6 +39,6 @@ public final class Beams {
 
     private static BeamService service() {
         Gloss plugin = Gloss.instance;
-        return plugin == null ? null : plugin.service(BeamService.class);
+        return plugin == null ? null : plugin.runtime().service(BeamService.class);
     }
 }

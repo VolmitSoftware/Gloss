@@ -152,14 +152,14 @@ public final class CommandGlossMarker {
     }
 
     private void reload() {
-        MarkerService markers = plugin.service(MarkerService.class);
+        MarkerService markers = plugin.runtime().service(MarkerService.class);
         if (markers != null) {
             markers.reload();
         }
     }
 
     private MarkerService service(CommandSender sender) {
-        MarkerService markers = plugin.service(MarkerService.class);
+        MarkerService markers = plugin.runtime().service(MarkerService.class);
         if (markers == null) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
         }

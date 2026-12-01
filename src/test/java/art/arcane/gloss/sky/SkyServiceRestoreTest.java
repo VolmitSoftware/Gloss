@@ -105,7 +105,7 @@ class SkyServiceRestoreTest {
         plugin = CharacterizationSupport.bareGloss(server);
         GlossConfigFile file = new GlossConfigFile();
         file.normalize();
-        CharacterizationSupport.setField(plugin, "config", GlossConfig.from(file));
+        CharacterizationSupport.setField(plugin.runtime(), "config", GlossConfig.from(file));
         previousPlugin = CharacterizationSupport.installGloss(plugin);
         sections = new PlayerSections(dataFolder);
         sky = new SkyService(new SkyService.Dependencies(plugin, sections, new BorderApplier() {

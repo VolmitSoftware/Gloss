@@ -54,7 +54,7 @@ public final class BedrockService {
     /** Null-safe entry point for render paths that may run before {@link Gloss} has a service. */
     public static boolean isBedrockPlayer(UUID playerId) {
         Gloss plugin = Gloss.instance;
-        BedrockService service = plugin == null ? null : plugin.bedrock();
+        BedrockService service = plugin == null ? null : plugin.runtime().bedrock();
         return service != null && service.isBedrock(playerId);
     }
 

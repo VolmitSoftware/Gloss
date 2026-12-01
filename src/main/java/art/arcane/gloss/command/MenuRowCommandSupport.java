@@ -40,7 +40,7 @@ final class MenuRowCommandSupport {
     if (!checkPermission(sender, permission)) {
       return;
     }
-    Gloss.instance.getMenuCatalog().mutate(menuId, mutation)
+    Gloss.instance.runtime().getMenuCatalog().mutate(menuId, mutation)
         .whenComplete((document, failure) -> {
           if (failure != null) {
             reportFailure(sender, menuId, failure);
@@ -91,7 +91,7 @@ final class MenuRowCommandSupport {
   private static void requireImageFile(String path) {
     boolean ready;
     try {
-      ready = Gloss.instance.getImageAssets().prepared(path).isPresent();
+      ready = Gloss.instance.runtime().getImageAssets().prepared(path).isPresent();
     } catch (IOException | RuntimeException failure) {
       throw new IllegalArgumentException(
           "image must be a readable file inside plugins/Gloss/images: " + String.valueOf(path), failure);
@@ -158,7 +158,7 @@ final class MenuRowCommandSupport {
   }
 
   private static void send(CommandSender sender, TextKey key, MessageArgs arguments) {
-    Gloss.instance.getLocalization().send(sender, key, arguments);
+    Gloss.instance.runtime().getLocalization().send(sender, key, arguments);
   }
 
   static String shortRevision(String revision) {

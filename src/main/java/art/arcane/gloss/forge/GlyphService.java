@@ -89,8 +89,8 @@ public final class GlyphService implements GlossService {
         this.pixelFunctions = new PixelFunctions(metrics, () -> layoutFunctions);
         this.packFormats = PackFormats.load();
         this.artifacts = new PackArtifactStore();
-        this.builder = new PackBuilder(new PackBuilder.Options(imagesRoot, () -> plugin.cfg().images(),
-            () -> plugin.cfg().modules().forge().limits(), artifacts));
+        this.builder = new PackBuilder(new PackBuilder.Options(imagesRoot, () -> plugin.runtime().cfg().images(),
+            () -> plugin.runtime().cfg().modules().forge().limits(), artifacts));
         this.delivery = new PackDelivery(new PackDelivery.Options(plugin, packNamespace, artifacts));
         this.gate = new RebuildGate(System::nanoTime, TimeUnit.SECONDS.toNanos(DEBOUNCE_SECONDS));
     }
@@ -172,17 +172,17 @@ public final class GlyphService implements GlossService {
 
     @Override
     public synchronized void enable() {
-        if (!plugin.cfg().modules().forge().enabled()) {
+        if (!plugin.runtime().cfg().modules().forge().enabled()) {
             return;
         }
         enabled = true;
         atlas.install();
         lifecycle++;
-        gate.configure(TimeUnit.MILLISECONDS.toNanos(plugin.cfg().modules().forge().buildDebounceTicks() * 50L));
-        activePackFormat = packFormats.forServer(Bukkit.getBukkitVersion(), plugin.cfg().modules().forge().packFormat());
+        gate.configure(TimeUnit.MILLISECONDS.toNanos(plugin.runtime().cfg().modules().forge().buildDebounceTicks() * 50L));
+        activePackFormat = packFormats.forServer(Bukkit.getBukkitVersion(), plugin.runtime().cfg().modules().forge().packFormat());
         defaults.extractMissing();
         build();
-        plugin.watchdog().register(GlyphDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(GlyphDoc.KIND, this::poll);
         delivery.enable(deliverySettings(), artifact);
     }
 
@@ -191,10 +191,10 @@ public final class GlyphService implements GlossService {
         enabled = false;
         atlas.uninstall();
         lifecycle++;
-        plugin.watchdog().unregister(GlyphDoc.KIND);
+        plugin.runtime().watchdog().unregister(GlyphDoc.KIND);
         delivery.disable();
         documents.close();
-        plugin.emoji().setGlyphSubstitution(null);
+        plugin.runtime().emoji().setGlyphSubstitution(null);
         metrics.replaceDeclared(Map.of());
         registry = GlyphRegistry.EMPTY;
         artifact = null;
@@ -203,7 +203,7 @@ public final class GlyphService implements GlossService {
 
     @Override
     public synchronized void reload() {
-        if (!plugin.cfg().modules().forge().enabled()) {
+        if (!plugin.runtime().cfg().modules().forge().enabled()) {
             disable();
             return;
         }
@@ -212,8 +212,8 @@ public final class GlyphService implements GlossService {
             return;
         }
         long generation = ++lifecycle;
-        gate.configure(TimeUnit.MILLISECONDS.toNanos(plugin.cfg().modules().forge().buildDebounceTicks() * 50L));
-        activePackFormat = packFormats.forServer(Bukkit.getBukkitVersion(), plugin.cfg().modules().forge().packFormat());
+        gate.configure(TimeUnit.MILLISECONDS.toNanos(plugin.runtime().cfg().modules().forge().buildDebounceTicks() * 50L));
+        activePackFormat = packFormats.forServer(Bukkit.getBukkitVersion(), plugin.runtime().cfg().modules().forge().packFormat());
         delivery.reconfigure(deliverySettings());
         if (building != null && !building.isDone()) {
             building.whenComplete((ignored, failure) -> rebuildAfterReload(generation));
@@ -276,7 +276,7 @@ public final class GlyphService implements GlossService {
         CompletableFuture<Boolean> result = new CompletableFuture<>();
         building = result;
         long generation = lifecycle;
-        GlossConfig.Forge config = plugin.cfg().modules().forge();
+        GlossConfig.Forge config = plugin.runtime().cfg().modules().forge();
         int format = activePackFormat;
         try {
             worker().execute(() -> rebuild(generation, config, format, result));
@@ -316,7 +316,7 @@ public final class GlyphService implements GlossService {
 
     private ThreadPoolExecutor worker() {
         if (worker == null) {
-            worker = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(plugin.cfg().modules().forge().buildQueueCapacity()), work -> {
+            worker = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(plugin.runtime().cfg().modules().forge().buildQueueCapacity()), work -> {
                 Thread thread = new Thread(work, "Gloss pack preparation");
                 thread.setDaemon(true);
                 return thread;
@@ -346,7 +346,7 @@ public final class GlyphService implements GlossService {
     }
 
     private PackDelivery.Settings deliverySettings() {
-        GlossConfig.Forge forge = plugin.cfg().modules().forge();
+        GlossConfig.Forge forge = plugin.runtime().cfg().modules().forge();
         return new PackDelivery.Settings(forge.url(), forge.serve(), forge.serveBind(), forge.servePort(),
             forge.prompt(), forge.required(), forge.listenerThreads(), forge.listenerBacklog());
     }
@@ -468,11 +468,11 @@ public final class GlyphService implements GlossService {
             layoutFunctions.fontTag(entry.getValue()).ifPresent(glyph -> mapping.put(entry.getKey(), glyph));
         }
         if (mapping.isEmpty()) {
-            plugin.emoji().setGlyphSubstitution(null);
+            plugin.runtime().emoji().setGlyphSubstitution(null);
             return;
         }
         Map<String, String> glyphs = Map.copyOf(mapping);
-        plugin.emoji().setGlyphSubstitution(new GlyphSubstitution() {
+        plugin.runtime().emoji().setGlyphSubstitution(new GlyphSubstitution() {
             @Override
             public boolean appliesTo(Player viewer) {
                 return PackNamespace.loaded(viewer);
@@ -494,8 +494,8 @@ public final class GlyphService implements GlossService {
         for (Map.Entry<String, GlossDocument<GlyphDoc>> entry : new TreeMap<>(documents.snapshot()).entrySet()) {
             parts.add(entry.getKey() + "=" + documents.preparedFingerprint(entry.getKey()));
         }
-        parts.add("base=" + plugin.cfg().modules().forge().codepointBase());
-        parts.add("format=" + plugin.cfg().modules().forge().packFormat());
+        parts.add("base=" + plugin.runtime().cfg().modules().forge().codepointBase());
+        parts.add("format=" + plugin.runtime().cfg().modules().forge().packFormat());
         for (Map.Entry<String, GlossDocument<GlyphDoc>> entry : new TreeMap<>(documents.snapshot()).entrySet()) {
             for (GlyphDoc.Glyph glyph : entry.getValue().value().glyphs()) {
                 parts.add(glyph.image() + "=" + stamp(imagesRoot.resolve(glyph.image())));

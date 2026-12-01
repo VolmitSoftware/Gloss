@@ -29,9 +29,9 @@ public final class AnchorSnapshots implements AutoCloseable {
 
     public AnchorSnapshots(Gloss plugin) {
         this(new Dependencies(new EntityRuntime(plugin), () -> new Settings(
-            plugin.cfg().modules().markers().anchorSnapshotTicks(),
-            plugin.cfg().modules().markers().anchorMaxAgeTicks(),
-            plugin.cfg().modules().markers().anchorCacheEntries()), System::nanoTime));
+            plugin.runtime().cfg().modules().markers().anchorSnapshotTicks(),
+            plugin.runtime().cfg().modules().markers().anchorMaxAgeTicks(),
+            plugin.runtime().cfg().modules().markers().anchorCacheEntries()), System::nanoTime));
     }
 
     AnchorSnapshots(Dependencies dependencies) {

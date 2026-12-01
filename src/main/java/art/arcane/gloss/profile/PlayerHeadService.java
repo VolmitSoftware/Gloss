@@ -86,7 +86,7 @@ public final class PlayerHeadService {
   /** The live service, or null before {@code onEnable} and after {@code onDisable}. */
   public static PlayerHeadService active() {
     Gloss plugin = Gloss.instance;
-    return plugin == null ? null : plugin.playerHeads();
+    return plugin == null ? null : plugin.runtime().playerHeads();
   }
 
   /**

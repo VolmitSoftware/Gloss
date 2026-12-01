@@ -116,9 +116,9 @@ class SceneCueTest {
         plugin = CharacterizationSupport.bareGloss(server);
         GlossConfigFile file = new GlossConfigFile();
         file.normalize();
-        CharacterizationSupport.setField(plugin, "config", GlossConfig.from(file));
+        CharacterizationSupport.setField(plugin.runtime(), "config", GlossConfig.from(file));
         camera = new CameraService(plugin, new PlayerSections(dataFolder));
-        CharacterizationSupport.setField(plugin, "laneServices", List.<Object>of(camera));
+        CharacterizationSupport.setField(plugin.runtime(), "laneServices", List.<Object>of(camera));
         previousPlugin = CharacterizationSupport.installGloss(plugin);
 
         state = new StateStore(dataFolder, Runnable::run, (player, task) -> task.run());

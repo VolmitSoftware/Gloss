@@ -70,9 +70,9 @@ public final class BehaviorService implements GlossService, Explainable {
     public void contribute() {
         ExplainRegistry.global().register("behavior", this);
         ExplainRegistry.global().register("board", (id, viewer) ->
-            plugin.boards() == null ? null : plugin.boards().explain(id, viewer));
+            plugin.runtime().boards() == null ? null : plugin.runtime().boards().explain(id, viewer));
         ExplainRegistry.global().register("tablist", (id, viewer) ->
-            plugin.tablist() == null ? null : plugin.tablist().explain(id, viewer));
+            plugin.runtime().tablist() == null ? null : plugin.runtime().tablist().explain(id, viewer));
     }
 
     /** {@code /gloss explain behavior <id>}: every entry gate and whether it would open for this viewer. */
@@ -93,14 +93,14 @@ public final class BehaviorService implements GlossService, Explainable {
         registry.reload();
         rebuild();
         ActionBudget.global().configure(config().maxActionsPerTick());
-        budgetTaskId = plugin.scheduler().sr(ActionBudget.global()::refill, 1);
+        budgetTaskId = plugin.runtime().scheduler().sr(ActionBudget.global()::refill, 1);
         triggers.register();
-        StateStore store = plugin.service(StateStore.class);
+        StateStore store = plugin.runtime().service(StateStore.class);
         if (store != null) {
             store.deferQuitForget(true);
         }
         EmitBus.install((name, args, viewer) -> fire(BehaviorTrigger.EMIT, TriggerEvent.emit(viewer, name, args)));
-        plugin.watchdog().register(BehaviorDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(BehaviorDoc.KIND, this::poll);
     }
 
     @Override
@@ -111,16 +111,16 @@ public final class BehaviorService implements GlossService, Explainable {
         if (!wasActive) {
             return;
         }
-        plugin.watchdog().unregister(BehaviorDoc.KIND);
+        plugin.runtime().watchdog().unregister(BehaviorDoc.KIND);
         EmitBus.install(null);
         triggers.unregister();
-        StateStore store = plugin.service(StateStore.class);
+        StateStore store = plugin.runtime().service(StateStore.class);
         if (store != null) {
             store.deferQuitForget(false);
         }
         stopDrivers();
         if (budgetTaskId != -1) {
-            plugin.scheduler().csr(budgetTaskId);
+            plugin.runtime().scheduler().csr(budgetTaskId);
             budgetTaskId = -1;
         }
         ActionBudget.global().configure(0);
@@ -205,7 +205,7 @@ public final class BehaviorService implements GlossService, Explainable {
 
     /** Runs {@code task} once the player's state file has landed; immediately when there is no store. */
     void whenStateReady(Player player, Runnable task) {
-        StateStore store = plugin.service(StateStore.class);
+        StateStore store = plugin.runtime().service(StateStore.class);
         if (store == null) {
             task.run();
             return;
@@ -220,7 +220,7 @@ public final class BehaviorService implements GlossService, Explainable {
     void forget(UUID player) {
         PendingTimers.global().forget(player);
         regions.forget(player);
-        StateStore store = plugin.service(StateStore.class);
+        StateStore store = plugin.runtime().service(StateStore.class);
         if (store != null) {
             store.forget(player);
         }
@@ -231,7 +231,7 @@ public final class BehaviorService implements GlossService, Explainable {
     }
 
     private NavigationResult navigate(Player viewer, NavigationRequest request) {
-        MenuSessionManager sessions = plugin.getSessionManager();
+        MenuSessionManager sessions = plugin.runtime().getSessionManager();
         return sessions == null ? NavigationResult.DENIED : sessions.navigateSession(viewer, request);
     }
 
@@ -253,7 +253,7 @@ public final class BehaviorService implements GlossService, Explainable {
                 documents.put(owner.getKey() + ":" + entry.getKey(), entry.getValue());
             }
         }
-        BehaviorSubscriptions compiled = BehaviorSubscriptions.compile(documents, plugin.service(StateStore.class));
+        BehaviorSubscriptions compiled = BehaviorSubscriptions.compile(documents, plugin.runtime().service(StateStore.class));
         for (Map.Entry<String, String> refusal : compiled.refused().entrySet()) {
             Gloss.log(Level.WARNING, "behaviors/%s.json refused: %s", refusal.getKey(), refusal.getValue());
         }
@@ -265,20 +265,20 @@ public final class BehaviorService implements GlossService, Explainable {
     private void startDrivers(BehaviorSubscriptions compiled) {
         stopDrivers();
         if (intervals.hasEntries()) {
-            intervalTaskId = plugin.scheduler().sr(intervals::tick, 1);
+            intervalTaskId = plugin.runtime().scheduler().sr(intervals::tick, 1);
         }
         if (compiled.hasAny(BehaviorTrigger.REGION_ENTER) || compiled.hasAny(BehaviorTrigger.REGION_LEAVE)) {
-            regionTaskId = plugin.scheduler().sr(this::pollRegions, REGION_POLL_TICKS);
+            regionTaskId = plugin.runtime().scheduler().sr(this::pollRegions, REGION_POLL_TICKS);
         }
     }
 
     private void stopDrivers() {
         if (intervalTaskId != -1) {
-            plugin.scheduler().csr(intervalTaskId);
+            plugin.runtime().scheduler().csr(intervalTaskId);
             intervalTaskId = -1;
         }
         if (regionTaskId != -1) {
-            plugin.scheduler().csr(regionTaskId);
+            plugin.runtime().scheduler().csr(regionTaskId);
             regionTaskId = -1;
         }
     }
@@ -313,6 +313,6 @@ public final class BehaviorService implements GlossService, Explainable {
     }
 
     private GlossConfig.Behaviors config() {
-        return plugin.cfg().modules().behaviors();
+        return plugin.runtime().cfg().modules().behaviors();
     }
 }

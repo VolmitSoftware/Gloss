@@ -55,7 +55,7 @@ final class EditorSyncApplier implements EditorWorkspace.Applier {
                     Supplier<EditorSyncProject> reread) throws IOException {
     GlossPersistenceCoordinator.ExternalTransaction lease;
     try {
-      lease = plugin.getPersistenceCoordinator().beginExternalTransaction();
+      lease = plugin.runtime().getPersistenceCoordinator().beginExternalTransaction();
     } catch (InterruptedException interruption) {
       Thread.currentThread().interrupt();
       throw new IOException("the publish was interrupted", interruption);
@@ -67,7 +67,7 @@ final class EditorSyncApplier implements EditorWorkspace.Applier {
       Path data = plugin.getDataFolder().toPath().toAbsolutePath().normalize();
       Map<Path, byte[]> expectedFiles = expectedFiles(data, server.json(), validated);
       Map<Path, GlossProjectTransaction.Mutation> mutations = mutations(data, validated, expectedFiles);
-      GlossProjectTransaction.Pending transaction = plugin.getProjectTransaction().apply(changeId, mutations,
+      GlossProjectTransaction.Pending transaction = plugin.runtime().getProjectTransaction().apply(changeId, mutations,
           expectedFiles);
       try {
         await(publishRuntime(validated.appliedMenus(), validated.deletedMenus(), validated));
@@ -75,7 +75,7 @@ final class EditorSyncApplier implements EditorWorkspace.Applier {
         if (!EditorSyncJson.contentRevision(reread.get().json()).equals(expected)) {
           throw new IOException("the server's files changed while the publish was applied");
         }
-        plugin.getProjectTransaction().commit(transaction);
+        plugin.runtime().getProjectTransaction().commit(transaction);
         keepDeleted(changeId, expectedFiles, mutations);
       } catch (GlossProjectTransaction.CommittedCleanupException cleanup) {
         Gloss.warn("Web editor publish committed; transaction backup cleanup will retry at startup.");
@@ -105,7 +105,7 @@ final class EditorSyncApplier implements EditorWorkspace.Applier {
    */
   private void keepDeleted(String changeId, Map<Path, byte[]> expectedFiles,
                            Map<Path, GlossProjectTransaction.Mutation> mutations) {
-    HistoryService history = plugin.service(HistoryService.class);
+    HistoryService history = plugin.runtime().service(HistoryService.class);
     if (history == null) {
       return;
     }
@@ -137,7 +137,7 @@ final class EditorSyncApplier implements EditorWorkspace.Applier {
   private boolean rollback(EditorSyncProject server, EditorSyncPublicationValidator.ValidatedProject validated,
                            Exception failure) {
     try {
-      if (!plugin.getProjectTransaction().recover().isEmpty()) {
+      if (!plugin.runtime().getProjectTransaction().recover().isEmpty()) {
         return false;
       }
     } catch (IOException rollbackFailure) {
@@ -158,10 +158,10 @@ final class EditorSyncApplier implements EditorWorkspace.Applier {
   private CompletableFuture<Void> publishRuntime(Map<String, String> menus, Set<String> deletedMenus,
                                                  EditorSyncPublicationValidator.ValidatedProject validated) {
     CompletableFuture<?> menuPublication = validated.changedKinds().contains(EditorSyncDocumentKind.MENU)
-        ? plugin.getMenuCatalog().publishEditorSyncProject(menus, deletedMenus)
+        ? plugin.runtime().getMenuCatalog().publishEditorSyncProject(menus, deletedMenus)
         : CompletableFuture.completedFuture(null);
     return menuPublication.thenCompose((Object ignored) ->
-        plugin.publishEditorSyncRuntime(validated.changedKinds(), validated.imagesChanged()));
+        plugin.runtime().publishEditorSyncRuntime(validated.changedKinds(), validated.imagesChanged()));
   }
 
   private static void await(CompletableFuture<?> future) throws IOException {

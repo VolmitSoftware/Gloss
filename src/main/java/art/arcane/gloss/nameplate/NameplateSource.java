@@ -55,9 +55,9 @@ public final class NameplateSource implements EntityOverlaySource {
     @Override
     public ScanPolicy scanPolicy() {
         return Gloss.instance == null ? ScanPolicy.INHERIT : new ScanPolicy(
-            Gloss.instance.cfg().modules().nameplates().viewerRange(),
-            Gloss.instance.cfg().modules().nameplates().maxSubjectsPerViewer(),
-            Gloss.instance.cfg().modules().nameplates().refreshIntervalTicks());
+            Gloss.instance.runtime().cfg().modules().nameplates().viewerRange(),
+            Gloss.instance.runtime().cfg().modules().nameplates().maxSubjectsPerViewer(),
+            Gloss.instance.runtime().cfg().modules().nameplates().refreshIntervalTicks());
     }
 
     @Override
@@ -104,7 +104,7 @@ public final class NameplateSource implements EntityOverlaySource {
     public void displayed(Player viewer, EntityRelationshipSnapshot subject) {
         if (suppression != null) {
             suppression.admit(viewer, subject.id(), subject.teamEntry(),
-                Gloss.instance.bedrock() != null && Gloss.instance.bedrock().isBedrock(viewer.getUniqueId()));
+                Gloss.instance.runtime().bedrock() != null && Gloss.instance.runtime().bedrock().isBedrock(viewer.getUniqueId()));
         }
     }
 

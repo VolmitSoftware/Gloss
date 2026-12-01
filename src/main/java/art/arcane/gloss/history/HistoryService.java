@@ -62,7 +62,7 @@ public final class HistoryService implements GlossService {
         if (!settings().enabled() || registered) {
             return;
         }
-        plugin.watchdog().register(WATCHDOG_ENTRY, this::pass);
+        plugin.runtime().watchdog().register(WATCHDOG_ENTRY, this::pass);
         registered = true;
     }
 
@@ -71,7 +71,7 @@ public final class HistoryService implements GlossService {
         if (!registered) {
             return;
         }
-        plugin.watchdog().unregister(WATCHDOG_ENTRY);
+        plugin.runtime().watchdog().unregister(WATCHDOG_ENTRY);
         registered = false;
         lastSeenHashes.clear();
         baselineTaken = false;
@@ -159,10 +159,10 @@ public final class HistoryService implements GlossService {
     /** Writes {@code entry} back over the live document after recording the copy it replaces. */
     public void restore(String kind, String id, HistoryEntry entry) throws IOException {
         Path data = plugin.getDataFolder().toPath();
-        HistoryRestore restore = new HistoryRestore(data, plugin.getProjectTransaction(), store);
+        HistoryRestore restore = new HistoryRestore(data, plugin.runtime().getProjectTransaction(), store);
         GlossPersistenceCoordinator.ExternalTransaction lease;
         try {
-            lease = plugin.getPersistenceCoordinator().beginExternalTransaction();
+            lease = plugin.runtime().getPersistenceCoordinator().beginExternalTransaction();
         } catch (InterruptedException interruption) {
             Thread.currentThread().interrupt();
             throw new IOException("restore was interrupted", interruption);
@@ -174,7 +174,7 @@ public final class HistoryService implements GlossService {
             lease.close();
         }
         lastSeenHashes.remove(key(kind, id));
-        plugin.publishEditorSyncRuntime(Set.of(documentKind), false);
+        plugin.runtime().publishEditorSyncRuntime(Set.of(documentKind), false);
     }
 
     void pass() {
@@ -238,9 +238,9 @@ public final class HistoryService implements GlossService {
 
     private List<HistoryEntry> transactionEntries() {
         List<HistoryEntry> entries = new ArrayList<>();
-        boolean read = plugin.getPersistenceCoordinator().tryRead(() -> {
+        boolean read = plugin.runtime().getPersistenceCoordinator().tryRead(() -> {
             try {
-                entries.addAll(TransactionRecords.of(plugin.getProjectTransaction().committedTransactions()));
+                entries.addAll(TransactionRecords.of(plugin.runtime().getProjectTransaction().committedTransactions()));
             } catch (IOException failure) {
                 Gloss.logExceptionStack(false, failure,
                         "History could not read the editor sync backups.");
@@ -251,20 +251,20 @@ public final class HistoryService implements GlossService {
 
     private List<RegistryOwner> owners() {
         List<RegistryOwner> owners = new ArrayList<>();
-        addOwner(owners, plugin.animations());
-        addOwner(owners, plugin.boards());
-        addOwner(owners, plugin.bubbles());
-        addOwner(owners, plugin.drops());
-        addOwner(owners, plugin.emoji());
-        addOwner(owners, plugin.entityOverlays());
-        addOwner(owners, plugin.holograms());
-        addOwner(owners, plugin.indicators());
-        addOwner(owners, plugin.motd());
-        addOwner(owners, plugin.names());
-        addOwner(owners, plugin.tablist());
-        addOwner(owners, plugin.getMenuCatalog());
-        addOwner(owners, plugin.getPreviewRegistry());
-        for (GlossService service : plugin.laneServices()) {
+        addOwner(owners, plugin.runtime().animations());
+        addOwner(owners, plugin.runtime().boards());
+        addOwner(owners, plugin.runtime().bubbles());
+        addOwner(owners, plugin.runtime().drops());
+        addOwner(owners, plugin.runtime().emoji());
+        addOwner(owners, plugin.runtime().entityOverlays());
+        addOwner(owners, plugin.runtime().holograms());
+        addOwner(owners, plugin.runtime().indicators());
+        addOwner(owners, plugin.runtime().motd());
+        addOwner(owners, plugin.runtime().names());
+        addOwner(owners, plugin.runtime().tablist());
+        addOwner(owners, plugin.runtime().getMenuCatalog());
+        addOwner(owners, plugin.runtime().getPreviewRegistry());
+        for (GlossService service : plugin.runtime().laneServices()) {
             addOwner(owners, service);
         }
         return owners;
@@ -277,7 +277,7 @@ public final class HistoryService implements GlossService {
     }
 
     private GlossConfig.History settings() {
-        GlossConfig config = plugin.cfg();
+        GlossConfig config = plugin.runtime().cfg();
         return config == null ? new GlossConfig.History(false, 20, 30) : config.modules().history();
     }
 

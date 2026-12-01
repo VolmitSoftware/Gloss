@@ -41,7 +41,7 @@ public class CommandGlossLeaderboard {
         if (GlossCommandMessages.denied(sender, PERMISSION)) {
             return;
         }
-        LeaderboardService boards = plugin.service(LeaderboardService.class);
+        LeaderboardService boards = plugin.runtime().service(LeaderboardService.class);
         List<String> ids = boards == null ? List.of() : boards.ids();
         DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
         List<String> lines = new ArrayList<>();
@@ -71,7 +71,7 @@ public class CommandGlossLeaderboard {
         if (GlossCommandMessages.denied(sender, PERMISSION)) {
             return;
         }
-        LeaderboardService boards = plugin.service(LeaderboardService.class);
+        LeaderboardService boards = plugin.runtime().service(LeaderboardService.class);
         LeaderboardDoc doc = boards == null ? null : boards.document(id);
         if (doc == null) {
             GlossLocalization.sendGlobal(sender, GlossMessages.LEADERBOARD_UNKNOWN,
@@ -105,7 +105,7 @@ public class CommandGlossLeaderboard {
         if (GlossCommandMessages.denied(sender, RESET_PERMISSION)) {
             return;
         }
-        LeaderboardService boards = plugin.service(LeaderboardService.class);
+        LeaderboardService boards = plugin.runtime().service(LeaderboardService.class);
         boolean allTime = ALL_PERIOD.equalsIgnoreCase(period);
         if (boards == null || !boards.resetBoard(id, allTime)) {
             GlossLocalization.sendGlobal(sender, GlossMessages.LEADERBOARD_UNKNOWN,
@@ -127,7 +127,7 @@ public class CommandGlossLeaderboard {
         if (GlossCommandMessages.denied(sender, SAMPLE_PERMISSION)) {
             return;
         }
-        LeaderboardService boards = plugin.service(LeaderboardService.class);
+        LeaderboardService boards = plugin.runtime().service(LeaderboardService.class);
         if (boards == null || !boards.sampleNow(id)) {
             GlossLocalization.sendGlobal(sender, GlossMessages.LEADERBOARD_UNKNOWN,
                 GlossLocalization.args(MessageArgument.untrusted("id", id)));
@@ -146,7 +146,7 @@ public class CommandGlossLeaderboard {
         public KList<String> getPossibilities() {
             KList<String> ids = new KList<>();
             Gloss plugin = Gloss.instance;
-            LeaderboardService boards = plugin == null ? null : plugin.service(LeaderboardService.class);
+            LeaderboardService boards = plugin == null ? null : plugin.runtime().service(LeaderboardService.class);
             if (boards != null) {
                 ids.addAll(boards.ids());
             }

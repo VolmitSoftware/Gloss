@@ -297,8 +297,8 @@ public final class PanelCreationService {
     return new Dependencies(
         plugin.getDataFolder().toPath(),
         plugin.getLogger(),
-        plugin.getPersistenceCoordinator(),
-        plugin.getProjectTransaction(),
+        plugin.runtime().getPersistenceCoordinator(),
+        plugin.runtime().getProjectTransaction(),
         new PluginMenuPublication(plugin),
         new PluginBoardPublication(plugin)
     );
@@ -360,17 +360,17 @@ public final class PanelCreationService {
 
     @Override
     public boolean exists(String id) {
-      return plugin.getMenuCatalog().exists(id);
+      return plugin.runtime().getMenuCatalog().exists(id);
     }
 
     @Override
     public MenuDocument publish(String id, String source) throws IOException {
-      return plugin.getMenuCatalog().publishExternalCreate(id, source);
+      return plugin.runtime().getMenuCatalog().publishExternalCreate(id, source);
     }
 
     @Override
     public MenuDocument recover(MenuDocument created) throws IOException {
-      return plugin.getMenuCatalog().recoverExternalCreate(created);
+      return plugin.runtime().getMenuCatalog().recoverExternalCreate(created);
     }
   }
 
@@ -383,17 +383,17 @@ public final class PanelCreationService {
 
     @Override
     public Optional<PanelDefinition> current(String id) {
-      return plugin.getPanelService().get(id);
+      return plugin.runtime().getPanelService().get(id);
     }
 
     @Override
     public PanelDefinition publish(PanelDefinition created) throws IOException {
-      return plugin.getPanelService().publishExternalCreate(created);
+      return plugin.runtime().getPanelService().publishExternalCreate(created);
     }
 
     @Override
     public PanelDefinition recover(PanelDefinition created) throws IOException {
-      return plugin.getPanelService().recoverExternalCreate(created);
+      return plugin.runtime().getPanelService().recoverExternalCreate(created);
     }
   }
 }

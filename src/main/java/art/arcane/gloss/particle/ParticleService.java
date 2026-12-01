@@ -78,7 +78,7 @@ public final class ParticleService {
 
     public void emit(Player viewer, Object source, ParticleFrame frame, ParticleLayer layer,
                      List<ParticleRect> targets, long tick) {
-        if (!plugin.cfg().particles().enabled() || !viewer.isOnline() || !conditions.get(layer.show(), ShowCondition::of).matches(plugin, viewer)) {
+        if (!plugin.runtime().cfg().particles().enabled() || !viewer.isOnline() || !conditions.get(layer.show(), ShowCondition::of).matches(plugin, viewer)) {
             return;
         }
         Location origin = frame.origin();
@@ -91,7 +91,7 @@ public final class ParticleService {
         if (!cadence.isDue(layer, tick)) {
             return;
         }
-        int cachedLimit = plugin.cfg().particles().maxCachedSamplesPerLayer();
+        int cachedLimit = plugin.runtime().cfg().particles().maxCachedSamplesPerLayer();
         List<ParticleRect> stableTargets = targets == null ? List.of() : List.copyOf(targets);
         List<Vector> sampled = samples.get(new SampleKey(layer.geometry(), stableTargets, cachedLimit),
             key -> ParticleGeometrySampler.sample(key.geometry(), key.targets(), key.limit()));
@@ -117,12 +117,12 @@ public final class ParticleService {
      */
     public void renderWorld(Player viewer, ParticleLayer layer,
                             ParticleGeometrySampler.AnchorResolver resolver, long tick) {
-        if (!plugin.cfg().particles().enabled() || !viewer.isOnline() || !conditions.get(layer.show(), ShowCondition::of).matches(plugin, viewer)
+        if (!plugin.runtime().cfg().particles().enabled() || !viewer.isOnline() || !conditions.get(layer.show(), ShowCondition::of).matches(plugin, viewer)
             || tick % layer.emission().intervalTicks() != 0L) {
             return;
         }
         List<Vector> sampled = ParticleGeometrySampler.sampleWorld(layer.geometry(), resolver,
-            plugin.cfg().particles().maxCachedSamplesPerLayer());
+            plugin.runtime().cfg().particles().maxCachedSamplesPerLayer());
         if (sampled.isEmpty()) {
             return;
         }
@@ -171,8 +171,8 @@ public final class ParticleService {
     private int reserve(UUID playerId, int requested) {
         long tick = System.currentTimeMillis() / TICK_MILLIS;
         return admit(globalBudget, viewerBudgets.computeIfAbsent(playerId, ignored -> new Budget()),
-            tick, requested, plugin.cfg().particles().samplesPerTick(),
-            plugin.cfg().particles().samplesPerViewerPerTick());
+            tick, requested, plugin.runtime().cfg().particles().samplesPerTick(),
+            plugin.runtime().cfg().particles().samplesPerViewerPerTick());
     }
 
     /** The global pool may only lose what the viewer pool actually admits for emission. */

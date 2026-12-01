@@ -51,8 +51,8 @@ final class BehaviorTriggers implements Listener {
 
     void register() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        if (!chatHooked && plugin.chat() != null) {
-            plugin.chat().addChatHook(this::onChat);
+        if (!chatHooked && plugin.runtime().chat() != null) {
+            plugin.runtime().chat().addChatHook(this::onChat);
             chatHooked = true;
         }
         subscribeOptional(MENU_CLOSE_EVENT, BehaviorTrigger.MENU_CLOSE, "getMenuId", null);

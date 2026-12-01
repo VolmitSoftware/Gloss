@@ -1,6 +1,8 @@
 package art.arcane.gloss.motd;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.config.GlossConfigFile;
 import art.arcane.gloss.doc.DocumentRegistry;
@@ -64,6 +66,7 @@ class MotdProxyLinksTest {
             });
         field(Bukkit.class, "server").set(null, server);
         plugin = allocate(Gloss.class);
+        CharacterizationSupport.attachRuntime(plugin);
         set(plugin, JavaPlugin.class, "dataFolder", folder);
         set(plugin, JavaPlugin.class, "server", server);
         set(plugin, JavaPlugin.class, "logger", Logger.getAnonymousLogger());
@@ -73,13 +76,13 @@ class MotdProxyLinksTest {
         config.text.functions = false;
         config.text.placeholders = false;
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
-        set(plugin, Gloss.class, "text", new TextPipeline(plugin));
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "text", new TextPipeline(plugin));
         ownership = new BackendProxyOwnership(plugin);
         set(ownership, BackendProxyOwnership.class, "enabled", true);
         set(ownership, BackendProxyOwnership.class, "key", KEY);
-        set(plugin, Gloss.class, "proxyOwnership", ownership);
-        set(plugin, Gloss.class, "imageAssets", new ImageAssets(folder, () -> plugin.cfg().images()));
+        set(plugin.runtime(), GlossRuntime.class, "proxyOwnership", ownership);
+        set(plugin.runtime(), GlossRuntime.class, "imageAssets", new ImageAssets(folder, () -> plugin.runtime().cfg().images()));
         Files.writeString(new File(folder, "motd.json").toPath(), """
             {"schemaVersion":1,"revision":4,"entries":[{"lines":["&dA glossy server"]}],
              "links":[{"type":"website","url":"https://example.org"},
@@ -89,7 +92,7 @@ class MotdProxyLinksTest {
         registry().reload();
         publisher = new RecordingPublisher();
         set(motd, MotdService.class, "serverLinks", publisher);
-        set(plugin, Gloss.class, "motd", motd);
+        set(plugin.runtime(), GlossRuntime.class, "motd", motd);
         playerId = UUID.randomUUID();
         player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
             (proxy, method, arguments) -> switch (method.getName()) {
@@ -109,7 +112,7 @@ class MotdProxyLinksTest {
     void unauthenticatedPingSelectsServerConditionsAndHidesPlayerConditions() throws Exception {
         GlossConfigFile config = new GlossConfigFile();
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
         Files.writeString(new File(folder, "motd.json").toPath(), """
             {"schemaVersion":1,"revision":5,"show":"server.maxPlayers == 40","entries":[
               {"lines":["Player-only"],"show":"viewer.name == 'GardenGuide'","weight":1000000},
@@ -170,9 +173,9 @@ class MotdProxyLinksTest {
         GlossConfigFile config = new GlossConfigFile();
         config.text.functions = true;
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
         AtomicInteger calls = new AtomicInteger();
-        plugin.text().registerFunction("snapshot_test", viewer -> Integer.toString(calls.incrementAndGet()));
+        plugin.runtime().text().registerFunction("snapshot_test", viewer -> Integer.toString(calls.incrementAndGet()));
         Files.writeString(new File(folder, "motd.json").toPath(), """
             {"schemaVersion":1,"revision":5,"entries":[{"lines":["|snapshot_test|"]}]}
             """);
@@ -197,7 +200,7 @@ class MotdProxyLinksTest {
     void explicitLinksRemainEnabledWithMotdDisabledAndHidden() throws Exception {
         GlossConfigFile config = new GlossConfigFile();
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
         Files.writeString(new File(folder, "motd.json").toPath(), """
             {"schemaVersion":1,"revision":5,"show":false,"entries":[{"lines":["Hidden"]}],
              "serverLinks":{"enabled":true,"links":[{"type":"website","url":"https://example.org"}]}}

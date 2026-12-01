@@ -39,7 +39,7 @@ public final class CommandGlossCheck {
     if (GlossCommandMessages.denied(sender, PERMISSION)) {
       return;
     }
-    WorkspaceLint lint = plugin == null ? null : plugin.service(WorkspaceLint.class);
+    WorkspaceLint lint = plugin == null ? null : plugin.runtime().service(WorkspaceLint.class);
     if (lint == null) {
       GlossCommandMessages.send(sender, GlossMessages.CHECK_CLEAN);
       return;

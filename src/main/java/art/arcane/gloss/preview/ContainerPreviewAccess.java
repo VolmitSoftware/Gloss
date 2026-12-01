@@ -82,7 +82,7 @@ public final class ContainerPreviewAccess {
       }
     }
     Gloss instance = Gloss.instance;
-    ContainerProtectionService protection = instance == null ? null : instance.getContainerProtection();
+    ContainerProtectionService protection = instance == null ? null : instance.runtime().getContainerProtection();
     return protection == null || protection.canAccess(viewer, block);
   }
 
@@ -91,7 +91,7 @@ public final class ContainerPreviewAccess {
       return false;
     }
     Gloss instance = Gloss.instance;
-    ContainerProtectionService protection = instance == null ? null : instance.getContainerProtection();
+    ContainerProtectionService protection = instance == null ? null : instance.runtime().getContainerProtection();
     return protection == null || protection.canAccess(viewer, entity);
   }
 

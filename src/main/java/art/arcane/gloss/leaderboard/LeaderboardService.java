@@ -78,25 +78,25 @@ public final class LeaderboardService implements GlossService {
 
     @Override
     public void enable() {
-        if (!plugin.cfg().modules().leaderboards().enabled()) {
+        if (!plugin.runtime().cfg().modules().leaderboards().enabled()) {
             return;
         }
         started = true;
         defaults.extractMissing();
         registry.reload();
         rebuild(registry.snapshot());
-        plugin.watchdog().register(LeaderboardDoc.KIND, this::poll);
-        taskId = plugin.scheduler().sr(this::tick, 1);
+        plugin.runtime().watchdog().register(LeaderboardDoc.KIND, this::poll);
+        taskId = plugin.runtime().scheduler().sr(this::tick, 1);
     }
 
     @Override
     public void disable() {
         started = false;
         if (taskId != NO_TASK) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
             taskId = NO_TASK;
         }
-        plugin.watchdog().unregister(LeaderboardDoc.KIND);
+        plugin.runtime().watchdog().unregister(LeaderboardDoc.KIND);
         persistAll();
         unregisterPipes();
         registry.close();
@@ -211,7 +211,7 @@ public final class LeaderboardService implements GlossService {
         if (now < nextSweepMs) {
             return;
         }
-        nextSweepMs = now + plugin.cfg().modules().leaderboards().sampleIntervalTicks() * MS_PER_TICK;
+        nextSweepMs = now + plugin.runtime().cfg().modules().leaderboards().sampleIntervalTicks() * MS_PER_TICK;
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             sweep.add(player.getUniqueId());
         }
@@ -280,8 +280,8 @@ public final class LeaderboardService implements GlossService {
 
     private String render(String template, String name, double value) {
         Player player = Bukkit.getPlayerExact(name);
-        return plugin.text().renderScoped(null, template,
-            new LeaderboardRowScope(plugin, player == null ? name : plugin.text().playerName(null, player), value),
+        return plugin.runtime().text().renderScoped(null, template,
+            new LeaderboardRowScope(plugin, player == null ? name : plugin.runtime().text().playerName(null, player), value),
             UnaryOperator.identity());
     }
 
@@ -321,7 +321,7 @@ public final class LeaderboardService implements GlossService {
     }
 
     private void rebuild(Map<String, GlossDocument<LeaderboardDoc>> documents) {
-        int maxEntries = plugin.cfg().modules().leaderboards().maxEntries();
+        int maxEntries = plugin.runtime().cfg().modules().leaderboards().maxEntries();
         List<String> ids = new ArrayList<>(documents.keySet());
         ids.sort(String::compareTo);
         Map<String, Loaded> next = new LinkedHashMap<>(ids.size());
@@ -367,11 +367,11 @@ public final class LeaderboardService implements GlossService {
 
     private void register(String function, String id, String suffix) {
         LeaderboardNamespace namespace = new LeaderboardNamespace(this::view);
-        plugin.text().registerFunction(function, viewer -> {
+        plugin.runtime().text().registerFunction(function, viewer -> {
             Object value = namespace.resolve(id + "." + suffix, ExprVariableContext.viewer(viewer));
             if (suffix.endsWith(".name") && value instanceof String name) {
                 Player subject = Bukkit.getPlayerExact(name);
-                return subject == null ? name : plugin.text().playerName(viewer, subject);
+                return subject == null ? name : plugin.runtime().text().playerName(viewer, subject);
             }
             return value == null ? "" : String.valueOf(ExprFunctions.call("str", List.of(value)));
         });
@@ -380,7 +380,7 @@ public final class LeaderboardService implements GlossService {
 
     private void unregisterPipes() {
         for (String function : pipeFunctions) {
-            plugin.text().unregisterFunction(function);
+            plugin.runtime().text().unregisterFunction(function);
         }
         pipeFunctions.clear();
     }

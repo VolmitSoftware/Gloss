@@ -30,7 +30,7 @@ public final class BroadcastMenuAction extends MenuAction<BroadcastActionData> {
       if (data.permission() != null && !recipient.hasPermission(data.permission())) {
         continue;
       }
-      String resolved = plugin.text().renderScoped(recipient, data.message(), context.conditionScope(),
+      String resolved = plugin.runtime().text().renderScoped(recipient, data.message(), context.conditionScope(),
           UnaryOperator.identity());
       ComponentMessenger.send(recipient, ComponentText.component(TextUtils.parse(resolved)));
     }

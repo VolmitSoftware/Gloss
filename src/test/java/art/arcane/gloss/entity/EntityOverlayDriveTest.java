@@ -33,9 +33,9 @@ class EntityOverlayDriveTest {
     void catalogReloadRefreshesStationaryOverlayNames() throws Exception {
         try (EntityOverlayHarness harness = new EntityOverlayHarness(dataFolder)) {
             Gloss previous = CharacterizationSupport.installGloss(harness.gloss);
-            CharacterizationSupport.setField(harness.gloss, "watchdog", new DataWatchdog(harness.gloss));
+            CharacterizationSupport.setField(harness.gloss.runtime(), "watchdog", new DataWatchdog(harness.gloss));
             NamesService names = new NamesService(harness.gloss);
-            CharacterizationSupport.setField(harness.gloss, "names", names);
+            CharacterizationSupport.setField(harness.gloss.runtime(), "names", names);
             try {
                 names.enable();
                 EntityOverlayHarness.WorldState world = harness.world("world");

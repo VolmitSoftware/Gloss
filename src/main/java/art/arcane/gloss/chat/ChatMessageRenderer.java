@@ -47,7 +47,7 @@ public final class ChatMessageRenderer {
         channel = channel.selected(scope, errors);
         ChatBody.Body body = ChatBody.render(channel, message, bodyContext(channel, sender, viewer, context));
         String format = body.mentioned() ? channel.doc().mentions().messageFormat() : channel.doc().format();
-        String rendered = plugin.text().renderScoped(viewer, format, scope, ChatComponents::scopedMarkup);
+        String rendered = plugin.runtime().text().renderScoped(viewer, format, scope, ChatComponents::scopedMarkup);
         return new Rendered(splice(TextUtils.toMiniMessage(rendered), body.text(),
             card(channel, viewer, scope)), body.mentioned(), body.mentioned() ? channel.doc().mentions().sound() : "");
     }
@@ -91,9 +91,9 @@ public final class ChatMessageRenderer {
     private ChatBody.Context bodyContext(ChannelRuntime channel, Player sender, Player viewer,
                                          ChatContext context) {
         ChannelDoc doc = channel.doc();
-        return new ChatBody.Context(context.escape(), raw -> plugin.text().chatEmoji(sender, raw),
+        return new ChatBody.Context(context.escape(), raw -> plugin.runtime().text().chatEmoji(sender, raw),
             viewer == null ? "" : viewer.getName(),
-            plugin.text().playerName(viewer, viewer),
+            plugin.runtime().text().playerName(viewer, viewer),
             sender != null && sender.hasPermission(doc.mentions().permission()),
             true,
             sender != null && sender.hasPermission(doc.items().permission()),
@@ -115,13 +115,13 @@ public final class ChatMessageRenderer {
                 card.append("<newline>");
             }
             card.append(TextUtils.toMiniMessage(
-                plugin.text().renderScoped(viewer, line, scope, ChatComponents::scopedMarkup)));
+                plugin.runtime().text().renderScoped(viewer, line, scope, ChatComponents::scopedMarkup)));
         }
         return card.toString().replace("\\", "\\\\").replace("'", "\\'");
     }
 
     private boolean isBedrock(Player viewer) {
-        BedrockService bedrock = plugin.bedrock();
+        BedrockService bedrock = plugin.runtime().bedrock();
         return viewer != null && bedrock != null && bedrock.isBedrock(viewer.getUniqueId());
     }
 }

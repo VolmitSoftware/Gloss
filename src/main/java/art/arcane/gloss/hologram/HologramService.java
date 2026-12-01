@@ -184,7 +184,7 @@ public final class HologramService implements RegistryOwner {
 
     public void enable() {
         loadAll();
-        plugin.watchdog().register("holograms", this::pollRegistry);
+        plugin.runtime().watchdog().register("holograms", this::pollRegistry);
         Bukkit.getPluginManager().registerEvents(listener, plugin);
         trackingListener = PacketEvents.getAPI().getEventManager().registerListener(
             new PacketListenerAbstract(PacketListenerPriority.MONITOR) {
@@ -202,7 +202,7 @@ public final class HologramService implements RegistryOwner {
     }
 
     public void disable() {
-        plugin.watchdog().unregister("holograms");
+        plugin.runtime().watchdog().unregister("holograms");
         registry.close();
         stopTasks();
         HandlerList.unregisterAll(listener);
@@ -383,23 +383,23 @@ public final class HologramService implements RegistryOwner {
     }
 
     HologramAnimator animator() {
-        return plugin.animator();
+        return plugin.runtime().animator();
     }
 
     double viewRange() {
-        return plugin.cfg().holograms().viewRange();
+        return plugin.runtime().cfg().holograms().viewRange();
     }
 
     boolean perViewerPlaceholders() {
-        return plugin.cfg().holograms().perViewerPlaceholders();
+        return plugin.runtime().cfg().holograms().perViewerPlaceholders();
     }
 
     boolean interpolatedMotion() {
-        return plugin.cfg().holograms().interpolatedMotion();
+        return plugin.runtime().cfg().holograms().interpolatedMotion();
     }
 
     int temporaryUpdateIntervalTicks() {
-        return plugin.cfg().holograms().temporaryUpdateIntervalTicks();
+        return plugin.runtime().cfg().holograms().temporaryUpdateIntervalTicks();
     }
 
     int persistentUpdateIntervalTicks() {
@@ -407,31 +407,31 @@ public final class HologramService implements RegistryOwner {
     }
 
     boolean highFrequencyAnimations() {
-        return plugin.cfg().holograms().highFrequencyAnimations();
+        return plugin.runtime().cfg().holograms().highFrequencyAnimations();
     }
 
     long animationGeneration() {
-        AnimationService animations = plugin.animations();
+        AnimationService animations = plugin.runtime().animations();
         return animations == null ? 0L : animations.generation();
     }
 
     boolean animationFramesViewerSpecific(String raw) {
-        AnimationService animations = plugin.animations();
+        AnimationService animations = plugin.runtime().animations();
         return animations != null && animations.framesViewerSpecific(raw);
     }
 
     boolean hasDynamicAnimationContent(List<String> lines) {
-        AnimationService animations = plugin.animations();
+        AnimationService animations = plugin.runtime().animations();
         return animations == null || animations.hasDynamicAnimationContent(lines);
     }
 
     boolean hasFastDynamicAnimationContent(List<String> lines) {
-        AnimationService animations = plugin.animations();
+        AnimationService animations = plugin.runtime().animations();
         return animations != null && animations.hasFastDynamicAnimationContent(lines);
     }
 
     boolean hasAnimatedContent(List<String> lines) {
-        AnimationService animations = plugin.animations();
+        AnimationService animations = plugin.runtime().animations();
         return animations != null && animations.hasAnimatedContent(lines);
     }
 
@@ -446,7 +446,7 @@ public final class HologramService implements RegistryOwner {
     void configureDisplay(TextDisplay display, boolean seeThrough, Display.Billboard billboard) {
         display.setPersistent(false);
         display.setBillboard(billboard);
-        display.setViewRange(HologramMath.viewRangeMultiplier(plugin.cfg().holograms().viewRange()));
+        display.setViewRange(HologramMath.viewRangeMultiplier(plugin.runtime().cfg().holograms().viewRange()));
         display.setLineWidth(TextDisplayLayout.FULL_WIDTH);
         display.setSeeThrough(seeThrough);
         display.setShadowed(false);
@@ -530,7 +530,7 @@ public final class HologramService implements RegistryOwner {
         }
 
         forgetDisplay(entity);
-        boolean folia = plugin.scheduler().isFoliaThreading();
+        boolean folia = plugin.runtime().scheduler().isFoliaThreading();
         Runnable removal = () -> {
             if (folia && FoliaScheduler.isStopping(plugin.getServer())) {
                 return;
@@ -545,10 +545,10 @@ public final class HologramService implements RegistryOwner {
             return;
         }
         if (plugin.isEnabled()) {
-            if (plugin.scheduler().runEntity(entity, removal)) {
+            if (plugin.runtime().scheduler().runEntity(entity, removal)) {
                 return;
             }
-            if (anchor != null && plugin.scheduler().runAt(anchor, removal)) {
+            if (anchor != null && plugin.runtime().scheduler().runAt(anchor, removal)) {
                 return;
             }
         }
@@ -800,7 +800,7 @@ public final class HologramService implements RegistryOwner {
     }
 
     String renderStaticLines(List<String> lines) {
-        return renderStaticLines(plugin.text(), lines);
+        return renderStaticLines(plugin.runtime().text(), lines);
     }
 
     /**
@@ -818,39 +818,39 @@ public final class HologramService implements RegistryOwner {
     private void startTasks() {
         driverRunning = true;
         driverIntervalTicks = persistentDriverInterval();
-        driverTaskId = plugin.scheduler().sr(() -> driveHolograms(false), driverIntervalTicks);
+        driverTaskId = plugin.runtime().scheduler().sr(() -> driveHolograms(false), driverIntervalTicks);
         reconcileFastDriver();
-        temporaryTaskId = plugin.scheduler().sr(this::driveTemporaries, plugin.cfg().holograms().temporaryUpdateIntervalTicks());
-        temporaryParticleTaskId = plugin.scheduler().sr(this::driveTemporaryParticles, 1);
-        viewerReconcileTaskId = plugin.scheduler().sr(this::reconcileViewers, 1);
+        temporaryTaskId = plugin.runtime().scheduler().sr(this::driveTemporaries, plugin.runtime().cfg().holograms().temporaryUpdateIntervalTicks());
+        temporaryParticleTaskId = plugin.runtime().scheduler().sr(this::driveTemporaryParticles, 1);
+        viewerReconcileTaskId = plugin.runtime().scheduler().sr(this::reconcileViewers, 1);
     }
 
     private void stopTasks() {
         driverRunning = false;
         driverReconcileQueued.set(false);
         if (driverTaskId != NO_TASK) {
-            plugin.scheduler().csr(driverTaskId);
+            plugin.runtime().scheduler().csr(driverTaskId);
             driverTaskId = NO_TASK;
         }
         if (fastDriverTaskId != NO_TASK) {
-            plugin.scheduler().csr(fastDriverTaskId);
+            plugin.runtime().scheduler().csr(fastDriverTaskId);
             fastDriverTaskId = NO_TASK;
         }
         driverIntervalTicks = NO_TASK;
         if (temporaryTaskId != NO_TASK) {
-            plugin.scheduler().csr(temporaryTaskId);
+            plugin.runtime().scheduler().csr(temporaryTaskId);
             temporaryTaskId = NO_TASK;
         }
         if (temporaryParticleTaskId != NO_TASK) {
-            plugin.scheduler().csr(temporaryParticleTaskId);
+            plugin.runtime().scheduler().csr(temporaryParticleTaskId);
             temporaryParticleTaskId = NO_TASK;
         }
         if (viewerReconcileTaskId != NO_TASK) {
-            plugin.scheduler().csr(viewerReconcileTaskId);
+            plugin.runtime().scheduler().csr(viewerReconcileTaskId);
             viewerReconcileTaskId = NO_TASK;
         }
         if (startupPurgeTaskId != NO_TASK) {
-            plugin.scheduler().csr(startupPurgeTaskId);
+            plugin.runtime().scheduler().csr(startupPurgeTaskId);
             startupPurgeTaskId = NO_TASK;
         }
         startupChunkPurges.clear();
@@ -860,7 +860,7 @@ public final class HologramService implements RegistryOwner {
         if (!fast) {
             persistentTick += driverIntervalTicks > 0 ? driverIntervalTicks : persistentDriverInterval();
         }
-        if (!plugin.cfg().holograms().enabled()) {
+        if (!plugin.runtime().cfg().holograms().enabled()) {
             if (!fast) {
                 for (PersistentHologram hologram : holograms.values()) {
                     hologram.despawnAll();
@@ -906,7 +906,7 @@ public final class HologramService implements RegistryOwner {
         }
         Runnable update = () -> {
             try {
-                if (driverRunning && plugin.cfg().holograms().enabled() && isActive(hologram)
+                if (driverRunning && plugin.runtime().cfg().holograms().enabled() && isActive(hologram)
                     && hologram.isCurrent(tickAnchor)) {
                     hologram.update(tick, tickAnchor);
                 }
@@ -914,13 +914,13 @@ public final class HologramService implements RegistryOwner {
                 persistentTicks.remove(hologram);
             }
         };
-        if (!plugin.scheduler().runAt(tickAnchor.location(), update)) {
+        if (!plugin.runtime().scheduler().runAt(tickAnchor.location(), update)) {
             persistentTicks.remove(hologram);
         }
     }
 
     private boolean usesFastPartition() {
-        return (plugin.cfg().text().functions() || plugin.cfg().particles().enabled())
+        return (plugin.runtime().cfg().text().functions() || plugin.runtime().cfg().particles().enabled())
             && driverIntervalTicks > ANIMATION_REFRESH_INTERVAL_TICKS;
     }
 
@@ -959,9 +959,9 @@ public final class HologramService implements RegistryOwner {
             return;
         }
         if (driverTaskId != NO_TASK) {
-            plugin.scheduler().csr(driverTaskId);
+            plugin.runtime().scheduler().csr(driverTaskId);
         }
-        driverTaskId = plugin.scheduler().sr(() -> driveHolograms(false), intervalTicks);
+        driverTaskId = plugin.runtime().scheduler().sr(() -> driveHolograms(false), intervalTicks);
         driverIntervalTicks = intervalTicks;
         reconcileFastDriver();
     }
@@ -970,12 +970,12 @@ public final class HologramService implements RegistryOwner {
         boolean required = usesFastPartition() && holograms.values().stream()
             .anyMatch(PersistentHologram::requiresFastRefresh);
         if (required && fastDriverTaskId == NO_TASK) {
-            fastDriverTaskId = plugin.scheduler().sr(() -> driveHolograms(true),
+            fastDriverTaskId = plugin.runtime().scheduler().sr(() -> driveHolograms(true),
                 ANIMATION_REFRESH_INTERVAL_TICKS);
             return;
         }
         if (!required && fastDriverTaskId != NO_TASK) {
-            plugin.scheduler().csr(fastDriverTaskId);
+            plugin.runtime().scheduler().csr(fastDriverTaskId);
             fastDriverTaskId = NO_TASK;
         }
     }
@@ -991,7 +991,7 @@ public final class HologramService implements RegistryOwner {
 
     private void driveTemporaries() {
         DisplayEntityManager.pumpRetirements();
-        boolean enabled = plugin.cfg().holograms().enabled();
+        boolean enabled = plugin.runtime().cfg().holograms().enabled();
         HologramTick tick = new HologramTick(viewerIndex);
         for (TemporaryHologramDisplay temporary : temporaries) {
             temporary.scheduleDrive(tick, enabled);
@@ -999,7 +999,7 @@ public final class HologramService implements RegistryOwner {
     }
 
     private void driveTemporaryParticles() {
-        if (!plugin.cfg().particles().enabled()) {
+        if (!plugin.runtime().cfg().particles().enabled()) {
             return;
         }
         HologramTick tick = new HologramTick(viewerIndex);
@@ -1009,11 +1009,11 @@ public final class HologramService implements RegistryOwner {
     }
 
     InteractionHitboxService interaction() {
-        return plugin.laneServices() == null ? null : plugin.service(InteractionHitboxService.class);
+        return plugin.runtime().laneServices() == null ? null : plugin.runtime().service(InteractionHitboxService.class);
     }
 
     boolean isBedrock(UUID viewerId) {
-        return plugin.bedrock() != null && plugin.bedrock().isBedrock(viewerId);
+        return plugin.runtime().bedrock() != null && plugin.runtime().bedrock().isBedrock(viewerId);
     }
 
     /** The page a viewer is reading of one hologram, or null while they are on the first page. */
@@ -1211,7 +1211,7 @@ public final class HologramService implements RegistryOwner {
                     forgetDisplay(display);
                 }
             };
-            if (!plugin.scheduler().runEntity(display, inspect)) {
+            if (!plugin.runtime().scheduler().runEntity(display, inspect)) {
                 forgetDisplay(display);
             }
         }
@@ -1229,7 +1229,7 @@ public final class HologramService implements RegistryOwner {
         for (PersistentHologram hologram : holograms.values()) {
             hologram.onPlayerQuit(playerId);
         }
-        ParticleService particleService = plugin.particles();
+        ParticleService particleService = plugin.runtime().particles();
         if (particleService != null) {
             particleService.prune(playerId);
         }
@@ -1304,7 +1304,7 @@ public final class HologramService implements RegistryOwner {
             }
         }
         if (!startupChunkPurges.isEmpty() && startupPurgeTaskId == NO_TASK) {
-            startupPurgeTaskId = plugin.scheduler().sr(this::drainStartupChunkPurges, 1);
+            startupPurgeTaskId = plugin.runtime().scheduler().sr(this::drainStartupChunkPurges, 1);
         }
     }
 
@@ -1324,7 +1324,7 @@ public final class HologramService implements RegistryOwner {
 
     private void stopStartupChunkPurge() {
         if (startupPurgeTaskId != NO_TASK) {
-            plugin.scheduler().csr(startupPurgeTaskId);
+            plugin.runtime().scheduler().csr(startupPurgeTaskId);
             startupPurgeTaskId = NO_TASK;
         }
     }
@@ -1335,7 +1335,7 @@ public final class HologramService implements RegistryOwner {
 
     private void scheduleChunkPurge(World world, int chunkX, int chunkZ) {
         Location anchor = new Location(world, (chunkX << 4) + 8, world.getMinHeight(), (chunkZ << 4) + 8);
-        plugin.scheduler().runAt(anchor, () -> purgeChunk(world, chunkX, chunkZ), 1);
+        plugin.runtime().scheduler().runAt(anchor, () -> purgeChunk(world, chunkX, chunkZ), 1);
     }
 
     private void purgeChunk(World world, int chunkX, int chunkZ) {

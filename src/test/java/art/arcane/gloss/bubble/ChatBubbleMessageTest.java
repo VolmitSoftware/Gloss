@@ -43,7 +43,7 @@ class ChatBubbleMessageTest {
         CharacterizationSupport.setField(gloss, "dataFolder", dataFolder);
         TextPipeline text = new TextPipeline(gloss);
         text.setViewerEmojiFilter((sender, message) -> message.replace(":sparkle:", "❇"));
-        CharacterizationSupport.setField(gloss, "text", text);
+        CharacterizationSupport.setField(gloss.runtime(), "text", text);
         return new ChatBubblesService(gloss);
     }
 

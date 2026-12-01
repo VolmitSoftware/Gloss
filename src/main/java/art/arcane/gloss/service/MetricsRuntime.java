@@ -12,15 +12,15 @@ public final class MetricsRuntime {
     }
 
     public static MetricsRuntime start(Gloss plugin, int pluginId) {
-        if (pluginId <= 0 || !plugin.cfg().metrics()) {
+        if (pluginId <= 0 || !plugin.runtime().cfg().metrics()) {
             return null;
         }
         try {
             Metrics metrics = new Metrics(plugin, pluginId);
             metrics.addCustomChart(new SimplePie("holograms_enabled",
-                () -> String.valueOf(plugin.cfg().holograms().enabled())));
+                () -> String.valueOf(plugin.runtime().cfg().holograms().enabled())));
             metrics.addCustomChart(new SimplePie("boards_enabled",
-                () -> String.valueOf(plugin.cfg().boards().enabled())));
+                () -> String.valueOf(plugin.runtime().cfg().boards().enabled())));
             return new MetricsRuntime(metrics);
         } catch (Throwable failure) {
             Gloss.logExceptionStack(false, failure, "Metrics failed to start.");

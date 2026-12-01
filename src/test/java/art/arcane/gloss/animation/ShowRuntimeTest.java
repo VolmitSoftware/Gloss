@@ -1,6 +1,8 @@
 package art.arcane.gloss.animation;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.condition.ShowCondition;
 import art.arcane.gloss.config.GlossConfigFile;
@@ -65,13 +67,14 @@ class ShowRuntimeTest {
         unsafeField.setAccessible(true);
         plugin = (Gloss) unsafeClass.getMethod("allocateInstance", Class.class)
             .invoke(unsafeField.get(null), Gloss.class);
+        CharacterizationSupport.attachRuntime(plugin);
         set(plugin, JavaPlugin.class, "dataFolder", folder);
         set(plugin, JavaPlugin.class, "server", server);
         GlossConfigFile config = new GlossConfigFile();
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
         text = new TextPipeline(plugin);
-        set(plugin, Gloss.class, "text", text);
+        set(plugin.runtime(), GlossRuntime.class, "text", text);
         animations = new AnimationService(plugin);
         emoji = new EmojiService(plugin);
     }

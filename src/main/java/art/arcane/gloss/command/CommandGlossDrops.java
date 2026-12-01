@@ -19,6 +19,6 @@ public class CommandGlossDrops {
         if (GlossCommandMessages.denied(sender, "gloss.drops.reset")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "real drop", name, plugin.drops().resetToDefault(name));
+        GlossCommandMessages.sendResetResult(sender, "real drop", name, plugin.runtime().drops().resetToDefault(name));
     }
 }

@@ -14,7 +14,7 @@ public final class GlowMenuAction extends MenuAction<GlowActionData> {
 
     @Override
     public ActionOutcome execute(ActionContext context) {
-        GlowService glow = Gloss.instance == null ? null : Gloss.instance.service(GlowService.class);
+        GlowService glow = Gloss.instance == null ? null : Gloss.instance.runtime().service(GlowService.class);
         if (glow == null || !glow.enabled()) {
             return ActionOutcome.CONTINUE;
         }

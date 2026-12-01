@@ -58,7 +58,7 @@ public final class SessionScope implements ExprScope {
         if (!delegateResolved) {
             delegateResolved = true;
             Gloss plugin = Gloss.instance;
-            delegate = plugin == null || viewer == null || plugin.text() == null
+            delegate = plugin == null || viewer == null || plugin.runtime().text() == null
                 ? null
                 : GlossConditionScope.viewer(plugin, viewer);
         }

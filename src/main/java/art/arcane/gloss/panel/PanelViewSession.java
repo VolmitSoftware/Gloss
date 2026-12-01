@@ -188,7 +188,7 @@ public final class PanelViewSession implements MenuNavigator {
     MenuDefinitionData menu = menuLookup.apply(menuId);
     if (menu == null) {
       if (notifyFailure) {
-        Gloss.instance.getLocalization().send(viewer,
+        Gloss.instance.runtime().getLocalization().send(viewer,
             GlossMessages.MENU_UNAVAILABLE,
             MessageArgs.builder().untrusted("menu", menuId).build()
         );
@@ -197,7 +197,7 @@ public final class PanelViewSession implements MenuNavigator {
     }
     if (!boardRootAdmission && !viewer.hasPermission("gloss.open." + menu.getId())) {
       if (notifyFailure) {
-        Gloss.instance.getLocalization().send(viewer,
+        Gloss.instance.runtime().getLocalization().send(viewer,
             GlossMessages.MENU_PERMISSION_DENIED,
             MessageArgs.builder().untrusted("menu", menu.getId()).build()
         );

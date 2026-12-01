@@ -17,7 +17,7 @@ public final class PaperTabCompleteListener implements Listener {
 
     @EventHandler
     public void onTabComplete(AsyncTabCompleteEvent event) {
-        if (!plugin.cfg().emoji().enabled() || !plugin.cfg().emoji().tabComplete()) {
+        if (!plugin.runtime().cfg().emoji().enabled() || !plugin.runtime().cfg().emoji().tabComplete()) {
             return;
         }
         if (event.isCommand()) {
@@ -31,7 +31,7 @@ public final class PaperTabCompleteListener implements Listener {
             return;
         }
 
-        List<String> suggestions = plugin.emoji().suggestions(lastWord);
+        List<String> suggestions = plugin.runtime().emoji().suggestions(lastWord);
         if (suggestions.isEmpty()) {
             return;
         }

@@ -32,8 +32,8 @@ class BedrockHologramAudienceTest {
     private static void hideHolograms(CharacterizationHarness harness) throws ReflectiveOperationException {
         harness.configure(file -> file.bedrock.detection = "uuid");
         BedrockService service = new BedrockService(BedrockService.Detection.UUID);
-        CharacterizationSupport.setField(harness.gloss, "bedrock", service);
-        CharacterizationSupport.setField(harness.gloss, "bedrockPolicy",
+        CharacterizationSupport.setField(harness.gloss.runtime(), "bedrock", service);
+        CharacterizationSupport.setField(harness.gloss.runtime(), "bedrockPolicy",
             new BedrockPolicy(service, () -> harness.config.modules().bedrock()));
     }
 

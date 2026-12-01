@@ -23,7 +23,7 @@ public class CommandGlossAnimations {
     @Director(name = "list", descriptionKey = "command.help.animations.list", description = "List animation names")
     public void list(@Param(name = "sender", contextual = true) CommandSender sender,
                      @Param(name = "page", defaultValue = "1", descriptionKey = "command.help.arg.list_page", description = "One-based list page") int page) {
-        List<String> names = plugin.animations().names();
+        List<String> names = plugin.runtime().animations().names();
         if (names.isEmpty()) {
             GlossCommandMessages.send(sender, GlossMessages.ANIMATIONS_EMPTY);
             return;
@@ -44,6 +44,6 @@ public class CommandGlossAnimations {
         if (GlossCommandMessages.denied(sender, "gloss.animations.reset")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "animation", name, plugin.animations().resetToDefault(name));
+        GlossCommandMessages.sendResetResult(sender, "animation", name, plugin.runtime().animations().resetToDefault(name));
     }
 }

@@ -96,7 +96,7 @@ public final class TextDisplayDecoration {
             HologramBoxLayout.Part part = next.parts().get(index);
             boolean moved = previous == null || !previous.anchor().equals(next.anchor());
             if (moved) {
-                service.plugin().scheduler().teleport(display, next.anchor().clone());
+                service.plugin().runtime().scheduler().teleport(display, next.anchor().clone());
             }
             if (!appearanceChanged) {
                 continue;
@@ -109,7 +109,7 @@ public final class TextDisplayDecoration {
             if (FoliaScheduler.isOwnedByCurrentRegion(display)) {
                 apply.run();
             } else {
-                service.plugin().scheduler().runEntity(display, apply);
+                service.plugin().runtime().scheduler().runEntity(display, apply);
             }
         }
     }
@@ -155,7 +155,7 @@ public final class TextDisplayDecoration {
             State current = state;
             Location location = viewer.getLocation();
             boolean detailed = current != null && location.getWorld() == current.anchor().getWorld()
-                && service.plugin().governor().tier(viewer, surface.get(), location.distanceSquared(current.anchor()))
+                && service.plugin().runtime().governor().tier(viewer, surface.get(), location.distanceSquared(current.anchor()))
                 == VisibilityGovernor.Tier.FULL;
             if (visible && detailed) {
                 displayBudget.show(viewer, displays);
@@ -187,7 +187,7 @@ public final class TextDisplayDecoration {
         if (!spawning.compareAndSet(false, true)) {
             return;
         }
-        boolean scheduled = service.plugin().scheduler().runAt(next.anchor(), () -> {
+        boolean scheduled = service.plugin().runtime().scheduler().runAt(next.anchor(), () -> {
             List<TextDisplay> created = new ArrayList<>(next.parts().size());
             try {
                 World world = next.anchor().getWorld();

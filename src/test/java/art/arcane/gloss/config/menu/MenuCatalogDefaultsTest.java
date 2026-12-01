@@ -33,7 +33,7 @@ public class MenuCatalogDefaultsTest {
     Server server = CharacterizationSupport.server(Map.of());
     previousServer = CharacterizationSupport.installServer(server);
     Gloss gloss = CharacterizationSupport.bareGloss(server);
-    CharacterizationSupport.setField(gloss, "persistenceCoordinator", new GlossPersistenceCoordinator());
+    CharacterizationSupport.setField(gloss.runtime(), "persistenceCoordinator", new GlossPersistenceCoordinator());
     previousGloss = CharacterizationSupport.installGloss(gloss);
   }
 

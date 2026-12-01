@@ -42,7 +42,7 @@ public final class AnimationService implements RegistryOwner {
         this.defaults = new ShippedDefaults(AnimationDoc.KIND, folder, ShippedDocumentCatalog.ANIMATIONS.names());
         this.registry = DocumentRegistry.folder(AnimationDoc.KIND, folder, AnimationDoc::parse, AnimationDoc::revision);
         this.registeredFunctions = new ArrayList<>();
-        this.frameCache = new AnimationFrameCache(raw -> plugin.text().renderStatic(raw));
+        this.frameCache = new AnimationFrameCache(raw -> plugin.runtime().text().renderStatic(raw));
         this.generation = new AtomicLong();
         this.clips = List.of();
         this.clipsById = Map.of();
@@ -50,17 +50,17 @@ public final class AnimationService implements RegistryOwner {
     }
 
     public void enable() {
-        if (!plugin.cfg().animations().enabled()) {
+        if (!plugin.runtime().cfg().animations().enabled()) {
             return;
         }
         defaults.extractMissing();
         registry.reload();
         rebuild(registry.snapshot());
-        plugin.watchdog().register("animations", this::pollRegistry);
+        plugin.runtime().watchdog().register("animations", this::pollRegistry);
     }
 
     public void disable() {
-        plugin.watchdog().unregister("animations");
+        plugin.runtime().watchdog().unregister("animations");
         registry.close();
         unregisterFunctions();
         frameCache.clear();
@@ -177,7 +177,7 @@ public final class AnimationService implements RegistryOwner {
         for (AnimationClip clip : clips) {
             String name = FUNCTION_PREFIX + clip.id();
             ShowCondition show = visibility.get(clip.id());
-            plugin.text().registerFunction(name, player -> show.matches(plugin, player) ? clip.frameAt(M.ms()) : "");
+            plugin.runtime().text().registerFunction(name, player -> show.matches(plugin, player) ? clip.frameAt(M.ms()) : "");
             registeredFunctions.add(name);
         }
         generation.incrementAndGet();
@@ -328,7 +328,7 @@ public final class AnimationService implements RegistryOwner {
 
     private synchronized void unregisterFunctions() {
         for (String name : registeredFunctions) {
-            plugin.text().unregisterFunction(name);
+            plugin.runtime().text().unregisterFunction(name);
         }
         registeredFunctions.clear();
     }

@@ -72,11 +72,11 @@ public class CommandGlossEmoji {
         if (GlossCommandMessages.denied(sender, "gloss.emoji.reset")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "emoji", name, plugin.emoji().resetToDefault(name));
+        GlossCommandMessages.sendResetResult(sender, "emoji", name, plugin.runtime().emoji().resetToDefault(name));
     }
 
     static List<EmojiEntry> enabledEmoji(Gloss plugin) {
-        List<EmojiEntry> all = plugin.emoji().all();
+        List<EmojiEntry> all = plugin.runtime().emoji().all();
         List<EmojiEntry> enabled = new ArrayList<>(all.size());
         for (EmojiEntry entry : all) {
             if (entry.enabled()) {

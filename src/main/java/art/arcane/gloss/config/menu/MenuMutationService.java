@@ -241,7 +241,7 @@ public final class MenuMutationService {
     StorageTaskRunner runner = new ExecutorStorageTaskRunner(requiredPlugin.getClass().getClassLoader(),
         "Gloss-Menu-Storage");
     GlossPersistenceCoordinator coordinator = requiredPlugin instanceof Gloss holoUi
-        ? holoUi.getPersistenceCoordinator()
+        ? holoUi.runtime().getPersistenceCoordinator()
         : new GlossPersistenceCoordinator();
     return new Dependencies(new MenuDocumentRepository(requiredDirectory), runner,
         requiredPlugin.getLogger(), coordinator);

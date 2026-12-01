@@ -15,7 +15,7 @@ final class SurfaceActionDelivery {
         if (injected != null) {
             return injected;
         }
-        SurfaceService service = Gloss.instance == null ? null : Gloss.instance.service(SurfaceService.class);
+        SurfaceService service = Gloss.instance == null ? null : Gloss.instance.runtime().service(SurfaceService.class);
         return service == null ? null : service.delivery();
     }
 

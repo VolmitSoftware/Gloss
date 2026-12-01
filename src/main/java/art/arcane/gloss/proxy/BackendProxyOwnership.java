@@ -54,13 +54,13 @@ public final class BackendProxyOwnership implements Listener, PluginMessageListe
         Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, OwnershipProtocol.CHANNEL);
         Bukkit.getMessenger().registerIncomingPluginChannel(plugin, OwnershipProtocol.CHANNEL, this);
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        task = plugin.scheduler().sr(this::tick, 20);
+        task = plugin.runtime().scheduler().sr(this::tick, 20);
     }
 
     public void disable() {
         enabled = false;
         if (task != -1) {
-            plugin.scheduler().csr(task);
+            plugin.runtime().scheduler().csr(task);
             task = -1;
         }
         HandlerList.unregisterAll(this);
@@ -148,7 +148,7 @@ public final class BackendProxyOwnership implements Listener, PluginMessageListe
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        plugin.scheduler().runEntity(player, () -> refresh(player), 1);
+        plugin.runtime().scheduler().runEntity(player, () -> refresh(player), 1);
     }
 
     @EventHandler
@@ -173,7 +173,7 @@ public final class BackendProxyOwnership implements Listener, PluginMessageListe
             return;
         }
         byte[] acknowledgement = message.clone();
-        plugin.scheduler().runEntity(player, () -> {
+        plugin.runtime().scheduler().runEntity(player, () -> {
             if (!enabled || !player.isOnline() || pending.get(player.getUniqueId()) != challenge) {
                 return;
             }
@@ -197,7 +197,7 @@ public final class BackendProxyOwnership implements Listener, PluginMessageListe
 
     private void tick() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            plugin.scheduler().runEntity(player, () -> refresh(player));
+            plugin.runtime().scheduler().runEntity(player, () -> refresh(player));
         }
         reportOwnership();
     }
@@ -215,7 +215,7 @@ public final class BackendProxyOwnership implements Listener, PluginMessageListe
         }
         int released = reportedMask & ~mask;
         if ((reportedMask & OwnershipProtocol.SERVER_LINKS) != (mask & OwnershipProtocol.SERVER_LINKS)) {
-            MotdService motd = plugin.motd();
+            MotdService motd = plugin.runtime().motd();
             if (motd != null) {
                 motd.refreshProxyOwnership();
             }
@@ -275,19 +275,19 @@ public final class BackendProxyOwnership implements Listener, PluginMessageListe
         Claim previous = replaceClaim(playerId, mask == 0 ? null : new Claim(mask, expiresAtMillis));
         int previousMask = previous == null ? 0 : previous.mask();
         if ((previousMask & OwnershipProtocol.TABLIST) != (mask & OwnershipProtocol.TABLIST)) {
-            plugin.tablist().refreshProxyOwnership(player);
+            plugin.runtime().tablist().refreshProxyOwnership(player);
         }
         if ((previousMask & OwnershipProtocol.SCOREBOARD) != (mask & OwnershipProtocol.SCOREBOARD)) {
-            plugin.boards().refreshProxyOwnership(player);
+            plugin.runtime().boards().refreshProxyOwnership(player);
         }
         if ((previousMask & OwnershipProtocol.SURFACES) != (mask & OwnershipProtocol.SURFACES)) {
-            SurfaceService surfaces = plugin.service(SurfaceService.class);
+            SurfaceService surfaces = plugin.runtime().service(SurfaceService.class);
             if (surfaces != null) {
                 surfaces.refreshProxyOwnership(player);
             }
         }
         if ((previousMask & OwnershipProtocol.SERVER_LINKS) != (mask & OwnershipProtocol.SERVER_LINKS)) {
-            MotdService motd = plugin.motd();
+            MotdService motd = plugin.runtime().motd();
             if (motd != null) {
                 motd.refreshProxyOwnership();
             }

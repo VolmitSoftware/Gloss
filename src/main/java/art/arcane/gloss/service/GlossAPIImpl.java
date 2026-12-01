@@ -32,28 +32,28 @@ public final class GlossAPIImpl implements GlossAPI {
 
     @Override
     public boolean refreshEntityOverlay(LivingEntity entity, int stackCount) {
-        return plugin.entityOverlays().refreshStack(entity, stackCount);
+        return plugin.runtime().entityOverlays().refreshStack(entity, stackCount);
     }
 
     @Override
     public void removeEntityOverlayStack(LivingEntity entity) {
-        plugin.entityOverlays().removeStack(entity);
+        plugin.runtime().entityOverlays().removeStack(entity);
     }
 
     @Override
     public boolean updateEntityInsight(Plugin owner, Player viewer, LivingEntity target,
                                       List<String> details, long durationMs) {
-        return plugin.entityOverlays().updateInsight(owner, viewer, target, details, durationMs);
+        return plugin.runtime().entityOverlays().updateInsight(owner, viewer, target, details, durationMs);
     }
 
     @Override
     public void clearEntityInsight(Plugin owner, UUID viewerId) {
-        plugin.entityOverlays().clearInsight(owner, viewerId);
+        plugin.runtime().entityOverlays().clearInsight(owner, viewerId);
     }
 
     @Override
     public void restrictEntityOverlays(Plugin owner, boolean restricted) {
-        plugin.entityOverlays().restrict(owner, restricted);
+        plugin.runtime().entityOverlays().restrict(owner, restricted);
     }
 
     @Override
@@ -68,24 +68,24 @@ public final class GlossAPIImpl implements GlossAPI {
 
     @Override
     public boolean close(Player player) {
-        GlossApiServiceImpl service = plugin.getApiService();
+        GlossApiServiceImpl service = plugin.runtime().getApiService();
         return service != null && service.close(player);
     }
 
     @Override
     public boolean isOpen(Player player) {
-        GlossApiServiceImpl service = plugin.getApiService();
+        GlossApiServiceImpl service = plugin.runtime().getApiService();
         return service != null && service.isOpen(player);
     }
 
     @Override
     public Set<String> menuIds() {
-        GlossApiServiceImpl service = plugin.getApiService();
+        GlossApiServiceImpl service = plugin.runtime().getApiService();
         return service == null ? Set.of() : service.menuIds();
     }
 
     private GlossApiServiceImpl menus() {
-        GlossApiServiceImpl service = plugin.getApiService();
+        GlossApiServiceImpl service = plugin.runtime().getApiService();
         if (service == null) {
             throw new IllegalStateException("Gloss menus are not enabled");
         }
@@ -94,32 +94,32 @@ public final class GlossAPIImpl implements GlossAPI {
 
     @Override
     public AnchoredHologram createHologram(String id, Location location) {
-        return plugin.holograms().create(id, location);
+        return plugin.runtime().holograms().create(id, location);
     }
 
     @Override
     public Optional<AnchoredHologram> hologram(String id) {
-        return Optional.ofNullable(plugin.holograms().get(id));
+        return Optional.ofNullable(plugin.runtime().holograms().get(id));
     }
 
     @Override
     public boolean hasHologram(String id) {
-        return plugin.holograms().has(id);
+        return plugin.runtime().holograms().has(id);
     }
 
     @Override
     public void deleteHologram(String id) {
-        plugin.holograms().delete(id);
+        plugin.runtime().holograms().delete(id);
     }
 
     @Override
     public List<AnchoredHologram> holograms() {
-        return plugin.holograms().all();
+        return plugin.runtime().holograms().all();
     }
 
     @Override
     public TemporaryHologram createTemporaryHologram(String id, Location initial, long durationMs) {
-        return plugin.holograms().createTemporary(id, initial, durationMs);
+        return plugin.runtime().holograms().createTemporary(id, initial, durationMs);
     }
 
 
@@ -134,54 +134,54 @@ public final class GlossAPIImpl implements GlossAPI {
 
     @Override
     public String filter(Player player, String raw) {
-        return plugin.text().render(player, raw);
+        return plugin.runtime().text().render(player, raw);
     }
 
     @Override
     public void refreshDropName(Item item) {
-        plugin.drops().refresh(item);
+        plugin.runtime().drops().refresh(item);
     }
 
     @Override
     public void refreshDropName(Item item, String bundleHeaderFormat, String bundleEntryFormat,
                                 String bundleMoreFormat, int bundleEntryLimit) {
-        plugin.drops().refresh(
+        plugin.runtime().drops().refresh(
             item, bundleHeaderFormat, bundleEntryFormat, bundleMoreFormat, bundleEntryLimit);
     }
 
     @Override
     public void removeDropPresentation(Item item) {
-        plugin.drops().remove(item);
+        plugin.runtime().drops().remove(item);
     }
 
     @Override
     public Optional<String> boardFor(Player player) {
-        return plugin.boards().boardIdFor(player);
+        return plugin.runtime().boards().boardIdFor(player);
     }
 
     @Override
     public void setBoard(Player player, String boardId) {
-        plugin.boards().setBoard(player, boardId);
+        plugin.runtime().boards().setBoard(player, boardId);
     }
 
     @Override
     public void clearBoard(Player player) {
-        plugin.boards().clearBoard(player);
+        plugin.runtime().boards().clearBoard(player);
     }
 
     @Override
     public void releaseBoard(Player player) {
-        plugin.boards().releaseBoard(player);
+        plugin.runtime().boards().releaseBoard(player);
     }
 
     @Override
     public void setTab(Player player, String header, String footer) {
-        plugin.tablist().setTab(player, header, footer);
+        plugin.runtime().tablist().setTab(player, header, footer);
     }
 
     @Override
     public void resetTab(Player player) {
-        plugin.tablist().resetTab(player);
+        plugin.runtime().tablist().resetTab(player);
     }
 }
 

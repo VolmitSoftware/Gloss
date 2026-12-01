@@ -655,7 +655,7 @@ final class PersistentHologram implements AnchoredHologram {
 
     private DependencyMemo dependencies(LineSet snapshot) {
         long animationGeneration = service.animationGeneration();
-        long renderGeneration = service.plugin().text().renderGeneration();
+        long renderGeneration = service.plugin().runtime().text().renderGeneration();
         DependencyMemo cached = dependencyMemo;
         if (cached != null && cached.lineGeneration() == snapshot.generation()
             && cached.animationGeneration() == animationGeneration
@@ -731,7 +731,7 @@ final class PersistentHologram implements AnchoredHologram {
         if (shared != null) {
             service.runEntity(shared, () -> {
                 if (isCurrent(tickAnchor)) {
-                    service.plugin().scheduler().teleport(shared, anchor.clone());
+                    service.plugin().runtime().scheduler().teleport(shared, anchor.clone());
                 }
             }, () -> clearShared(shared));
         }
@@ -787,7 +787,7 @@ final class PersistentHologram implements AnchoredHologram {
 
     private String sharedText(LineSet snapshot) {
         long emojiGeneration = TextPipeline.emojiGeneration();
-        long renderGeneration = service.plugin().text().renderGeneration();
+        long renderGeneration = service.plugin().runtime().text().renderGeneration();
         SharedText cached = sharedTextCache;
         if (cached != null && cached.generation() == snapshot.generation()
             && cached.emojiGeneration() == emojiGeneration
@@ -804,7 +804,7 @@ final class PersistentHologram implements AnchoredHologram {
 
     private AnimationTemplate sharedAnimation(LineSet snapshot) {
         long emojiGeneration = TextPipeline.emojiGeneration();
-        long renderGeneration = service.plugin().text().renderGeneration();
+        long renderGeneration = service.plugin().runtime().text().renderGeneration();
         long animationGeneration = service.animationGeneration();
         boolean dynamic = service.hasDynamicAnimationContent(snapshot.lines());
         SharedAnimation cached = sharedAnimationCache;
@@ -816,7 +816,7 @@ final class PersistentHologram implements AnchoredHologram {
             return cached.template();
         }
         AnimationTemplate template = service.animator().compileTemplate(snapshot.lines(),
-                line -> service.plugin().text().renderParticleText(null, line).text());
+                line -> service.plugin().runtime().text().renderParticleText(null, line).text());
         if (template != null) {
             sharedAnimationCache = new SharedAnimation(snapshot.generation(), emojiGeneration,
                 renderGeneration, animationGeneration,
@@ -830,7 +830,7 @@ final class PersistentHologram implements AnchoredHologram {
             return false;
         }
 
-        TextPipeline text = service.plugin().text();
+        TextPipeline text = service.plugin().runtime().text();
         for (String line : snapshot.lines()) {
             if (TextPipeline.containsExpression(line)
                 || HologramMath.containsRegisteredFunction(line, text::hasFunction)) {
@@ -887,7 +887,7 @@ final class PersistentHologram implements AnchoredHologram {
         authored = presentation.lines().lines();
         Location viewerLocation = viewer.getLocation();
         if (!displayBudget.isShown(viewer.getUniqueId()) || viewerLocation.getWorld() != anchor.getWorld()
-            || service.plugin().governor().tier(viewer, VisibilityGovernor.Surface.HOLOGRAM, viewerLocation.distanceSquared(anchor))
+            || service.plugin().runtime().governor().tier(viewer, VisibilityGovernor.Surface.HOLOGRAM, viewerLocation.distanceSquared(anchor))
                 != VisibilityGovernor.Tier.FULL) {
             return;
         }
@@ -895,7 +895,7 @@ final class PersistentHologram implements AnchoredHologram {
         List<ParticleLayer> layers = presentation.particles();
         boolean due = false;
         for (ParticleLayer layer : layers) {
-            if (service.plugin().particles().isDue(viewer, this, layer, tick)) {
+            if (service.plugin().runtime().particles().isDue(viewer, this, layer, tick)) {
                 due = true;
                 break;
             }
@@ -904,17 +904,17 @@ final class PersistentHologram implements AnchoredHologram {
             return;
         }
         String source = String.join("\n", authored);
-        ParticleText.Rendered rendered = service.plugin().text().renderLegacyParticleText(viewer, source);
+        ParticleText.Rendered rendered = service.plugin().runtime().text().renderLegacyParticleText(viewer, source);
         ParticleFrame frame = particleFrame(viewer, anchor, presentation.style());
         for (ParticleLayer layer : layers) {
-            if (!service.plugin().particles().isDue(viewer, this, layer, tick)) {
+            if (!service.plugin().runtime().particles().isDue(viewer, this, layer, tick)) {
                 continue;
             }
             List<ParticleRect> targets = particleTargets(layer, rendered, presentation.style());
             if (!layer.target().scope().equals("local") && targets.isEmpty()) {
                 continue;
             }
-            service.plugin().particles().emit(viewer, this, frame, layer, targets, tick);
+            service.plugin().runtime().particles().emit(viewer, this, frame, layer, targets, tick);
         }
     }
 
@@ -961,9 +961,9 @@ final class PersistentHologram implements AnchoredHologram {
         }
 
         String rendered = personalized ? "" : sharedText(snapshot);
-        boolean scheduled = service.plugin().scheduler().runAt(anchor, () -> {
+        boolean scheduled = service.plugin().runtime().scheduler().runAt(anchor, () -> {
             try {
-                if (!service.isActive(this) || !service.plugin().cfg().holograms().enabled()
+                if (!service.isActive(this) || !service.plugin().runtime().cfg().holograms().enabled()
                     || !isCurrent(tickAnchor)) {
                     return;
                 }
@@ -976,7 +976,7 @@ final class PersistentHologram implements AnchoredHologram {
                     spawned.setText(rendered);
                 };
                 TextDisplay spawned = world.spawn(anchor, TextDisplay.class, configurer);
-                if (!service.isActive(this) || !service.plugin().cfg().holograms().enabled()
+                if (!service.isActive(this) || !service.plugin().runtime().cfg().holograms().enabled()
                     || !isCurrent(tickAnchor)) {
                     service.despawnEntity(spawned, anchor);
                     return;
@@ -986,7 +986,7 @@ final class PersistentHologram implements AnchoredHologram {
                 sharedEntityId = spawned.getEntityId();
                 personalizedDisplay = personalized;
                 sharedRendered = rendered;
-                if (!service.isActive(this) || !service.plugin().cfg().holograms().enabled()
+                if (!service.isActive(this) || !service.plugin().runtime().cfg().holograms().enabled()
                     || !isCurrent(tickAnchor)) {
                     clearShared(spawned);
                     service.despawnEntity(spawned, anchor);
@@ -1164,10 +1164,10 @@ final class PersistentHologram implements AnchoredHologram {
                 return;
             }
             long emojiGeneration = TextPipeline.emojiGeneration();
-            long renderGeneration = service.plugin().text().renderGeneration();
+            long renderGeneration = service.plugin().runtime().text().renderGeneration();
             long animationGeneration = service.animationGeneration();
             AnimationTemplate template = service.animator().compileTemplate(visibleTextLines(player, snapshot),
-                line -> service.plugin().text().renderParticleText(player, line).text());
+                line -> service.plugin().runtime().text().renderParticleText(player, line).text());
             if (template != null) {
                 long intervalMs = viewerRefreshIntervalMs(snapshot);
                 viewerAnimations.put(viewerId, new ViewerAnimation(snapshot.generation(),
@@ -1191,7 +1191,7 @@ final class PersistentHologram implements AnchoredHologram {
 
         String rendered = composeViewerText(player, snapshot);
         ViewerRender next = new ViewerRender(snapshot.generation(), TextPipeline.emojiGeneration(),
-            service.plugin().text().renderGeneration(), nowMs + viewerRefreshIntervalMs(snapshot), rendered);
+            service.plugin().runtime().text().renderGeneration(), nowMs + viewerRefreshIntervalMs(snapshot), rendered);
         viewerRendered.put(viewerId, next);
         if (cached != null && rendered.equals(cached.text())) {
             return;
@@ -1237,7 +1237,7 @@ final class PersistentHologram implements AnchoredHologram {
         boolean visible = eligible && viewerLocation.getWorld() == anchor.getWorld()
             && viewerLocation.distanceSquared(anchor) <= viewDistance * viewDistance
             && (policy == null || !policy.hides(BedrockSurface.HOLOGRAM, player))
-            && service.plugin().governor().tier(player, VisibilityGovernor.Surface.HOLOGRAM,
+            && service.plugin().runtime().governor().tier(player, VisibilityGovernor.Surface.HOLOGRAM,
                 viewerLocation.distanceSquared(anchor)) != VisibilityGovernor.Tier.CULLED;
         if (visible) {
             return displayBudget.show(player, List.of(display));
@@ -1280,7 +1280,7 @@ final class PersistentHologram implements AnchoredHologram {
         ViewerAnimation cached = viewerAnimations.get(viewerId);
         return cached != null && cached.lineGeneration() == snapshot.generation()
             && cached.emojiGeneration() == TextPipeline.emojiGeneration()
-            && cached.renderGeneration() == service.plugin().text().renderGeneration()
+            && cached.renderGeneration() == service.plugin().runtime().text().renderGeneration()
             && cached.animationGeneration() == service.animationGeneration()
             && nowMs < cached.refreshAfterMs();
     }
@@ -1300,7 +1300,7 @@ final class PersistentHologram implements AnchoredHologram {
         return !snapshot.fastRefresh() && !dependencies(snapshot).dynamicText()
             && cached != null && cached.lineGeneration() == snapshot.generation()
             && cached.emojiGeneration() == TextPipeline.emojiGeneration()
-            && cached.renderGeneration() == service.plugin().text().renderGeneration()
+            && cached.renderGeneration() == service.plugin().runtime().text().renderGeneration()
             && nowMs < cached.refreshAfterMs();
     }
 
@@ -1324,7 +1324,7 @@ final class PersistentHologram implements AnchoredHologram {
         String[] segments = staticSegments(snapshot);
         List<String> values = snapshot.lines();
         List<ShowCondition> conditions = snapshot.conditions();
-        TextPipeline text = service.plugin().text();
+        TextPipeline text = service.plugin().runtime().text();
         List<String> rendered = new ArrayList<>(values.size());
         for (int index = 0; index < values.size(); index++) {
             ShowCondition condition = conditions.get(index);
@@ -1343,7 +1343,7 @@ final class PersistentHologram implements AnchoredHologram {
 
     private String[] staticSegments(LineSet snapshot) {
         long emojiGeneration = TextPipeline.emojiGeneration();
-        long renderGeneration = service.plugin().text().renderGeneration();
+        long renderGeneration = service.plugin().runtime().text().renderGeneration();
         StaticSegments cached = staticSegmentsByGeneration.get(snapshot.generation());
         if (cached != null && cached.emojiGeneration() == emojiGeneration
             && cached.renderGeneration() == renderGeneration) {
@@ -1352,7 +1352,7 @@ final class PersistentHologram implements AnchoredHologram {
 
         List<String> values = snapshot.lines();
         String[] segments = new String[values.size()];
-        TextPipeline text = service.plugin().text();
+        TextPipeline text = service.plugin().runtime().text();
         for (int index = 0; index < values.size(); index++) {
             String line = values.get(index);
             if (TextPipeline.viewerDependent(line)) {
@@ -1783,7 +1783,7 @@ final class PersistentHologram implements AnchoredHologram {
     }
 
     private void spawnObjectLines(UUID viewerId, Player player) {
-        if (!player.isOnline() || !service.isActive(this) || !service.plugin().cfg().holograms().enabled()
+        if (!player.isOnline() || !service.isActive(this) || !service.plugin().runtime().cfg().holograms().enabled()
             || service.isBedrock(viewerId) || !show.matches(service.plugin(), player)) {
             despawnObjectLines(viewerId, null);
             return;
@@ -1792,7 +1792,7 @@ final class PersistentHologram implements AnchoredHologram {
         Location anchor = objectAnchor;
         if (anchor == null || presentation.lines() == EMPTY_LINES
             || player.getWorld() != anchor.getWorld()
-            || service.plugin().governor().tier(player, VisibilityGovernor.Surface.HOLOGRAM,
+            || service.plugin().runtime().governor().tier(player, VisibilityGovernor.Surface.HOLOGRAM,
                 player.getLocation().distanceSquared(anchor)) == VisibilityGovernor.Tier.CULLED) {
             despawnObjectLines(viewerId, null);
             return;
@@ -1867,7 +1867,7 @@ final class PersistentHologram implements AnchoredHologram {
         }
         Map<Integer, ScaledTextRender> rendered = scaledTexts.computeIfAbsent(viewerId,
             ignored -> new ConcurrentHashMap<>());
-        TextPipeline pipeline = service.plugin().text();
+        TextPipeline pipeline = service.plugin().runtime().text();
         long nowMs = System.currentTimeMillis();
         long emojiGeneration = TextPipeline.emojiGeneration();
         long renderGeneration = pipeline.renderGeneration();

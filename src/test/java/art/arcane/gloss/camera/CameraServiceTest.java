@@ -136,8 +136,8 @@ class CameraServiceTest {
         plugin = CharacterizationSupport.bareGloss(server);
         GlossConfigFile file = new GlossConfigFile();
         file.normalize();
-        CharacterizationSupport.setField(plugin, "config", GlossConfig.from(file));
-        CharacterizationSupport.setField(plugin, "laneServices", List.of());
+        CharacterizationSupport.setField(plugin.runtime(), "config", GlossConfig.from(file));
+        CharacterizationSupport.setField(plugin.runtime(), "laneServices", List.of());
         previousPlugin = CharacterizationSupport.installGloss(plugin);
         sections = new PlayerSections(dataFolder);
         camera = new CameraService(new CameraService.Dependencies(plugin, sections, transport, (viewer, carrier) -> {
@@ -323,7 +323,7 @@ class CameraServiceTest {
         camera.ride(rider, endless, options(true));
         calls.clear();
 
-        for (int tick = 0; tick <= plugin.cfg().modules().camera().maxRideSeconds() * 20 + 1; tick++) {
+        for (int tick = 0; tick <= plugin.runtime().cfg().modules().camera().maxRideSeconds() * 20 + 1; tick++) {
             camera.tick();
         }
 

@@ -64,7 +64,7 @@ public final class PreviewScaleService {
       if (adjusting.remove(id) != null) {
         persist();
       }
-      plugin.getHudBar().clearAll(e.getPlayer());
+      plugin.runtime().getHudBar().clearAll(e.getPlayer());
     }));
   }
 
@@ -120,7 +120,7 @@ public final class PreviewScaleService {
       actionBar(player, saveMessage(player));
     } else {
       adjusting.put(id, now);
-      actionBar(player, Gloss.instance.getLocalization().legacy(
+      actionBar(player, Gloss.instance.runtime().getLocalization().legacy(
           GlossMessages.PREVIEW_SCALE_ADJUSTING,
           MessageArgs.builder().untrusted("percent", percent(player)).build()
       ));
@@ -161,9 +161,9 @@ public final class PreviewScaleService {
     factors.put(id, updated);
     revision.incrementAndGet();
     if (updated < HIDE_BELOW) {
-      actionBar(player, Gloss.instance.getLocalization().legacy(GlossMessages.PREVIEW_SCALE_HIDDEN));
+      actionBar(player, Gloss.instance.runtime().getLocalization().legacy(GlossMessages.PREVIEW_SCALE_HIDDEN));
     } else {
-      actionBar(player, Gloss.instance.getLocalization().legacy(
+      actionBar(player, Gloss.instance.runtime().getLocalization().legacy(
           GlossMessages.PREVIEW_SCALE_SIZE,
           MessageArgs.builder().untrusted("percent", percent(player)).build()
       ));
@@ -172,9 +172,9 @@ public final class PreviewScaleService {
 
   private static String saveMessage(Player player) {
     if (isHidden(player)) {
-      return Gloss.instance.getLocalization().legacy(GlossMessages.PREVIEW_SCALE_SAVED_HIDDEN);
+      return Gloss.instance.runtime().getLocalization().legacy(GlossMessages.PREVIEW_SCALE_SAVED_HIDDEN);
     }
-    return Gloss.instance.getLocalization().legacy(
+    return Gloss.instance.runtime().getLocalization().legacy(
         GlossMessages.PREVIEW_SCALE_SAVED,
         MessageArgs.builder().untrusted("percent", percent(player)).build()
     );
@@ -185,18 +185,18 @@ public final class PreviewScaleService {
   }
 
   private static boolean hasPreview(Player player) {
-    MenuSessionManager manager = Gloss.instance == null ? null : Gloss.instance.getSessionManager();
+    MenuSessionManager manager = Gloss.instance == null ? null : Gloss.instance.runtime().getSessionManager();
     return manager != null && manager.hasPreviewSession(player);
   }
 
   private static void actionBar(Player player, String legacy) {
-    Gloss.instance.getHudBar().publish(player, new HudSegment(PREVIEW_PURPOSE, HudPriority.INTERACTIVE, PREVIEW_TTL_MILLIS, List.of(HudSlot.CENTER, HudSlot.RIGHT), legacy));
+    Gloss.instance.runtime().getHudBar().publish(player, new HudSegment(PREVIEW_PURPOSE, HudPriority.INTERACTIVE, PREVIEW_TTL_MILLIS, List.of(HudSlot.CENTER, HudSlot.RIGHT), legacy));
   }
 
   private static void endAdjust(Player player) {
     Gloss plugin = Gloss.instance;
     if (plugin != null) {
-      plugin.getHudBar().clear(player, PREVIEW_PURPOSE);
+      plugin.runtime().getHudBar().clear(player, PREVIEW_PURPOSE);
     }
   }
 

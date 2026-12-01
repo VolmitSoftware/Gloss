@@ -41,8 +41,8 @@ public final class PaperServerLinksBridge implements ServerLinksPublisher {
         Gloss plugin = Gloss.instance;
         for (Player player : Bukkit.getOnlinePlayers()) {
             FoliaScheduler.runEntity(plugin, player, () -> {
-                if (generation.get() == version && player.isOnline() && (plugin.proxyOwnership() == null
-                    || !plugin.proxyOwnership().ownsServerLinks())) {
+                if (generation.get() == version && player.isOnline() && (plugin.runtime().proxyOwnership() == null
+                    || !plugin.runtime().proxyOwnership().ownsServerLinks())) {
                     player.sendLinks(snapshot);
                 }
             });

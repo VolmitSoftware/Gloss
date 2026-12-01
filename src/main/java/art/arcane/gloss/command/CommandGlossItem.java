@@ -56,12 +56,12 @@ public class CommandGlossItem {
       return;
     }
 
-    if (!Gloss.instance.cfg().customItems().enabled()) {
-      Gloss.instance.getLocalization().send(sender, GlossMessages.ITEMS_DISABLED);
+    if (!Gloss.instance.runtime().cfg().customItems().enabled()) {
+      Gloss.instance.runtime().getLocalization().send(sender, GlossMessages.ITEMS_DISABLED);
       return;
     }
 
-    List<ProviderStatus> statuses = Gloss.instance.getItemProviders().providerStatuses();
+    List<ProviderStatus> statuses = Gloss.instance.runtime().getItemProviders().providerStatuses();
     DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
 
     int active = 0;
@@ -71,7 +71,7 @@ public class CommandGlossItem {
       }
     }
 
-    String summary = Gloss.instance.getLocalization().text(
+    String summary = Gloss.instance.runtime().getLocalization().text(
         GlossMessages.ITEMS_STATUS_SUMMARY,
         MessageArgs.builder().untrusted("active", active).untrusted("total", statuses.size()).build()
     );
@@ -79,8 +79,8 @@ public class CommandGlossItem {
 
     List<String> entries = new ArrayList<>(statuses.size());
     for (ProviderStatus status : statuses) {
-      String state = stateText(Gloss.instance.getLocalization(), status);
-      String hover = Gloss.instance.getLocalization().text(
+      String state = stateText(Gloss.instance.runtime().getLocalization(), status);
+      String hover = Gloss.instance.runtime().getLocalization().text(
           GlossMessages.ITEMS_STATUS_ENTRY,
           MessageArgs.builder().untrusted("provider", status.id()).untrusted("plugin", status.pluginName()).build()
       );
@@ -94,7 +94,7 @@ public class CommandGlossItem {
 
     List<String> trailer = new ArrayList<>(1);
     if (sender.hasPermission("gloss.items.export")) {
-      String hint = Gloss.instance.getLocalization().text(GlossMessages.ITEMS_STATUS_HINT);
+      String hint = Gloss.instance.runtime().getLocalization().text(GlossMessages.ITEMS_STATUS_HINT);
       trailer.add("<hover:show_text:'" + DirectorMiniMenu.escapeText(hint).replace("\\", "\\\\").replace("'", "\\'") + "'>"
           + "<click:run_command:/gloss item export>"
           + "<" + theme.muted() + ">⇀</" + theme.muted() + "> "
@@ -108,7 +108,7 @@ public class CommandGlossItem {
     }
     DirectorMiniMenu.ContentPage window = GlossCommandPager.window(entries, page, reservedLines);
     List<String> lines = new ArrayList<>(window.endIndex() - window.startIndex() + 2 + trailer.size());
-    GlossCommandPager.appendHeader(lines, Gloss.instance.getLocalization().text(GlossMessages.ITEMS_STATUS_HEADER), window, theme);
+    GlossCommandPager.appendHeader(lines, Gloss.instance.runtime().getLocalization().text(GlossMessages.ITEMS_STATUS_HEADER), window, theme);
     lines.add(summaryLine);
     lines.addAll(entries.subList(window.startIndex(), window.endIndex()));
     lines.addAll(trailer);
@@ -124,20 +124,20 @@ public class CommandGlossItem {
       return;
     }
 
-    if (!Gloss.instance.cfg().customItems().enabled()) {
-      Gloss.instance.getLocalization().send(sender, GlossMessages.ITEMS_DISABLED);
+    if (!Gloss.instance.runtime().cfg().customItems().enabled()) {
+      Gloss.instance.runtime().getLocalization().send(sender, GlossMessages.ITEMS_DISABLED);
       return;
     }
 
     CustomItemCatalogWriter catalogWriter = writer();
     if (catalogWriter.isRunning()) {
-      Gloss.instance.getLocalization().send(sender, GlossMessages.ITEMS_EXPORT_BUSY);
+      Gloss.instance.runtime().getLocalization().send(sender, GlossMessages.ITEMS_EXPORT_BUSY);
       return;
     }
 
-    Gloss.instance.getLocalization().send(sender, GlossMessages.ITEMS_EXPORT_STARTED);
+    Gloss.instance.runtime().getLocalization().send(sender, GlossMessages.ITEMS_EXPORT_STARTED);
     if (!catalogWriter.exportAsync(result -> report(sender, result))) {
-      Gloss.instance.getLocalization().send(sender, GlossMessages.ITEMS_EXPORT_BUSY);
+      Gloss.instance.runtime().getLocalization().send(sender, GlossMessages.ITEMS_EXPORT_BUSY);
     }
   }
 
@@ -149,7 +149,7 @@ public class CommandGlossItem {
 
     synchronized (this) {
       if (writer == null) {
-        writer = new CustomItemCatalogWriter(Gloss.instance, Gloss.instance.getItemProviders(), Gloss.instance.getDataFolder());
+        writer = new CustomItemCatalogWriter(Gloss.instance, Gloss.instance.runtime().getItemProviders(), Gloss.instance.getDataFolder());
       }
       return writer;
     }
@@ -157,13 +157,13 @@ public class CommandGlossItem {
 
   private void report(CommandSender sender, CustomItemCatalogResult result) {
     if (!result.success()) {
-      sendOnSender(sender, Gloss.instance.getLocalization().component(GlossMessages.ITEMS_EXPORT_FAILED));
+      sendOnSender(sender, Gloss.instance.runtime().getLocalization().component(GlossMessages.ITEMS_EXPORT_FAILED));
       playSound(sender, false);
       return;
     }
 
     if (result.itemCount() == 0) {
-      sendOnSender(sender, Gloss.instance.getLocalization().component(
+      sendOnSender(sender, Gloss.instance.runtime().getLocalization().component(
           GlossMessages.ITEMS_EXPORT_EMPTY,
           MessageArgs.builder().untrusted("path", result.path()).build()
       ));
@@ -171,7 +171,7 @@ public class CommandGlossItem {
       return;
     }
 
-    sendOnSender(sender, Gloss.instance.getLocalization().component(
+    sendOnSender(sender, Gloss.instance.runtime().getLocalization().component(
         GlossMessages.ITEMS_EXPORT_DONE,
         MessageArgs.builder()
             .untrusted("count", result.itemCount())
@@ -229,7 +229,7 @@ public class CommandGlossItem {
   }
 
   private void sendPermissionDenied(CommandSender sender, String permission) {
-    Gloss.instance.getLocalization().send(sender,
+    Gloss.instance.runtime().getLocalization().send(sender,
         GlossMessages.PERMISSION_DENIED,
         MessageArgs.builder().untrusted("permission", permission).build()
     );

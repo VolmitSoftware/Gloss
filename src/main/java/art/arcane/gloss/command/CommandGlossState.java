@@ -156,7 +156,7 @@ public final class CommandGlossState {
     }
 
     private StateStore store(CommandSender sender) {
-        StateStore store = plugin == null ? null : plugin.service(StateStore.class);
+        StateStore store = plugin == null ? null : plugin.runtime().service(StateStore.class);
         if (store == null) {
             GlossCommandMessages.send(sender, GlossMessages.BEHAVIORS_OFF);
         }

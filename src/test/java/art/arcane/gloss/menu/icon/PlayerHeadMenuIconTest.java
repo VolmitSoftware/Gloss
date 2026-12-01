@@ -94,7 +94,7 @@ public class PlayerHeadMenuIconTest {
 
   @Test
   public void aListEntryNamesTheHeadThroughItsLoopVariable() throws ReflectiveOperationException {
-    CharacterizationSupport.setField(gloss, "text", new TextPipeline(gloss));
+    CharacterizationSupport.setField(gloss.runtime(), "text", new TextPipeline(gloss));
     ExprScope entry = new RepeatScope(new ExprScope() {
       @Override
       public Object variable(String dottedName) {
@@ -166,7 +166,7 @@ public class PlayerHeadMenuIconTest {
       calls.incrementAndGet();
       return CompletableFuture.completedFuture(Optional.of(profile(name)));
     });
-    CharacterizationSupport.setField(gloss, "config", withHeadsEnabled(false));
+    CharacterizationSupport.setField(gloss.runtime(), "config", withHeadsEnabled(false));
 
     PlayerHeadLookup lookup = PlayerHeadMenuIcon.lookupFor(
         player("Notch"), new PlayerHeadIconData("Notch", null, null, null, null));
@@ -236,7 +236,7 @@ public class PlayerHeadMenuIconTest {
   // ---------------------------------------------------------------------
 
   private void installService(PlayerHeadResolver resolver) throws ReflectiveOperationException {
-    CharacterizationSupport.setField(gloss, "playerHeads", new PlayerHeadService(
+    CharacterizationSupport.setField(gloss.runtime(), "playerHeads", new PlayerHeadService(
         resolver, new AtomicLong()::get, Duration.ofMinutes(360L), Duration.ofMinutes(10L), 64));
   }
 

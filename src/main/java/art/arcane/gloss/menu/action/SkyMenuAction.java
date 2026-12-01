@@ -11,7 +11,7 @@ public final class SkyMenuAction extends MenuAction<SkyActionData> {
 
     @Override
     public ActionOutcome execute(ActionContext context) {
-        SkyService sky = Gloss.instance == null ? null : Gloss.instance.service(SkyService.class);
+        SkyService sky = Gloss.instance == null ? null : Gloss.instance.runtime().service(SkyService.class);
         if (sky == null || !sky.enabled()) {
             return ActionOutcome.CONTINUE;
         }

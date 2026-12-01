@@ -236,7 +236,7 @@ public final class LegacyHologramImportService {
   }
 
   private PanelService requireBoardService() {
-    PanelService boardService = plugin.getPanelService();
+    PanelService boardService = plugin.runtime().getPanelService();
     if (boardService == null || !boardService.isRunning()) {
       throw new IllegalStateException("persistent board service is not running");
     }

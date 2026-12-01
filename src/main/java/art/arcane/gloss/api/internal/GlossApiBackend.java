@@ -39,37 +39,37 @@ final class GlossApiBackend implements ApiBackend {
 
   @Override
   public boolean hasSession(Player player) {
-    return plugin.getSessionManager().hasMenuSession(player);
+    return plugin.runtime().getSessionManager().hasMenuSession(player);
   }
 
   @Override
   public boolean openSession(Player player, MenuDefinitionData definition, ApiMenuHandle handle) {
-    return plugin.getSessionManager().createNewSession(player, definition, handle);
+    return plugin.runtime().getSessionManager().createNewSession(player, definition, handle);
   }
 
   @Override
   public boolean closeSession(Player player, HoloCloseReason reason) {
-    return plugin.getSessionManager().destroySession(player, false, reason);
+    return plugin.runtime().getSessionManager().destroySession(player, false, reason);
   }
 
   @Override
   public boolean closeSessionOf(Player player, ApiMenuHandle handle, HoloCloseReason reason) {
-    return plugin.getSessionManager().destroySessionFor(player, handle, reason);
+    return plugin.runtime().getSessionManager().destroySessionFor(player, handle, reason);
   }
 
   @Override
   public void forgetClickGuard(String ownerName) {
-    plugin.getSessionManager().getClickGuard().forget(ownerName);
+    plugin.runtime().getSessionManager().getClickGuard().forget(ownerName);
   }
 
   @Override
   public MenuDefinitionData definition(String menuId) {
-    return plugin.getMenuCatalog().definition(menuId).orElse(null);
+    return plugin.runtime().getMenuCatalog().definition(menuId).orElse(null);
   }
 
   @Override
   public Set<String> menuIds() {
-    return Set.copyOf(plugin.getMenuCatalog().keys());
+    return Set.copyOf(plugin.runtime().getMenuCatalog().keys());
   }
 
   @Override

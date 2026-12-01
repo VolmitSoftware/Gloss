@@ -48,26 +48,26 @@ public final class CompositorDelivery implements SurfaceDelivery {
     @Override
     public void actionBar(Player viewer, String purpose, int priority, long ttlMillis, List<HudSlot> slots,
                           String text) {
-        plugin.getHudBar().publish(viewer, new HudSegment(purpose, priority, ttlMillis, slots, text));
+        plugin.runtime().getHudBar().publish(viewer, new HudSegment(purpose, priority, ttlMillis, slots, text));
     }
 
     @Override
     public void clearActionBar(Player viewer, String purpose) {
-        plugin.getHudBar().clear(viewer, purpose);
+        plugin.runtime().getHudBar().clear(viewer, purpose);
     }
 
     @Override
     public boolean bossBar(Player viewer, String laneId, int priority, String title, double progress, BarColor color,
                            BarStyle style, long staleMillis) {
         return bossBars.show(viewer, laneId, priority, title, progress, color, style, staleMillis,
-            plugin.cfg().modules().surfaces().maxBossBarsPerViewer());
+            plugin.runtime().cfg().modules().surfaces().maxBossBarsPerViewer());
     }
 
     @Override
     public boolean bossBar(Player viewer, String laneId, BossBarOptions options) {
         return bossBars.show(viewer, laneId, new HudBossBarLane.Options(options.priority(), options.title(),
             options.progress(), options.color(), options.style(), options.staleMillis(),
-            plugin.cfg().modules().surfaces().maxBossBarsPerViewer(), options.flags()));
+            plugin.runtime().cfg().modules().surfaces().maxBossBarsPerViewer(), options.flags()));
     }
 
     @Override
@@ -81,7 +81,7 @@ public final class CompositorDelivery implements SurfaceDelivery {
         SurfaceQueue<TitleRequest> queue = queues.computeIfAbsent(viewer.getUniqueId(), key -> new SurfaceQueue<>());
         TitleRequest request = new TitleRequest(purpose, priority, title, subtitle, fadeInTicks, stayTicks, fadeOutTicks);
         SurfaceDispatchPolicy policy = new SurfaceDispatchPolicy("queue", "higher",
-            plugin.cfg().modules().surfaces().titleQueueLimit(), "drop-oldest", 0, "content", Math.min(72000, request.durationTicks()));
+            plugin.runtime().cfg().modules().surfaces().titleQueueLimit(), "drop-oldest", 0, "content", Math.min(72000, request.durationTicks()));
         queue.offer(new SurfaceQueue.Request<>(purpose, title + "\u0000" + subtitle, priority,
             request.durationTicks(), policy, request), now());
         drain(viewer, queue);

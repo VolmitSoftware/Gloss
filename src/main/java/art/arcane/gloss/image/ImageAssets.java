@@ -68,13 +68,13 @@ public final class ImageAssets implements AutoCloseable {
     }
     closed = false;
     watcher = new ReactiveFolder(imageDir, this::applyChanges, new KList<>(""), new KList<>(), new KList<>());
-    Gloss.instance.watchdog().register(KIND, this::watchTick);
+    Gloss.instance.runtime().watchdog().register(KIND, this::watchTick);
   }
 
   public void stopWatching() {
     Gloss plugin = Gloss.instance;
-    if (plugin != null && plugin.watchdog() != null) {
-      plugin.watchdog().unregister(KIND);
+    if (plugin != null && plugin.runtime().watchdog() != null) {
+      plugin.runtime().watchdog().unregister(KIND);
     }
     ReactiveFolder previous = watcher;
     watcher = null;
@@ -329,7 +329,7 @@ public final class ImageAssets implements AutoCloseable {
       }
     };
     Gloss plugin = Gloss.instance;
-    GlossPersistenceCoordinator coordinator = plugin == null ? null : plugin.getPersistenceCoordinator();
+    GlossPersistenceCoordinator coordinator = plugin == null ? null : plugin.runtime().getPersistenceCoordinator();
     if (coordinator == null) {
       read.run();
     } else if (!coordinator.tryRead(read)) {
@@ -389,7 +389,7 @@ public final class ImageAssets implements AutoCloseable {
 
   private void watchTick() {
     refreshLimits();
-    GlossPersistenceCoordinator coordinator = Gloss.instance.getPersistenceCoordinator();
+    GlossPersistenceCoordinator coordinator = Gloss.instance.runtime().getPersistenceCoordinator();
     if (coordinator == null) {
       pollImages();
     } else {
@@ -438,7 +438,7 @@ public final class ImageAssets implements AutoCloseable {
       }
     }
     if (count > 0) {
-      Gloss.instance.watchdog().recordHotload(KIND, count);
+      Gloss.instance.runtime().watchdog().recordHotload(KIND, count);
       repaintNeeded.set(true);
     }
   }
@@ -453,11 +453,11 @@ public final class ImageAssets implements AutoCloseable {
         if (watcher == null || !repaintNeeded.getAndSet(false)) {
           return;
         }
-        if (plugin.getSessionManager() != null) {
-          plugin.getSessionManager().refreshVisuals();
+        if (plugin.runtime().getSessionManager() != null) {
+          plugin.runtime().getSessionManager().refreshVisuals();
         }
-        if (plugin.getPanelRuntime() != null) {
-          plugin.getPanelRuntime().refreshVisuals();
+        if (plugin.runtime().getPanelRuntime() != null) {
+          plugin.runtime().getPanelRuntime().refreshVisuals();
         }
       } finally {
         repaintQueued.set(false);

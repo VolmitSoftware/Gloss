@@ -51,36 +51,36 @@ public final class MotdService implements RegistryOwner {
         this.defaults = new ShippedDefaults(MotdDoc.KIND, plugin.getDataFolder(), ShippedDocumentCatalog.MOTD.names());
         this.registry = DocumentRegistry.singleFile(MotdDoc.KIND,
             new File(plugin.getDataFolder(), MotdDoc.KIND + ".json"), MotdDoc::parse, MotdDoc::revision);
-        this.favicons = new FaviconCache(plugin.getImageAssets());
+        this.favicons = new FaviconCache(plugin.runtime().getImageAssets());
     }
 
     public void enable() {
         long generation = lifecycle.incrementAndGet();
-        if (plugin.cfg().motd().enabled()) {
+        if (plugin.runtime().cfg().motd().enabled()) {
             defaults.extractMissing();
         }
         registry.reload();
         prepared = prepare(doc());
-        plugin.watchdog().register(MotdDoc.KIND, () -> pollRegistry(generation));
+        plugin.runtime().watchdog().register(MotdDoc.KIND, () -> pollRegistry(generation));
         serverLinks = PaperBridges.load("org.bukkit.ServerLinks",
             "art.arcane.gloss.paper.PaperServerLinksBridge", ServerLinksPublisher.class).orElse(null);
         publishLinks();
-        if (!plugin.cfg().motd().enabled()) {
+        if (!plugin.runtime().cfg().motd().enabled()) {
             return;
         }
         pingDecorator = PaperBridges.load("com.destroystokyo.paper.event.server.PaperServerListPingEvent",
             "art.arcane.gloss.paper.PaperServerListPingBridge", PingDecorator.class).orElse(null);
         refreshSnapshot();
-        refreshTask = plugin.scheduler().sr(this::refreshSnapshot, plugin.cfg().motd().snapshotRefreshTicks());
+        refreshTask = plugin.runtime().scheduler().sr(this::refreshSnapshot, plugin.runtime().cfg().motd().snapshotRefreshTicks());
         listener = new PingListener();
         Bukkit.getPluginManager().registerEvents(listener, plugin);
     }
 
     public void disable() {
         lifecycle.incrementAndGet();
-        plugin.watchdog().unregister(MotdDoc.KIND);
+        plugin.runtime().watchdog().unregister(MotdDoc.KIND);
         if (refreshTask != -1) {
-            plugin.scheduler().csr(refreshTask);
+            plugin.runtime().scheduler().csr(refreshTask);
             refreshTask = -1;
         }
         registry.close();
@@ -90,7 +90,7 @@ public final class MotdService implements RegistryOwner {
         prepared = null;
         snapshot = null;
         if (serverLinks != null) {
-            if (plugin.proxyOwnership() == null || !plugin.proxyOwnership().ownsServerLinks()) {
+            if (plugin.runtime().proxyOwnership() == null || !plugin.runtime().proxyOwnership().ownsServerLinks()) {
                 serverLinks.publish(List.of());
             } else {
                 serverLinks.clear();
@@ -187,11 +187,11 @@ public final class MotdService implements RegistryOwner {
         if (publisher == null) {
             return;
         }
-        if (plugin.proxyOwnership() != null && plugin.proxyOwnership().ownsServerLinks()) {
+        if (plugin.runtime().proxyOwnership() != null && plugin.runtime().proxyOwnership().ownsServerLinks()) {
             publisher.clear();
             return;
         }
-        publisher.publish(doc().enabledLinks(plugin.cfg().motd().enabled()));
+        publisher.publish(doc().enabledLinks(plugin.runtime().cfg().motd().enabled()));
     }
 
     private void refreshSnapshot() {
@@ -217,9 +217,9 @@ public final class MotdService implements RegistryOwner {
                     candidates.add(new MotdPolicy.Candidate(index, entry.weight(), entry.select()));
                     List<String> sample = new ArrayList<>(entry.sample().size());
                     for (String line : entry.sample()) {
-                        sample.add(plugin.text().renderStatic(line));
+                        sample.add(plugin.runtime().text().renderStatic(line));
                     }
-                    responses.add(new Response(plugin.text().renderStatic(entry.joined()), document.iconsFor(entry),
+                    responses.add(new Response(plugin.runtime().text().renderStatic(entry.joined()), document.iconsFor(entry),
                         new PingDecorator.RenderedPing(List.copyOf(sample), number(entry.online()), number(entry.max()),
                             renderStatic(entry.version()), entry.sampleMode(), entry.counts())));
                 }
@@ -231,7 +231,7 @@ public final class MotdService implements RegistryOwner {
     }
 
     private void handlePing(ServerListPingEvent event) {
-        if (plugin.proxyOwnership() != null && plugin.proxyOwnership().ownsMotd()) {
+        if (plugin.runtime().proxyOwnership() != null && plugin.runtime().proxyOwnership().ownsMotd()) {
             return;
         }
         Snapshot current = snapshot;
@@ -273,7 +273,7 @@ public final class MotdService implements RegistryOwner {
     }
 
     private String renderStatic(String raw) {
-        return raw == null ? null : plugin.text().renderStatic(raw);
+        return raw == null ? null : plugin.runtime().text().renderStatic(raw);
     }
 
     private Integer number(String raw) {

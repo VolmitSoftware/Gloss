@@ -265,8 +265,8 @@ public class TextMenuIcon extends MenuIcon<TextIconData> {
    */
   private String renderScopedText(String text) {
     Gloss plugin = Gloss.instance;
-    return plugin == null || plugin.text() == null ? text
-        : plugin.text().renderScoped(session.getPlayer(), text, expressionScope, UnaryOperator.identity());
+    return plugin == null || plugin.runtime().text() == null ? text
+        : plugin.runtime().text().renderScoped(session.getPlayer(), text, expressionScope, UnaryOperator.identity());
   }
 
   private List<Component> render(String text) {

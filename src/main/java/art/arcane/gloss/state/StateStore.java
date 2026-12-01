@@ -111,8 +111,8 @@ public final class StateStore implements GlossService, Listener {
         for (Player player : Bukkit.getOnlinePlayers()) {
             beginLoad(player.getUniqueId());
         }
-        int intervalTicks = Math.max(20, plugin.cfg().modules().behaviors().stateFlushSeconds() * 20);
-        flushTaskId = plugin.scheduler().ar(this::flush, intervalTicks);
+        int intervalTicks = Math.max(20, plugin.runtime().cfg().modules().behaviors().stateFlushSeconds() * 20);
+        flushTaskId = plugin.runtime().scheduler().ar(this::flush, intervalTicks);
         GlossStateAccess.set(new GlossStateBridge(this, (name, args) -> EmitBus.emit(name, args, null)));
         StateStores.install(this);
     }
@@ -120,7 +120,7 @@ public final class StateStore implements GlossService, Listener {
     @Override
     public void disable() {
         if (flushTaskId != -1) {
-            plugin.scheduler().car(flushTaskId);
+            plugin.runtime().scheduler().car(flushTaskId);
             flushTaskId = -1;
         }
         HandlerList.unregisterAll(this);

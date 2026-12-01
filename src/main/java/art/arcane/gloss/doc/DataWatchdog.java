@@ -79,14 +79,14 @@ public final class DataWatchdog {
             thread.setDaemon(true);
             return thread;
         });
-        taskId = plugin.scheduler().ar(this::pump, intervalTicks);
+        taskId = plugin.runtime().scheduler().ar(this::pump, intervalTicks);
     }
 
     public synchronized void stop() {
         if (taskId == NO_TASK) {
             return;
         }
-        plugin.scheduler().car(taskId);
+        plugin.runtime().scheduler().car(taskId);
         taskId = NO_TASK;
         lifecycleGeneration.incrementAndGet();
         batchGate.cancel();
@@ -112,8 +112,8 @@ public final class DataWatchdog {
             start(intervalTicks);
             return;
         }
-        plugin.scheduler().car(taskId);
-        taskId = plugin.scheduler().ar(this::pump, intervalTicks);
+        plugin.runtime().scheduler().car(taskId);
+        taskId = plugin.runtime().scheduler().ar(this::pump, intervalTicks);
     }
 
     public void deferAutomaticPass() {

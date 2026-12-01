@@ -79,7 +79,7 @@ class PaperChatListenerTest {
         Server server = CharacterizationSupport.server(java.util.Map.of());
         Object previousServer = CharacterizationSupport.installServer(server);
         Gloss gloss = CharacterizationSupport.bareGloss(server);
-        CharacterizationSupport.setField(gloss, "laneServices", java.util.List.of());
+        CharacterizationSupport.setField(gloss.runtime(), "laneServices", java.util.List.of());
         Gloss previousGloss = CharacterizationSupport.installGloss(gloss);
         java.util.UUID id = java.util.UUID.randomUUID();
         java.util.List<String> answered = new java.util.ArrayList<>();

@@ -34,10 +34,10 @@ final class ChatTestHarness {
         Object server = server(online);
         Gloss gloss = CharacterizationSupport.bareGloss((org.bukkit.Server) server);
         CharacterizationSupport.setField(gloss, "dataFolder", dataFolder);
-        CharacterizationSupport.setField(gloss, "config", config());
-        CharacterizationSupport.setField(gloss, "watchdog", new DataWatchdog(gloss));
-        CharacterizationSupport.setField(gloss, "chat", new ChatService(gloss));
-        CharacterizationSupport.setField(gloss, "text", new TextPipeline(gloss));
+        CharacterizationSupport.setField(gloss.runtime(), "config", config());
+        CharacterizationSupport.setField(gloss.runtime(), "watchdog", new DataWatchdog(gloss));
+        CharacterizationSupport.setField(gloss.runtime(), "chat", new ChatService(gloss));
+        CharacterizationSupport.setField(gloss.runtime(), "text", new TextPipeline(gloss));
         return gloss;
     }
 

@@ -130,7 +130,7 @@ public class DisplayEntityManager {
   }
 
   private static VisibilityGovernor governor() {
-    VisibilityGovernor current = Gloss.instance == null ? null : Gloss.instance.governor();
+    VisibilityGovernor current = Gloss.instance == null ? null : Gloss.instance.runtime().governor();
     return current == null ? VisibilityGovernor.passthrough() : current;
   }
 

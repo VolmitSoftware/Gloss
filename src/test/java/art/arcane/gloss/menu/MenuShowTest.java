@@ -53,9 +53,8 @@ public class MenuShowTest {
     Object allocator = allocatorField.get(null);
     Gloss plugin = (Gloss) allocator.getClass().getMethod("allocateInstance", Class.class)
         .invoke(allocator, Gloss.class);
-    Field text = Gloss.class.getDeclaredField("text");
-    text.setAccessible(true);
-    text.set(plugin, new TextPipeline(plugin));
+    CharacterizationSupport.attachRuntime(plugin);
+    CharacterizationSupport.setField(plugin.runtime(), "text", new TextPipeline(plugin));
     Gloss.instance = plugin;
   }
 

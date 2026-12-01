@@ -39,7 +39,7 @@ public class CommandGlossChannel {
         if (GlossCommandMessages.denied(sender, PERMISSION)) {
             return;
         }
-        ChannelService channels = plugin.service(ChannelService.class);
+        ChannelService channels = plugin.runtime().service(ChannelService.class);
         List<ChannelRuntime> loaded = channels == null ? List.of() : channels.channels();
         DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
         List<String> lines = new ArrayList<>();
@@ -66,7 +66,7 @@ public class CommandGlossChannel {
         if (GlossCommandMessages.denied(sender, PERMISSION)) {
             return;
         }
-        ChannelService channels = plugin.service(ChannelService.class);
+        ChannelService channels = plugin.runtime().service(ChannelService.class);
         ChannelRuntime channel = channels == null ? null : channels.channelFor(id);
         if (channel == null) {
             GlossLocalization.sendGlobal(sender, GlossMessages.CHANNEL_UNKNOWN,
@@ -101,7 +101,7 @@ public class CommandGlossChannel {
         if (GlossCommandMessages.denied(sender, RESET_PERMISSION)) {
             return;
         }
-        ChannelService channels = plugin.service(ChannelService.class);
+        ChannelService channels = plugin.runtime().service(ChannelService.class);
         GlossCommandMessages.sendResetResult(sender, "channel", name,
             channels == null ? List.of() : channels.resetToDefault(name));
     }
@@ -111,7 +111,7 @@ public class CommandGlossChannel {
         public KList<String> getPossibilities() {
             KList<String> ids = new KList<>();
             Gloss plugin = Gloss.instance;
-            ChannelService channels = plugin == null ? null : plugin.service(ChannelService.class);
+            ChannelService channels = plugin == null ? null : plugin.runtime().service(ChannelService.class);
             if (channels != null) {
                 for (ChannelRuntime channel : channels.channels()) {
                     ids.add(channel.id());

@@ -2,6 +2,8 @@ package art.arcane.gloss.entity;
 
 import art.arcane.gloss.BukkitRegistryStub;
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.animation.AnimationClip;
 import art.arcane.gloss.animation.AnimationMode;
@@ -152,17 +154,17 @@ final class EntityOverlayHarness implements AutoCloseable {
                     throw new IllegalStateException("Scheduler failure", failure);
                 });
 
-            setField(gloss, Gloss.class, "scheduler", scheduler);
-            setField(gloss, Gloss.class, "config", config);
-            setField(gloss, Gloss.class, "text", text);
-            setField(gloss, Gloss.class, "animations", animations);
-            setField(gloss, Gloss.class, "animator", null);
-            setField(gloss, Gloss.class, "particles", new ParticleService(gloss));
-            setField(gloss, Gloss.class, "teams", teams);
-            setField(gloss, Gloss.class, "governor", VisibilityGovernor.passthrough());
+            setField(gloss.runtime(), GlossRuntime.class, "scheduler", scheduler);
+            setField(gloss.runtime(), GlossRuntime.class, "config", config);
+            setField(gloss.runtime(), GlossRuntime.class, "text", text);
+            setField(gloss.runtime(), GlossRuntime.class, "animations", animations);
+            setField(gloss.runtime(), GlossRuntime.class, "animator", null);
+            setField(gloss.runtime(), GlossRuntime.class, "particles", new ParticleService(gloss));
+            setField(gloss.runtime(), GlossRuntime.class, "teams", teams);
+            setField(gloss.runtime(), GlossRuntime.class, "governor", VisibilityGovernor.passthrough());
 
             this.holograms = new HologramService(gloss);
-            setField(gloss, Gloss.class, "holograms", holograms);
+            setField(gloss.runtime(), GlossRuntime.class, "holograms", holograms);
         } catch (Exception failure) {
             throw new IllegalStateException("Failed to build the entity overlay harness", failure);
         }
@@ -594,7 +596,9 @@ final class EntityOverlayHarness implements AutoCloseable {
     private static Gloss allocateGloss() throws ReflectiveOperationException {
         Object unsafe = unsafe();
         Method allocate = unsafe.getClass().getMethod("allocateInstance", Class.class);
-        return (Gloss) allocate.invoke(unsafe, Gloss.class);
+        Gloss gloss = (Gloss) allocate.invoke(unsafe, Gloss.class);
+        CharacterizationSupport.attachRuntime(gloss);
+        return gloss;
     }
 
     private static Object unsafe() throws ReflectiveOperationException {

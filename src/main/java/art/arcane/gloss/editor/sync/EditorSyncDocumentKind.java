@@ -79,16 +79,16 @@ public enum EditorSyncDocumentKind {
   ANIMATION("animation", "animations", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> AnimationDoc.parse(id + ".json", source),
-      gloss -> gloss.animations().reload()),
+      gloss -> gloss.runtime().animations().reload()),
   BUBBLE_STYLE("bubble-style", "bubbles", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> BubbleStyleDoc.parse(id + ".json", source),
-      gloss -> gloss.bubbles().reload()),
+      gloss -> gloss.runtime().bubbles().reload()),
   CONTAINER_PREVIEW("container-preview", "previews", Layout.FOLDER, false, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> PreviewDocumentParser.parse(id, source),
       gloss -> {
-        PreviewDocumentRegistry registry = gloss.getPreviewRegistry();
+        PreviewDocumentRegistry registry = gloss.runtime().getPreviewRegistry();
         if (registry != null) {
           registry.reload();
         }
@@ -97,19 +97,19 @@ public enum EditorSyncDocumentKind {
       DamageIndicatorSettingsDoc.DEFAULT_ID,
       value -> requireSingleton(value, DamageIndicatorSettingsDoc.DEFAULT_ID),
       (id, source) -> DamageIndicatorSettingsDoc.parse(id + ".json", source),
-      gloss -> gloss.indicators().reloadSettings()),
+      gloss -> gloss.runtime().indicators().reloadSettings()),
   EMOJI("emoji", "emoji", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> EmojiDoc.parse(id + ".json", source),
-      gloss -> gloss.emoji().reload()),
+      gloss -> gloss.runtime().emoji().reload()),
   ENTITY_OVERLAYS("entity-overlays", "entity-overlays", Layout.FOLDER, true, EntityOverlayDoc.DEFAULT_ID,
       value -> requireSingleton(value, EntityOverlayDoc.DEFAULT_ID),
       (id, source) -> EntityOverlayDoc.parse(id + ".json", source),
-      gloss -> gloss.entityOverlays().reload()),
+      gloss -> gloss.runtime().entityOverlays().reload()),
   HOLOGRAM("hologram", "holograms", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> HologramDoc.parse(id + ".json", source),
-      gloss -> gloss.holograms().reload()),
+      gloss -> gloss.runtime().holograms().reload()),
   MENU("menu", "menus", Layout.TREE, false, null,
       MenuIds::require,
       (id, source) -> MenuDocumentParser.parse(id, source),
@@ -118,36 +118,36 @@ public enum EditorSyncDocumentKind {
   NAMES("names", "names.json", Layout.SINGLE, true, "names",
       value -> requireSingleton(value, "names"),
       (id, source) -> NamesDoc.parse("names.json", source),
-      gloss -> gloss.names().reload()),
+      gloss -> gloss.runtime().names().reload()),
   MOTD("motd", "motd.json", Layout.SINGLE, true, "motd",
       value -> requireSingleton(value, "motd"),
       (id, source) -> MotdDoc.parse("motd.json", source),
-      gloss -> gloss.motd().reload()),
+      gloss -> gloss.runtime().motd().reload()),
   PANEL("panel", "panels", Layout.TREE, true, null,
       PanelIds::canonicalize,
       EditorSyncDocumentKind::parsePanel,
-      gloss -> gloss.getPanelService().publishExternalReload()),
+      gloss -> gloss.runtime().getPanelService().publishExternalReload()),
   REAL_DROPS("real-drops", "real-drops", Layout.REAL_DROPS, true, RealDropSettingsDoc.DEFAULT_ID,
       value -> requireSingleton(value, RealDropSettingsDoc.DEFAULT_ID),
       (id, source) -> RealDropSettingsDoc.parse("default.json", source),
-      gloss -> gloss.drops().reload()),
+      gloss -> gloss.runtime().drops().reload()),
   SCOREBOARD("scoreboard", "boards", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> BoardDoc.parse(id + ".json", source),
-      gloss -> gloss.boards().reload()),
+      gloss -> gloss.runtime().boards().reload()),
   TABLIST("tablist", "tablist.json", Layout.SINGLE, true, "tablist",
       value -> requireSingleton(value, "tablist"),
       (id, source) -> TablistDoc.parse("tablist.json", source),
-      gloss -> gloss.tablist().reload()),
+      gloss -> gloss.runtime().tablist().reload()),
   // --- lane:screen ---
   SURFACE("surface", "surfaces", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> SurfaceDoc.parse(id + ".json", source),
-      gloss -> gloss.service(SurfaceService.class).reload()),
+      gloss -> gloss.runtime().service(SurfaceService.class).reload()),
   NAMETAG("nametag", "nametags", Layout.FOLDER, true, null,
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> NametagDoc.parse(id + ".json", source),
-      gloss -> gloss.service(NametagService.class).reload()),
+      gloss -> gloss.runtime().service(NametagService.class).reload()),
 
   // --- lane:chat ---
   CHANNEL("channel", "channels", Layout.FOLDER, true, null,
@@ -168,7 +168,7 @@ public enum EditorSyncDocumentKind {
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> InventoryDoc.parse(id + ".json", source),
       gloss -> {
-        InventoryMenuService inventories = gloss.service(InventoryMenuService.class);
+        InventoryMenuService inventories = gloss.runtime().service(InventoryMenuService.class);
         if (inventories != null) {
           inventories.reload();
         }
@@ -201,7 +201,7 @@ public enum EditorSyncDocumentKind {
       EditorSyncDocumentKind::requireFlatId,
       (id, source) -> GlyphDoc.parse(id + ".json", source),
       gloss -> {
-        GlyphService forge = gloss.service(GlyphService.class);
+        GlyphService forge = gloss.runtime().service(GlyphService.class);
         if (forge != null) {
           forge.reload();
         }
@@ -385,7 +385,7 @@ public enum EditorSyncDocumentKind {
 
   /** Lane services reload through the registry {@link Gloss} holds, or no-op before they enable. */
   private static void reloadService(Gloss gloss, Class<? extends GlossService> type) {
-    GlossService service = gloss.service(type);
+    GlossService service = gloss.runtime().service(type);
     if (service != null) {
       service.reload();
     }
@@ -419,7 +419,7 @@ public enum EditorSyncDocumentKind {
 
   /** Reloads a lane service that may not be installed, so a kind stays syncable either way. */
   private static <T extends GlossService> void reloadLaneService(Gloss gloss, Class<T> type) {
-    T service = gloss.service(type);
+    T service = gloss.runtime().service(type);
     if (service != null) {
       service.reload();
     }

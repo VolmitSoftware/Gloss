@@ -30,12 +30,12 @@ public class CommandGlossBubbles {
         }
 
         if (CLEAR_TOKEN.equalsIgnoreCase(style)) {
-            plugin.bubbles().setPlayerStyle(player.getUniqueId(), null);
+            plugin.runtime().bubbles().setPlayerStyle(player.getUniqueId(), null);
             GlossCommandMessages.send(player, GlossMessages.BUBBLES_STYLE_CLEARED);
             return;
         }
 
-        if (!plugin.bubbles().setPlayerStyle(player.getUniqueId(), style)) {
+        if (!plugin.runtime().bubbles().setPlayerStyle(player.getUniqueId(), style)) {
             GlossCommandMessages.send(player, GlossMessages.BUBBLES_STYLE_UNKNOWN,
                     MessageArgument.untrusted("style", style));
             return;
@@ -51,7 +51,7 @@ public class CommandGlossBubbles {
         if (GlossCommandMessages.denied(sender, "gloss.bubbles.reset")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "bubble style", name, plugin.bubbles().resetToDefault(name));
+        GlossCommandMessages.sendResetResult(sender, "bubble style", name, plugin.runtime().bubbles().resetToDefault(name));
     }
 
     public static final class StyleIdHandler implements DirectorParameterHandler<String> {
@@ -60,8 +60,8 @@ public class CommandGlossBubbles {
             KList<String> out = new KList<>();
             out.add(CLEAR_TOKEN);
             Gloss plugin = Gloss.instance;
-            if (plugin != null && plugin.bubbles() != null) {
-                out.addAll(plugin.bubbles().styles());
+            if (plugin != null && plugin.runtime().bubbles() != null) {
+                out.addAll(plugin.runtime().bubbles().styles());
             }
             return out;
         }

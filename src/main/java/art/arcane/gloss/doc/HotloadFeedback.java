@@ -51,8 +51,8 @@ final class HotloadFeedback {
         if (!player.isOnline()) {
             return;
         }
-        GlossLocalization localization = plugin.getLocalization();
-        HudActionBar hudBar = plugin.getHudBar();
+        GlossLocalization localization = plugin.runtime().getLocalization();
+        HudActionBar hudBar = plugin.runtime().getHudBar();
         if (localization == null || hudBar == null) {
             return;
         }

@@ -35,6 +35,6 @@ public final class GlowTags {
 
     private static GlowService service() {
         Gloss plugin = Gloss.instance;
-        return plugin == null ? null : plugin.service(GlowService.class);
+        return plugin == null ? null : plugin.runtime().service(GlowService.class);
     }
 }

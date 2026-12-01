@@ -99,13 +99,13 @@ public final class MenuCatalog implements RegistryOwner {
   }
 
   public void startWatching() {
-    Gloss.instance.watchdog().register(KIND, this::watchTick);
+    Gloss.instance.runtime().watchdog().register(KIND, this::watchTick);
   }
 
   public void shutdown() {
     acceptingMenuMutations = false;
-    if (Gloss.instance != null && Gloss.instance.watchdog() != null) {
-      Gloss.instance.watchdog().unregister(KIND);
+    if (Gloss.instance != null && Gloss.instance.runtime().watchdog() != null) {
+      Gloss.instance.runtime().watchdog().unregister(KIND);
     }
     registry.close();
     legacyImporter.shutdown();
@@ -230,8 +230,8 @@ public final class MenuCatalog implements RegistryOwner {
     if (Files.exists(target.toPath(), LinkOption.NOFOLLOW_LINKS)) {
       throw new IOException("recovered menu creation file still exists: " + target);
     }
-    if (Gloss.instance.getSessionManager() != null) {
-      Gloss.instance.getSessionManager().destroyAllType(requiredCreated.id(), player -> {
+    if (Gloss.instance.runtime().getSessionManager() != null) {
+      Gloss.instance.runtime().getSessionManager().destroyAllType(requiredCreated.id(), player -> {
       });
     }
     registry.remove(requiredCreated.id());
@@ -268,16 +268,16 @@ public final class MenuCatalog implements RegistryOwner {
       try {
         for (MenuDocument document : parsed) {
           publishDefinition(document);
-          if (Gloss.instance.getSessionManager() != null) {
-            Gloss.instance.getSessionManager().destroyAllType(document.id(), player -> {
+          if (Gloss.instance.runtime().getSessionManager() != null) {
+            Gloss.instance.runtime().getSessionManager().destroyAllType(document.id(), player -> {
             });
           }
           refreshBoardMenu(document.id());
         }
         for (String id : requiredDeletedIds) {
           String canonicalId = MenuIds.require(id);
-          if (Gloss.instance.getSessionManager() != null) {
-            Gloss.instance.getSessionManager().destroyAllType(canonicalId, player -> {
+          if (Gloss.instance.runtime().getSessionManager() != null) {
+            Gloss.instance.runtime().getSessionManager().destroyAllType(canonicalId, player -> {
             });
           }
           registry.remove(canonicalId);
@@ -305,7 +305,7 @@ public final class MenuCatalog implements RegistryOwner {
    * half a project.
    */
   private void watchTick() {
-    GlossPersistenceCoordinator coordinator = Gloss.instance.getPersistenceCoordinator();
+    GlossPersistenceCoordinator coordinator = Gloss.instance.runtime().getPersistenceCoordinator();
     if (coordinator == null) {
       pollMenus();
     } else {
@@ -347,13 +347,13 @@ public final class MenuCatalog implements RegistryOwner {
   }
 
   private void applyChangedMenu(String name) {
-    Gloss.instance.getSessionManager().destroyAllType(name, p -> {
+    Gloss.instance.runtime().getSessionManager().destroyAllType(name, p -> {
       SchedulerUtils.runEntity(Gloss.instance, p, () -> {
-        String notice = Gloss.instance.getLocalization().legacy(
+        String notice = Gloss.instance.runtime().getLocalization().legacy(
             GlossMessages.CONFIG_RELOADED,
             MessageArgs.builder().untrusted("name", name).build()
         );
-        Gloss.instance.getHudBar().publish(p, new HudSegment(RELOAD_PURPOSE, HudPriority.NOTICE, RELOAD_TTL_MILLIS, List.of(HudSlot.CENTER, HudSlot.RIGHT), notice));
+        Gloss.instance.runtime().getHudBar().publish(p, new HudSegment(RELOAD_PURPOSE, HudPriority.NOTICE, RELOAD_TTL_MILLIS, List.of(HudSlot.CENTER, HudSlot.RIGHT), notice));
       });
     });
     refreshBoardMenu(name);
@@ -361,15 +361,15 @@ public final class MenuCatalog implements RegistryOwner {
   }
 
   private void unregisterMenu(String name) {
-    Gloss.instance.getSessionManager().destroyAllType(name, p -> {
+    Gloss.instance.runtime().getSessionManager().destroyAllType(name, p -> {
     });
     refreshBoardMenu(name);
     Gloss.log(Level.INFO, "Menu config \"%s\" has been deleted and unregistered.", name);
   }
 
   private void refreshBoardMenu(String menuId) {
-    if (Gloss.instance.getPanelRuntime() != null) {
-      Gloss.instance.getPanelRuntime().refreshMenu(menuId);
+    if (Gloss.instance.runtime().getPanelRuntime() != null) {
+      Gloss.instance.runtime().getPanelRuntime().refreshMenu(menuId);
     }
   }
 
@@ -425,8 +425,8 @@ public final class MenuCatalog implements RegistryOwner {
             currentRevision == null ? "absent" : currentRevision);
       }
       publishDefinition(document);
-      if (Gloss.instance.getSessionManager() != null) {
-        Gloss.instance.getSessionManager().destroyAllType(menuId, player -> {
+      if (Gloss.instance.runtime().getSessionManager() != null) {
+        Gloss.instance.runtime().getSessionManager().destroyAllType(menuId, player -> {
         });
       }
       refreshBoardMenu(menuId);
@@ -469,7 +469,7 @@ public final class MenuCatalog implements RegistryOwner {
 
   private static boolean menusEnabled() {
     Gloss plugin = Gloss.instance;
-    return plugin != null && plugin.cfg() != null && plugin.cfg().menus().enabled();
+    return plugin != null && plugin.runtime().cfg() != null && plugin.runtime().cfg().menus().enabled();
   }
 
   @Override

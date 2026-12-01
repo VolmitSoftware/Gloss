@@ -96,7 +96,7 @@ public final class CameraService implements GlossService, Listener {
     public void enable() {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         if (driverTaskId == -1) {
-            driverTaskId = plugin.scheduler().sr(this::tick, DRIVE_INTERVAL_TICKS);
+            driverTaskId = plugin.runtime().scheduler().sr(this::tick, DRIVE_INTERVAL_TICKS);
         }
     }
 
@@ -104,7 +104,7 @@ public final class CameraService implements GlossService, Listener {
     public void disable() {
         HandlerList.unregisterAll(this);
         if (driverTaskId != -1) {
-            plugin.scheduler().csr(driverTaskId);
+            plugin.runtime().scheduler().csr(driverTaskId);
             driverTaskId = -1;
         }
         for (UUID riderId : List.copyOf(rides.keySet())) {
@@ -118,7 +118,7 @@ public final class CameraService implements GlossService, Listener {
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().camera().enabled();
+        return plugin.runtime().cfg().modules().camera().enabled();
     }
 
     public boolean riding(UUID playerId) {
@@ -146,7 +146,7 @@ public final class CameraService implements GlossService, Listener {
             || journal.read(player.getUniqueId()).isPresent()) {
             return false;
         }
-        long maxTicks = (long) plugin.cfg().modules().camera().maxRideSeconds() * 20L;
+        long maxTicks = (long) plugin.runtime().cfg().modules().camera().maxRideSeconds() * 20L;
         GlossCameraRideEvent event = new GlossCameraRideEvent(player,
             (int) Math.min(Integer.MAX_VALUE, Math.min(spline.totalTicks(), maxTicks)));
         plugin.getServer().getPluginManager().callEvent(event);
@@ -244,7 +244,7 @@ public final class CameraService implements GlossService, Listener {
                 continue;
             }
             if (!ride.tick()) {
-                end(riderId, ride.durationTicks() >= (long) plugin.cfg().modules().camera()
+                end(riderId, ride.durationTicks() >= (long) plugin.runtime().cfg().modules().camera()
                     .maxRideSeconds() * 20L ? EndReason.TIMEOUT : EndReason.END);
                 continue;
             }
@@ -485,7 +485,7 @@ public final class CameraService implements GlossService, Listener {
 
     private void showLetterbox(CameraRide ride, Options options) {
         Player player = ride.player();
-        BedrockService bedrock = plugin.bedrock();
+        BedrockService bedrock = plugin.runtime().bedrock();
         if (!options.letterbox() || (bedrock != null && bedrock.isBedrock(player))) {
             return;
         }

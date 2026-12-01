@@ -241,7 +241,7 @@ public final class PanelRuntimeManager implements PanelServiceListener {
       return;
     }
     try {
-      int interval = plugin.cfg().panels().followIntervalTicks();
+      int interval = plugin.runtime().cfg().panels().followIntervalTicks();
       if (followInterval != interval || --followTicksRemaining <= 0) {
         followInterval = interval;
         followTicksRemaining = interval;
@@ -586,7 +586,7 @@ public final class PanelRuntimeManager implements PanelServiceListener {
         discardViews();
         return;
       }
-      GlossConfig.Panels settings = plugin.cfg().panels();
+      GlossConfig.Panels settings = plugin.runtime().cfg().panels();
       PanelPreview preview = previews.get(player.getUniqueId());
       if (preview != null || !world.getUID().equals(permissionWorld)
           || visibilityInterval != settings.visibilityIntervalTicks() || --visibilityTicksRemaining <= 0) {
@@ -687,7 +687,7 @@ public final class PanelRuntimeManager implements PanelServiceListener {
               definition,
               effective.transform(),
               player,
-              plugin.getMenuCatalog(),
+              plugin.runtime().getMenuCatalog(),
               this::dismiss
           ));
           NavigationResult openResult = view.open();
@@ -833,7 +833,7 @@ public final class PanelRuntimeManager implements PanelServiceListener {
       unavailable.clear();
       for (PanelViewSession view : List.copyOf(views.values())) {
         if (view.currentMenuId() != null && view.currentMenuId().equals(menuId)) {
-          boolean refreshed = plugin.getMenuCatalog().exists(view.currentMenuId())
+          boolean refreshed = plugin.runtime().getMenuCatalog().exists(view.currentMenuId())
               ? view.reloadCurrent()
               : view.returnHome();
           if (!refreshed) {
@@ -906,7 +906,7 @@ public final class PanelRuntimeManager implements PanelServiceListener {
       long now = System.nanoTime();
       PermissionSample sample = permissions.get(node);
       if (sample != null && now - sample.sampledAtNanos()
-          < TimeUnit.MILLISECONDS.toNanos(plugin.cfg().panels().permissionCacheTicks() * 50L)) {
+          < TimeUnit.MILLISECONDS.toNanos(plugin.runtime().cfg().panels().permissionCacheTicks() * 50L)) {
         return sample.granted();
       }
       boolean granted = player.hasPermission(node);

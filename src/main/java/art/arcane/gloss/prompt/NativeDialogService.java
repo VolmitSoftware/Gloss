@@ -331,15 +331,15 @@ public final class NativeDialogService {
 
         @Override
         public void startSweep(Runnable sweep) {
-            if (plugin != null && plugin.scheduler() != null) {
-                sweepTask = plugin.scheduler().sr(sweep, 1);
+            if (plugin != null && plugin.runtime().scheduler() != null) {
+                sweepTask = plugin.runtime().scheduler().sr(sweep, 1);
             }
         }
 
         @Override
         public void stopSweep() {
             if (sweepTask != -1) {
-                plugin.scheduler().csr(sweepTask);
+                plugin.runtime().scheduler().csr(sweepTask);
                 sweepTask = -1;
             }
         }

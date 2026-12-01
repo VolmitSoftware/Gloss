@@ -82,7 +82,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
         }
         registry.reload();
         rebuild();
-        plugin.watchdog().register(ConnectionsDoc.KIND, this::pollRegistry);
+        plugin.runtime().watchdog().register(ConnectionsDoc.KIND, this::pollRegistry);
         if (!enabled && !proxyChannelLive()) {
             return;
         }
@@ -92,7 +92,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
     @Override
     public void disable() {
         HandlerList.unregisterAll(this);
-        plugin.watchdog().unregister(ConnectionsDoc.KIND);
+        plugin.runtime().watchdog().unregister(ConnectionsDoc.KIND);
         registry.close();
     }
 
@@ -108,7 +108,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().connections().enabled();
+        return plugin.runtime().cfg().modules().connections().enabled();
     }
 
     /**
@@ -120,7 +120,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
      */
     @EventHandler(priority = EventPriority.HIGH)
     public void onJoin(PlayerJoinEvent event) {
-        BackendProxyOwnership ownership = plugin.proxyOwnership();
+        BackendProxyOwnership ownership = plugin.runtime().proxyOwnership();
         if (ownership != null && ownership.ownsConnections()) {
             event.setJoinMessage(null);
             return;
@@ -140,7 +140,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onQuit(PlayerQuitEvent event) {
-        BackendProxyOwnership ownership = plugin.proxyOwnership();
+        BackendProxyOwnership ownership = plugin.runtime().proxyOwnership();
         if (ownership != null && ownership.ownsConnections()) {
             event.setQuitMessage(null);
             return;
@@ -151,12 +151,12 @@ public final class ConnectionsService implements GlossService, Listener, Registr
     }
 
     private boolean proxyChannelLive() {
-        BackendProxyOwnership ownership = plugin.proxyOwnership();
+        BackendProxyOwnership ownership = plugin.runtime().proxyOwnership();
         return ownership != null && ownership.enabled();
     }
 
     private void schedulePoll(Player subject, String vanilla, int elapsedTicks, boolean firstJoin) {
-        plugin.scheduler().runEntity(subject,
+        plugin.runtime().scheduler().runEntity(subject,
             () -> poll(subject, vanilla, elapsedTicks + DEFERRED_POLL_TICKS, firstJoin), DEFERRED_POLL_TICKS);
     }
 
@@ -164,7 +164,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
         if (!subject.isOnline()) {
             return;
         }
-        BackendProxyOwnership ownership = plugin.proxyOwnership();
+        BackendProxyOwnership ownership = plugin.runtime().proxyOwnership();
         if (ownership != null && ownership.ownsConnections()) {
             return;
         }
@@ -224,7 +224,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
         if (presentation.text().isEmpty()) {
             return "";
         }
-        String rendered = plugin.text().renderScoped(viewer, presentation.text(), scope,
+        String rendered = plugin.runtime().text().renderScoped(viewer, presentation.text(), scope,
             UnaryOperator.identity());
         return rendered == null ? "" : rendered;
     }

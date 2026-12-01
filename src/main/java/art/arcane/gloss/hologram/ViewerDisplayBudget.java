@@ -117,7 +117,7 @@ public final class ViewerDisplayBudget {
         Map<UUID, Entity> displays = new HashMap<>();
         DisplayEntityGroup.Transport transport = new WorldTransport(plugin, viewer, displays);
         DisplayEntityGroup group = new DisplayEntityGroup(new DisplayEntityGroup.Options(viewer, surface.get(),
-            plugin::governor, transport));
+            () -> plugin.runtime().governor(), transport));
         UUID viewerId = viewer.getUniqueId();
         group.visibilityObserver(visible -> {
             BiConsumer<UUID, Boolean> observer = visibilityObserver;

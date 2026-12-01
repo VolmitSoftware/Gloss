@@ -112,7 +112,7 @@ public final class BukkitEditorHost implements EditorHost {
       for (Player online : Bukkit.getOnlinePlayers()) {
         boolean owner = player.isPresent() && player.get().equals(online.getUniqueId());
         if (owner || online.hasPermission(EditorPermissions.NOTIFY)) {
-          plugin.getLocalization().send(online, GlossMessages.EDITOR_NOTICE, arguments);
+          plugin.runtime().getLocalization().send(online, GlossMessages.EDITOR_NOTICE, arguments);
         }
       }
     });

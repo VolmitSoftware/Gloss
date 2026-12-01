@@ -118,29 +118,29 @@ public final class DropNameService implements Listener, RegistryOwner {
         }
 
         loadRealDropSettings();
-        plugin.watchdog().register(RealDropSettingsDoc.KIND, this::pollRealDropSettings);
+        plugin.runtime().watchdog().register(RealDropSettingsDoc.KIND, this::pollRealDropSettings);
         realDrops.enable();
         Bukkit.getPluginManager().registerEvents(this, plugin);
         listening = true;
-        if (plugin.cfg().drops().enabled()) {
-            pruneTaskId = plugin.scheduler().sr(this::prunePass, PRUNE_INTERVAL_TICKS);
+        if (plugin.runtime().cfg().drops().enabled()) {
+            pruneTaskId = plugin.runtime().scheduler().sr(this::prunePass, PRUNE_INTERVAL_TICKS);
         }
-        if (plugin.cfg().particles().enabled()) {
-            particleTaskId = plugin.scheduler().sr(this::driveNativeParticles, 1);
+        if (plugin.runtime().cfg().particles().enabled()) {
+            particleTaskId = plugin.runtime().scheduler().sr(this::driveNativeParticles, 1);
         }
         rehydrateLoadedChunks();
     }
 
     public void disable() {
         cancelRehydration();
-        plugin.watchdog().unregister(RealDropSettingsDoc.KIND);
+        plugin.runtime().watchdog().unregister(RealDropSettingsDoc.KIND);
         realDropSettings.close();
         if (pruneTaskId != -1) {
-            plugin.scheduler().csr(pruneTaskId);
+            plugin.runtime().scheduler().csr(pruneTaskId);
             pruneTaskId = -1;
         }
         if (particleTaskId != -1) {
-            plugin.scheduler().csr(particleTaskId);
+            plugin.runtime().scheduler().csr(particleTaskId);
             particleTaskId = -1;
         }
         if (listening) {
@@ -162,11 +162,11 @@ public final class DropNameService implements Listener, RegistryOwner {
         }
         cancelRehydration();
         if (pruneTaskId != -1) {
-            plugin.scheduler().csr(pruneTaskId);
+            plugin.runtime().scheduler().csr(pruneTaskId);
             pruneTaskId = -1;
         }
         if (particleTaskId != -1) {
-            plugin.scheduler().csr(particleTaskId);
+            plugin.runtime().scheduler().csr(particleTaskId);
             particleTaskId = -1;
         }
         tracker.clear();
@@ -177,11 +177,11 @@ public final class DropNameService implements Listener, RegistryOwner {
         loadRealDropSettings();
         realDrops.disable();
         realDrops.enable();
-        if (plugin.cfg().drops().enabled()) {
-            pruneTaskId = plugin.scheduler().sr(this::prunePass, PRUNE_INTERVAL_TICKS);
+        if (plugin.runtime().cfg().drops().enabled()) {
+            pruneTaskId = plugin.runtime().scheduler().sr(this::prunePass, PRUNE_INTERVAL_TICKS);
         }
-        if (plugin.cfg().particles().enabled()) {
-            particleTaskId = plugin.scheduler().sr(this::driveNativeParticles, 1);
+        if (plugin.runtime().cfg().particles().enabled()) {
+            particleTaskId = plugin.runtime().scheduler().sr(this::driveNativeParticles, 1);
         }
         rehydrateLoadedChunks();
     }
@@ -208,7 +208,7 @@ public final class DropNameService implements Listener, RegistryOwner {
         if (!listening || item == null) {
             return;
         }
-        plugin.scheduler().runEntity(item, () -> refreshOnOwner(item, "refresh"));
+        plugin.runtime().scheduler().runEntity(item, () -> refreshOnOwner(item, "refresh"));
     }
 
     public void refresh(Item item, String bundleHeaderFormat, String bundleEntryFormat,
@@ -223,7 +223,7 @@ public final class DropNameService implements Listener, RegistryOwner {
             bundleEntryFormat,
             bundleMoreFormat,
             Math.max(1, Math.min(bundleEntryLimit, 10)));
-        plugin.scheduler().runEntity(item, () -> refreshOnOwner(item, formats, "refresh"));
+        plugin.runtime().scheduler().runEntity(item, () -> refreshOnOwner(item, formats, "refresh"));
     }
 
     public void remove(Item item) {
@@ -238,7 +238,7 @@ public final class DropNameService implements Listener, RegistryOwner {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onItemSpawn(ItemSpawnEvent event) {
         Item item = event.getEntity();
-        plugin.scheduler().runEntity(item, () -> refreshOnOwner(item, "spawn"), 1);
+        plugin.runtime().scheduler().runEntity(item, () -> refreshOnOwner(item, "spawn"), 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -246,7 +246,7 @@ public final class DropNameService implements Listener, RegistryOwner {
         Item source = event.getEntity();
         Item target = event.getTarget();
         remove(source);
-        plugin.scheduler().runEntity(target, () -> refreshOnOwner(target, "merge"), 1);
+        plugin.runtime().scheduler().runEntity(target, () -> refreshOnOwner(target, "merge"), 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -261,13 +261,13 @@ public final class DropNameService implements Listener, RegistryOwner {
             remove(item);
             return;
         }
-        plugin.scheduler().runEntity(item, () -> refreshOrRemoveOnOwner(item, "pickup"), 1);
+        plugin.runtime().scheduler().runEntity(item, () -> refreshOrRemoveOnOwner(item, "pickup"), 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryPickup(InventoryPickupItemEvent event) {
         Item item = event.getItem();
-        plugin.scheduler().runEntity(item, () -> refreshOrRemoveOnOwner(item, "inventory-pickup"), 1);
+        plugin.runtime().scheduler().runEntity(item, () -> refreshOrRemoveOnOwner(item, "inventory-pickup"), 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -291,7 +291,7 @@ public final class DropNameService implements Listener, RegistryOwner {
     public void onEntitiesLoad(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
             if (entity instanceof Item item) {
-                plugin.scheduler().runEntity(item, () -> refreshOnOwner(item, "load"));
+                plugin.runtime().scheduler().runEntity(item, () -> refreshOnOwner(item, "load"));
             }
         }
     }
@@ -310,7 +310,7 @@ public final class DropNameService implements Listener, RegistryOwner {
         RealDropConditionPlan plan = realDropPlan;
         RealDropConditionSnapshot snapshot = RealDropConditionSnapshot.capture(item, eventType, plan.fields());
         RealDropConditionPlan.Selection presentation = plan.select(plugin, item, snapshot);
-        GlossConfig.Drops drops = plugin.cfg().drops();
+        GlossConfig.Drops drops = plugin.runtime().cfg().drops();
         GlossConfig.RealDrops.Labels labels = presentation.style().config().labels();
         boolean marked = item.getPersistentDataContainer().has(nameKey, PersistentDataType.BOOLEAN);
         String lastRendered = item.getPersistentDataContainer().get(renderedNameKey, PersistentDataType.STRING);
@@ -377,13 +377,13 @@ public final class DropNameService implements Listener, RegistryOwner {
         }
         ConditionalLabel current = conditionalLabels.get(itemId);
         if (current == null) {
-            TemporaryHologram hologram = plugin.holograms().createTemporary(
+            TemporaryHologram hologram = plugin.runtime().holograms().createTemporary(
                 "drop-label-" + itemId, item.getLocation(), Long.MAX_VALUE);
-        plugin.holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.DROP);
+        plugin.runtime().holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.DROP);
             current = new ConditionalLabel(hologram, selection);
             conditionalLabels.put(itemId, current);
             ConditionalLabel bound = current;
-            plugin.holograms().setViewerCondition(hologram,
+            plugin.runtime().holograms().setViewerCondition(hologram,
                 viewer -> bound.selection.style().config().labels().show().matches(
                     new GlossConditionScope(plugin, bound.selection.snapshot().viewerContext(viewer)))
                     && (!bound.selection.style().config().enabled() || bound.selection.visibleTo(plugin, viewer)));
@@ -478,7 +478,7 @@ public final class DropNameService implements Listener, RegistryOwner {
 
         int flags = TextPipeline.classify(raw);
         if ((flags & (TextPipeline.HAS_FUNCTION | TextPipeline.HAS_PLACEHOLDER)) != 0) {
-            return plugin.text().renderParticleText(null, raw).text();
+            return plugin.runtime().text().renderParticleText(null, raw).text();
         }
 
         String cached = renderedNames.get(raw);
@@ -486,7 +486,7 @@ public final class DropNameService implements Listener, RegistryOwner {
             return cached;
         }
 
-        String rendered = plugin.text().renderParticleText(null, raw).text();
+        String rendered = plugin.runtime().text().renderParticleText(null, raw).text();
         if (renderedNames.size() < RENDER_MEMO_LIMIT) {
             String raced = renderedNames.putIfAbsent(raw, rendered);
             return raced == null ? rendered : raced;
@@ -525,7 +525,7 @@ public final class DropNameService implements Listener, RegistryOwner {
             return;
         }
         long generation = rehydrateGeneration;
-        plugin.scheduler().s(() -> drainRehydration(generation), 1);
+        plugin.runtime().scheduler().s(() -> drainRehydration(generation), 1);
     }
 
     private void drainRehydration(long generation) {
@@ -543,10 +543,10 @@ public final class DropNameService implements Listener, RegistryOwner {
                 (loaded.chunkX() << 4) + 8,
                 loaded.world().getMinHeight(),
                 (loaded.chunkZ() << 4) + 8);
-            plugin.scheduler().runAt(anchor,
+            plugin.runtime().scheduler().runAt(anchor,
                 () -> rehydrateChunk(loaded.world(), loaded.chunkX(), loaded.chunkZ(), generation), 1);
         }
-        plugin.scheduler().s(() -> drainRehydration(generation), 1);
+        plugin.runtime().scheduler().s(() -> drainRehydration(generation), 1);
     }
 
     private void cancelRehydration() {
@@ -555,7 +555,7 @@ public final class DropNameService implements Listener, RegistryOwner {
     }
 
     private void loadRealDropSettings() {
-        if (plugin.cfg().drops().enabled() || plugin.cfg().realDrops().enabled() || plugin.cfg().particles().enabled()) {
+        if (plugin.runtime().cfg().drops().enabled() || plugin.runtime().cfg().realDrops().enabled() || plugin.runtime().cfg().particles().enabled()) {
             realDropDefaults.extractMissing();
         }
         realDropSettings.reload();
@@ -600,7 +600,7 @@ public final class DropNameService implements Listener, RegistryOwner {
     }
 
     private void refreshRealDropConfig() {
-        realDropPlan = compileRealDropPlan(realDropDoc, plugin.cfg().realDrops().enabled());
+        realDropPlan = compileRealDropPlan(realDropDoc, plugin.runtime().cfg().realDrops().enabled());
     }
 
     private void reloadPresentations() {
@@ -699,9 +699,9 @@ public final class DropNameService implements Listener, RegistryOwner {
         if (viewer == null && TextPipeline.viewerSpecific(authored)) {
             return new TemporaryHologram.RenderedText(input.count() + "x " + resolved, List.of(), null);
         }
-        if (!nativeName && plugin.animator() != null) {
-            AnimationTemplate animation = plugin.animator().compileTemplate(
-                List.of(ParticleText.parse(authored).marked()), source -> plugin.text().render(viewer, source));
+        if (!nativeName && plugin.runtime().animator() != null) {
+            AnimationTemplate animation = plugin.runtime().animator().compileTemplate(
+                List.of(ParticleText.parse(authored).marked()), source -> plugin.runtime().text().render(viewer, source));
             if (animation != null) {
                 DropLabelTemplate.Frames frames = template.frames(animation);
                 ParticleText.Rendered current = frames.render(System.currentTimeMillis());
@@ -710,7 +710,7 @@ public final class DropNameService implements Listener, RegistryOwner {
             }
         }
         return renderedText(template.render(authored,
-            source -> plugin.text().renderLegacyParticleText(viewer, source)));
+            source -> plugin.runtime().text().renderLegacyParticleText(viewer, source)));
     }
 
     private static String rawLabel(LabelInput input, List<DropNameFormatter.BundleContent> contents,
@@ -784,7 +784,7 @@ public final class DropNameService implements Listener, RegistryOwner {
     }
 
     private void driveNativeParticles() {
-        if (!listening || nativeParticleLabels.isEmpty() || !plugin.cfg().particles().enabled()) {
+        if (!listening || nativeParticleLabels.isEmpty() || !plugin.runtime().cfg().particles().enabled()) {
             return;
         }
         long tick = System.currentTimeMillis() / 50L;
@@ -816,8 +816,8 @@ public final class DropNameService implements Listener, RegistryOwner {
         Location origin = item.getLocation().clone().add(0.0D, config.labels().yOffset(), 0.0D);
         boolean viewerText = state.personalized() || TextPipeline.viewerSpecific(state.authored());
         AtomicReference<NativeParticleFrame> shared = new AtomicReference<>();
-        plugin.holograms().forEachNearbyViewer(origin, range * range,
-            viewer -> plugin.scheduler().runEntity(viewer,
+        plugin.runtime().holograms().forEachNearbyViewer(origin, range * range,
+            viewer -> plugin.runtime().scheduler().runEntity(viewer,
                 () -> emitNativeParticlesForViewer(state, viewer, origin, tick, viewerText, shared)));
     }
 
@@ -833,7 +833,7 @@ public final class DropNameService implements Listener, RegistryOwner {
         }
         ParticleText.Rendered rendered = state.renderer() != null ? particleText(state.renderer().apply(null)) : state.authored().isEmpty()
             ? new ParticleText.Rendered(state.rendered(), List.of())
-            : plugin.text().renderLegacyParticleText(null, state.authored());
+            : plugin.runtime().text().renderLegacyParticleText(null, state.authored());
         List<ParticleLayer> layers = state.selection().style().config().particleLayers();
         List<List<ParticleRect>> targets = new ArrayList<>(layers.size());
         for (ParticleLayer layer : layers) {
@@ -853,7 +853,7 @@ public final class DropNameService implements Listener, RegistryOwner {
         List<ParticleLayer> layers = state.selection().style().config().particleLayers();
         boolean due = false;
         for (ParticleLayer layer : layers) {
-            if (plugin.particles().isDue(viewer, state.item(), layer, tick)) {
+            if (plugin.runtime().particles().isDue(viewer, state.item(), layer, tick)) {
                 due = true;
                 break;
             }
@@ -864,13 +864,13 @@ public final class DropNameService implements Listener, RegistryOwner {
         NativeParticleFrame shared = viewerText ? null : sharedNativeLabel(state, sharedLabel);
         ParticleText.Rendered rendered = shared == null
             ? state.renderer() == null
-                ? plugin.text().renderLegacyParticleText(viewer, state.authored())
+                ? plugin.runtime().text().renderLegacyParticleText(viewer, state.authored())
                 : particleText(state.renderer().apply(viewer))
             : shared.rendered();
         ParticleFrame frame = nativeLabelFrame(viewer, origin);
         for (int index = 0; index < layers.size(); index++) {
             ParticleLayer layer = layers.get(index);
-            if (!plugin.particles().isDue(viewer, state.item(), layer, tick)) {
+            if (!plugin.runtime().particles().isDue(viewer, state.item(), layer, tick)) {
                 continue;
             }
             List<ParticleRect> targets = shared == null
@@ -879,7 +879,7 @@ public final class DropNameService implements Listener, RegistryOwner {
             if (!layer.target().scope().equals("local") && targets.isEmpty()) {
                 continue;
             }
-            plugin.particles().emit(viewer, state.item(), frame, layer, targets, tick);
+            plugin.runtime().particles().emit(viewer, state.item(), frame, layer, targets, tick);
         }
     }
 

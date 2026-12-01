@@ -1,6 +1,6 @@
 package art.arcane.gloss.hologram;
 
-import art.arcane.gloss.Gloss;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.animation.AnimationClip;
 import art.arcane.gloss.hologram.CharacterizationHarness.PlayerHandle;
 import art.arcane.gloss.hologram.CharacterizationHarness.RecordingSender;
@@ -99,9 +99,9 @@ class TemporaryHologramSharedFramesTest {
 
     private static void installAnimator(CharacterizationHarness harness, HologramAnimator animator)
         throws ReflectiveOperationException {
-        Field field = Gloss.class.getDeclaredField("animator");
+        Field field = GlossRuntime.class.getDeclaredField("animator");
         field.setAccessible(true);
-        field.set(harness.gloss, animator);
+        field.set(harness.gloss.runtime(), animator);
     }
 
     private static String firstText(RecordingSender sender, PlayerHandle viewer) {

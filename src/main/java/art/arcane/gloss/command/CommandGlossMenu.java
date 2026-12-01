@@ -59,23 +59,23 @@ public class CommandGlossMenu {
       return;
     }
 
-    List<String> menus = new ArrayList<>(plugin.getMenuCatalog().keys());
+    List<String> menus = new ArrayList<>(plugin.runtime().getMenuCatalog().keys());
     if (menus.isEmpty()) {
-      plugin.getLocalization().send(sender, GlossMessages.NO_MENUS);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.NO_MENUS);
       return;
     }
 
     DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
     List<String> entries = new ArrayList<>(menus.size());
     for (String menu : menus) {
-      String hover = plugin.getLocalization().text(
+      String hover = plugin.runtime().getLocalization().text(
           GlossMessages.MENU_LIST_ENTRY,
           MessageArgs.builder().untrusted("menu", menu).build()
       );
       entries.add(menuEntryLine(menu, hover, theme));
     }
     DirectorMiniMenu.deliver(sender, GlossCommandPager.menu(
-        plugin.getLocalization().text(GlossMessages.MENU_LIST_HEADER), entries, page, LIST_COMMAND, theme));
+        plugin.runtime().getLocalization().text(GlossMessages.MENU_LIST_HEADER), entries, page, LIST_COMMAND, theme));
   }
 
   @Director(name = "create", description = "Create a persistent hologram at your current position", descriptionKey = "command.help.menu.create")
@@ -98,7 +98,7 @@ public class CommandGlossMenu {
       return;
     }
     if (!(sender instanceof Player player)) {
-      plugin.getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
       playCreateOutcome(sender, false);
       return;
     }
@@ -106,7 +106,7 @@ public class CommandGlossMenu {
     Location location = player.getLocation().clone();
     World world = location.getWorld();
     if (world == null) {
-      plugin.getLocalization().send(sender,
+      plugin.runtime().getLocalization().send(sender,
           GlossMessages.PANELS_WORLD_UNAVAILABLE,
           MessageArgs.builder().untrusted("world", "unknown").build()
       );
@@ -125,7 +125,7 @@ public class CommandGlossMenu {
         1.0D
     );
     String initialText = OMITTED_HOLOGRAM_TEXT.equals(text) ? null : text;
-    plugin.getPanelCreationService().create(id, initialText, transform)
+    plugin.runtime().getPanelCreationService().create(id, initialText, transform)
         .whenComplete((creation, failure) -> sendCreateResult(sender, id, creation, failure));
   }
 
@@ -150,7 +150,7 @@ public class CommandGlossMenu {
     }
 
     if (!(sender instanceof Player player)) {
-      plugin.getLocalization().send(sender, GlossMessages.MENUS_PLAYER_ONLY);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.MENUS_PLAYER_ONLY);
       return;
     }
 
@@ -158,7 +158,7 @@ public class CommandGlossMenu {
     try {
       arguments = MenuArguments.parse(args);
     } catch (IllegalArgumentException badArguments) {
-      plugin.getLocalization().send(sender, GlossMessages.FORMS_BAD_ARGS,
+      plugin.runtime().getLocalization().send(sender, GlossMessages.FORMS_BAD_ARGS,
           MessageArgs.builder().untrusted("value", badArguments.getMessage()).build());
       return;
     }
@@ -175,12 +175,12 @@ public class CommandGlossMenu {
     }
 
     if (!(sender instanceof Player player)) {
-      plugin.getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
       return;
     }
 
-    if (!plugin.getSessionManager().openLastSession(player)) {
-      plugin.getLocalization().send(player, GlossMessages.NO_PREVIOUS_MENU);
+    if (!plugin.runtime().getSessionManager().openLastSession(player)) {
+      plugin.runtime().getLocalization().send(player, GlossMessages.NO_PREVIOUS_MENU);
     }
   }
 
@@ -193,14 +193,14 @@ public class CommandGlossMenu {
     }
 
     if (!(sender instanceof Player player)) {
-      plugin.getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
       return;
     }
 
-    if (plugin.getSessionManager().destroySession(player, false)) {
-      plugin.getLocalization().send(player, GlossMessages.MENU_CLOSED);
+    if (plugin.runtime().getSessionManager().destroySession(player, false)) {
+      plugin.runtime().getLocalization().send(player, GlossMessages.MENU_CLOSED);
     } else {
-      plugin.getLocalization().send(player, GlossMessages.NO_OPEN_MENU);
+      plugin.runtime().getLocalization().send(player, GlossMessages.NO_OPEN_MENU);
     }
   }
 
@@ -213,14 +213,14 @@ public class CommandGlossMenu {
     }
 
     if (!(sender instanceof Player player)) {
-      plugin.getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
+      plugin.runtime().getLocalization().send(sender, GlossMessages.COMMAND_PLAYER_ONLY);
       return;
     }
 
-    if (plugin.getSessionManager().moveSession(player)) {
-      plugin.getLocalization().send(player, GlossMessages.MENU_MOVED);
+    if (plugin.runtime().getSessionManager().moveSession(player)) {
+      plugin.runtime().getLocalization().send(player, GlossMessages.MENU_MOVED);
     } else {
-      plugin.getLocalization().send(player, GlossMessages.NO_OPEN_MENU);
+      plugin.runtime().getLocalization().send(player, GlossMessages.NO_OPEN_MENU);
     }
   }
 
@@ -356,7 +356,7 @@ public class CommandGlossMenu {
     if (!MenuRowCommandSupport.checkPermission(sender, EDIT_PERMISSION)) {
       return;
     }
-    Gloss.instance.getMenuCatalog().create(menuId, art.arcane.gloss.config.menu.MenuBaselines.defaultMenuSource())
+    Gloss.instance.runtime().getMenuCatalog().create(menuId, art.arcane.gloss.config.menu.MenuBaselines.defaultMenuSource())
         .whenComplete((document, failure) -> {
           if (failure != null) {
             MenuRowCommandSupport.reportFailure(sender, menuId, failure);
@@ -382,7 +382,7 @@ public class CommandGlossMenu {
     if (!MenuRowCommandSupport.checkPermission(sender, EDIT_PERMISSION)) {
       return;
     }
-    Gloss.instance.getMenuCatalog().copy(menuId, newMenuId)
+    Gloss.instance.runtime().getMenuCatalog().copy(menuId, newMenuId)
         .whenComplete((document, failure) -> {
           if (failure != null) {
             MenuRowCommandSupport.reportFailure(sender, newMenuId, failure);
@@ -419,9 +419,9 @@ public class CommandGlossMenu {
 
   private boolean openMenu(Player player, CommandSender feedback, String menuName, boolean includeRootPermission,
                            Map<String, Object> args) {
-    MenuDefinitionData ui = plugin.getMenuCatalog().definition(menuName).orElse(null);
+    MenuDefinitionData ui = plugin.runtime().getMenuCatalog().definition(menuName).orElse(null);
     if (ui == null) {
-      plugin.getLocalization().send(feedback,
+      plugin.runtime().getLocalization().send(feedback,
           GlossMessages.MENU_UNAVAILABLE,
           MessageArgs.builder().untrusted("menu", menuName).build()
       );
@@ -434,7 +434,7 @@ public class CommandGlossMenu {
     }
 
     if (!player.hasPermission("gloss.open." + ui.getId())) {
-      plugin.getLocalization().send(feedback,
+      plugin.runtime().getLocalization().send(feedback,
           GlossMessages.MENU_PERMISSION_DENIED,
           MessageArgs.builder().untrusted("menu", ui.getId()).build()
       );
@@ -442,11 +442,11 @@ public class CommandGlossMenu {
     }
 
     try {
-      plugin.getSessionManager().createNewSession(player, ui, null, args);
+      plugin.runtime().getSessionManager().createNewSession(player, ui, null, args);
       return true;
     } catch (Throwable e) {
       Gloss.logExceptionStack(true, e, "Error opening menu \"%s\".", ui.getId());
-      plugin.getLocalization().send(feedback,
+      plugin.runtime().getLocalization().send(feedback,
           GlossMessages.MENU_OPEN_FAILED,
           MessageArgs.builder().untrusted("menu", ui.getId()).build()
       );
@@ -455,7 +455,7 @@ public class CommandGlossMenu {
   }
 
   private void sendPermissionDenied(CommandSender sender, String permission) {
-    plugin.getLocalization().send(sender,
+    plugin.runtime().getLocalization().send(sender,
         GlossMessages.PERMISSION_DENIED,
         MessageArgs.builder().untrusted("permission", permission).build()
     );
@@ -466,7 +466,7 @@ public class CommandGlossMenu {
     Runnable feedback = () -> {
       playCreateOutcome(sender, failure == null);
       if (failure == null) {
-        plugin.getLocalization().send(sender,
+        plugin.runtime().getLocalization().send(sender,
             GlossMessages.HOLOGRAM_MENU_CREATED,
             MessageArgs.builder()
                 .untrusted("hologram", creation.board().id())
@@ -477,14 +477,14 @@ public class CommandGlossMenu {
       }
       Throwable cause = rootCause(failure);
       if (cause instanceof FileAlreadyExistsException) {
-        plugin.getLocalization().send(sender,
+        plugin.runtime().getLocalization().send(sender,
             GlossMessages.HOLOGRAM_ALREADY_EXISTS,
             MessageArgs.builder().untrusted("hologram", requestedId).build()
         );
         return;
       }
       if (cause instanceof PanelCreationService.DurabilityUncertainException) {
-        plugin.getLocalization().send(sender,
+        plugin.runtime().getLocalization().send(sender,
             GlossMessages.HOLOGRAM_DURABILITY_UNCERTAIN,
             MessageArgs.builder().untrusted("hologram", requestedId).build()
         );
@@ -495,7 +495,7 @@ public class CommandGlossMenu {
         Gloss.logExceptionStack(true, cause,
             "Persistent hologram creation failed for \"%s\".", requestedId);
       }
-      plugin.getLocalization().send(sender,
+      plugin.runtime().getLocalization().send(sender,
           GlossMessages.HOLOGRAM_CREATE_FAILED,
           MessageArgs.builder().untrusted("hologram", requestedId).build()
       );
@@ -527,11 +527,11 @@ public class CommandGlossMenu {
     @Override
     public KList<String> getPossibilities() {
       KList<String> out = new KList<>();
-      if (Gloss.instance == null || Gloss.instance.getMenuCatalog() == null) {
+      if (Gloss.instance == null || Gloss.instance.runtime().getMenuCatalog() == null) {
         return out;
       }
 
-      out.addAll(Gloss.instance.getMenuCatalog().keys());
+      out.addAll(Gloss.instance.runtime().getMenuCatalog().keys());
       out.removeDuplicates();
       return out;
     }

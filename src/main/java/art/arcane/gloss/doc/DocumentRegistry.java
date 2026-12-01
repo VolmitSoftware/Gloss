@@ -1211,8 +1211,8 @@ public final class DocumentRegistry<T> implements AutoCloseable {
 
     private void recordHotload(int changes) {
         Gloss current = Gloss.instance;
-        if (current != null && current.watchdog() != null) {
-            current.watchdog().recordHotload(kind, changes);
+        if (current != null && current.runtime().watchdog() != null) {
+            current.runtime().watchdog().recordHotload(kind, changes);
         }
     }
 
@@ -1284,7 +1284,7 @@ public final class DocumentRegistry<T> implements AutoCloseable {
     /** The hotload notice carries the count so an operator sees the skip without reading the log. */
     private void reportSkippedToWatchdog() {
         Gloss plugin = Gloss.instance;
-        DataWatchdog watchdog = plugin == null ? null : plugin.watchdog();
+        DataWatchdog watchdog = plugin == null ? null : plugin.runtime().watchdog();
         if (watchdog != null) {
             watchdog.recordSkipped(kind, 1);
         }

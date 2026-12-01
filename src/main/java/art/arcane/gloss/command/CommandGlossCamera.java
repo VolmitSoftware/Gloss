@@ -40,7 +40,7 @@ public final class CommandGlossCamera {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_PLAYERS_ONLY);
             return;
         }
-        CameraService camera = plugin.service(CameraService.class);
+        CameraService camera = plugin.runtime().service(CameraService.class);
         if (camera == null || !camera.enabled()) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
             return;
@@ -61,7 +61,7 @@ public final class CommandGlossCamera {
         if (GlossCommandMessages.denied(sender, "gloss.camera.stop")) {
             return;
         }
-        CameraService camera = plugin.service(CameraService.class);
+        CameraService camera = plugin.runtime().service(CameraService.class);
         if (camera == null) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
             return;

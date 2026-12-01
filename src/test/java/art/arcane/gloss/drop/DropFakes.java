@@ -1,6 +1,7 @@
 package art.arcane.gloss.drop;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.config.GlossConfigFile;
 import art.arcane.gloss.text.TextPipeline;
@@ -209,6 +210,7 @@ final class DropFakes {
             serverField.set(null, server.proxy);
 
             this.gloss = (Gloss) allocate(Gloss.class);
+            CharacterizationSupport.attachRuntime(gloss);
             PluginDescriptionFile description =
                 new PluginDescriptionFile("Gloss", "0.0-drop-harness", "art.arcane.gloss.Gloss");
             setField(gloss, "description", description);
@@ -216,16 +218,16 @@ final class DropFakes {
             setField(gloss, "server", server.proxy);
             setField(gloss, "logger", new PluginLogger(gloss));
             setField(gloss, "isEnabled", true);
-            setField(gloss, "scheduler", new SchedulerRuntime(
+            setField(gloss.runtime(), "scheduler", new SchedulerRuntime(
                 () -> gloss, runnable -> {
             }, message -> {
             }, message -> {
             }, failure -> {
             }));
-            setField(gloss, "text", new TextPipeline(null));
+            setField(gloss.runtime(), "text", new TextPipeline(null));
             GlossConfigFile file = TomlCodec.fromToml(configToml, GlossConfigFile.class);
             file.normalize();
-            setField(gloss, "config", GlossConfig.from(file));
+            setField(gloss.runtime(), "config", GlossConfig.from(file));
             this.previousGloss = Gloss.instance;
             Gloss.instance = gloss;
         }

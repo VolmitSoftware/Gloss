@@ -404,7 +404,7 @@ public final class TextExpressionRenderer {
             if ("react.tps".equals(key)) {
                 return runtimeValues.serverTps().getAsDouble();
             }
-            IntegrationBridgeService service = plugin == null ? null : plugin.getIntegrationBridge();
+            IntegrationBridgeService service = plugin == null ? null : plugin.runtime().getIntegrationBridge();
             return service == null ? null : service.bridge().value(key, nowMs);
         }
     }

@@ -101,17 +101,17 @@ public final class InventoryMenuService implements GlossService, Listener {
         active = this;
         reload();
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        plugin.watchdog().register(InventoryDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(InventoryDoc.KIND, this::poll);
     }
 
     @Override
     public void disable() {
         running = false;
         refreshing.clear();
-        plugin.watchdog().unregister(InventoryDoc.KIND);
+        plugin.runtime().watchdog().unregister(InventoryDoc.KIND);
         HandlerList.unregisterAll(this);
         if (refreshTaskId != -1) {
-            plugin.scheduler().csr(refreshTaskId);
+            plugin.runtime().scheduler().csr(refreshTaskId);
             refreshTaskId = -1;
         }
         closeAll();
@@ -380,8 +380,8 @@ public final class InventoryMenuService implements GlossService, Listener {
 
     private static String renderText(Player viewer, String text, ExprScope scope) {
         Gloss plugin = Gloss.instance;
-        return plugin == null || plugin.text() == null ? text
-            : plugin.text().renderScoped(viewer, text, scope, UnaryOperator.identity());
+        return plugin == null || plugin.runtime().text() == null ? text
+            : plugin.runtime().text().renderScoped(viewer, text, scope, UnaryOperator.identity());
     }
 
     private void click(Player viewer, OpenWindow open, int slot, InventoryRuntime.Slot cell,
@@ -434,10 +434,10 @@ public final class InventoryMenuService implements GlossService, Listener {
     private void reconcileRefreshTask() {
         if (running && enabled()) {
             if (refreshTaskId == -1) {
-                refreshTaskId = plugin.scheduler().sr(this::refreshOpenWindows, 1);
+                refreshTaskId = plugin.runtime().scheduler().sr(this::refreshOpenWindows, 1);
             }
         } else if (refreshTaskId != -1) {
-            plugin.scheduler().csr(refreshTaskId);
+            plugin.runtime().scheduler().csr(refreshTaskId);
             refreshTaskId = -1;
         }
     }

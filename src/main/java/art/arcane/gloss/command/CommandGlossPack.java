@@ -176,7 +176,7 @@ public final class CommandGlossPack {
   }
 
   private GlossPackService packs() {
-    return plugin == null ? null : plugin.service(GlossPackService.class);
+    return plugin == null ? null : plugin.runtime().service(GlossPackService.class);
   }
 
   static String reason(Throwable failure) {

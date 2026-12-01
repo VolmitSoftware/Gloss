@@ -96,6 +96,6 @@ public class CommandGlossNametag {
     }
 
     private NametagService nametags() {
-        return plugin.service(NametagService.class);
+        return plugin.runtime().service(NametagService.class);
     }
 }

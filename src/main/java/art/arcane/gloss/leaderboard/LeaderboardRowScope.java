@@ -27,7 +27,7 @@ public final class LeaderboardRowScope implements ExprScope {
         return switch (dottedName) {
             case "name" -> name;
             case "value" -> value;
-            default -> plugin.text().expressionScope(null).variable(dottedName);
+            default -> plugin.runtime().text().expressionScope(null).variable(dottedName);
         };
     }
 

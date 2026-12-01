@@ -1,6 +1,8 @@
 package art.arcane.gloss.connection;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.config.GlossConfigFile;
 import art.arcane.gloss.doc.DataWatchdog;
@@ -75,17 +77,18 @@ class ConnectionsServiceTest {
         previousServer = field(Bukkit.class, "server").get(null);
         field(Bukkit.class, "server").set(null, server());
         plugin = allocate(Gloss.class);
+        CharacterizationSupport.attachRuntime(plugin);
         set(plugin, JavaPlugin.class, "dataFolder", folder);
         set(plugin, JavaPlugin.class, "server", Bukkit.getServer());
         set(plugin, JavaPlugin.class, "logger", Logger.getAnonymousLogger());
         set(plugin, JavaPlugin.class, "isEnabled", true);
-        set(plugin, Gloss.class, "scheduler", new SchedulerRuntime(() -> plugin, Runnable::run,
+        set(plugin.runtime(), GlossRuntime.class, "scheduler", new SchedulerRuntime(() -> plugin, Runnable::run,
             ignored -> { }, ignored -> { }, failure -> { throw new AssertionError(failure); }));
-        set(plugin, Gloss.class, "watchdog", new DataWatchdog(plugin));
+        set(plugin.runtime(), GlossRuntime.class, "watchdog", new DataWatchdog(plugin));
         configure(true);
         ownership = new BackendProxyOwnership(plugin);
-        set(plugin, Gloss.class, "proxyOwnership", ownership);
-        set(plugin, Gloss.class, "tablist", new TablistService(plugin));
+        set(plugin.runtime(), GlossRuntime.class, "proxyOwnership", ownership);
+        set(plugin.runtime(), GlossRuntime.class, "tablist", new TablistService(plugin));
         alex = player("Alex");
         robin = player("Robin");
         online.add(alex);
@@ -375,8 +378,8 @@ class ConnectionsServiceTest {
         config.features.connections = connections;
         config.text.placeholders = false;
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
-        set(plugin, Gloss.class, "text", new TextPipeline(plugin));
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "text", new TextPipeline(plugin));
     }
 
     private void document(String raw) throws Exception {

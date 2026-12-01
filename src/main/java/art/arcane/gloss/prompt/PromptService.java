@@ -208,8 +208,8 @@ public final class PromptService implements GlossService, Listener {
     }
 
     private void send(Player viewer, art.arcane.volmlib.util.localization.TextKey key) {
-        if (plugin != null && plugin.getLocalization() != null) {
-            plugin.getLocalization().send(viewer, key);
+        if (plugin != null && plugin.runtime().getLocalization() != null) {
+            plugin.runtime().getLocalization().send(viewer, key);
         }
     }
 }

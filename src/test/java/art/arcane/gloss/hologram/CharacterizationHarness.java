@@ -1,6 +1,8 @@
 package art.arcane.gloss.hologram;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.service.VisibilityGovernor;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.animation.AnimationClip;
@@ -206,7 +208,7 @@ final class CharacterizationHarness implements AutoCloseable {
             setDeclaredField(gloss, JavaPlugin.class, "logger", Logger.getAnonymousLogger());
             setDeclaredField(gloss, JavaPlugin.class, "server", Bukkit.getServer());
             // Unsafe allocation skips field initializers, and reloadServices walks this list.
-            setDeclaredField(gloss, Gloss.class, "laneServices", List.<GlossService>of());
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "laneServices", List.<GlossService>of());
 
             this.configFile = new GlossConfigFile();
             this.configFile.normalize();
@@ -223,19 +225,19 @@ final class CharacterizationHarness implements AutoCloseable {
                 name -> animationClips.containsKey(name) || text.hasFunction(name), animationClips::get, sender);
             this.animations = new AnimationService(gloss);
 
-            setDeclaredField(gloss, Gloss.class, "scheduler", scheduler);
-            setDeclaredField(gloss, Gloss.class, "governor", VisibilityGovernor.passthrough());
-            setDeclaredField(gloss, Gloss.class, "config", config);
-            setDeclaredField(gloss, Gloss.class, "text", text);
-            setDeclaredField(gloss, Gloss.class, "animator", animator);
-            setDeclaredField(gloss, Gloss.class, "animations", animations);
-            setDeclaredField(gloss, Gloss.class, "particles", new ParticleService(gloss));
-            setDeclaredField(gloss, Gloss.class, "teams", new LayeredTeamAllocator());
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "scheduler", scheduler);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "governor", VisibilityGovernor.passthrough());
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "config", config);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "text", text);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "animator", animator);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "animations", animations);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "particles", new ParticleService(gloss));
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "teams", new LayeredTeamAllocator());
 
             publishAnimationClips();
 
             this.service = new HologramService(gloss);
-            setDeclaredField(gloss, Gloss.class, "holograms", service);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "holograms", service);
         } catch (Exception failure) {
             throw new IllegalStateException("Failed to build characterization harness", failure);
         }
@@ -273,7 +275,7 @@ final class CharacterizationHarness implements AutoCloseable {
         configFile.normalize();
         config = GlossConfig.from(configFile);
         try {
-            setDeclaredField(gloss, Gloss.class, "config", config);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "config", config);
         } catch (ReflectiveOperationException failure) {
             throw new IllegalStateException(failure);
         }
@@ -461,7 +463,7 @@ final class CharacterizationHarness implements AutoCloseable {
 
     void governor(VisibilityGovernor governor) {
         try {
-            setDeclaredField(gloss, Gloss.class, "governor", governor);
+            setDeclaredField(gloss.runtime(), GlossRuntime.class, "governor", governor);
         } catch (ReflectiveOperationException failure) {
             throw new IllegalStateException(failure);
         }
@@ -917,7 +919,9 @@ final class CharacterizationHarness implements AutoCloseable {
         theUnsafe.setAccessible(true);
         Object unsafe = theUnsafe.get(null);
         Method allocate = unsafe.getClass().getMethod("allocateInstance", Class.class);
-        return (Gloss) allocate.invoke(unsafe, Gloss.class);
+        Gloss gloss = (Gloss) allocate.invoke(unsafe, Gloss.class);
+        CharacterizationSupport.attachRuntime(gloss);
+        return gloss;
     }
 
     private static void setDeclaredField(Object target, Class<?> declaring, String name, Object value)

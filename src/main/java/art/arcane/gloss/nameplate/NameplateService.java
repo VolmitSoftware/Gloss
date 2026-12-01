@@ -42,7 +42,7 @@ public final class NameplateService implements GlossService, Listener {
             ShippedDocumentCatalog.NAMEPLATES.names());
         this.registry = DocumentRegistry.folder(NameplateDoc.KIND, folder, NameplateDoc::parse,
             NameplateDoc::revision);
-        this.suppression = new NameplateSuppression(plugin.teams(), NameplateSuppression.PURPOSE);
+        this.suppression = new NameplateSuppression(plugin.runtime().teams(), NameplateSuppression.PURPOSE);
         this.source = new NameplateSource(this::enabled, this::documents, suppression);
     }
 
@@ -58,14 +58,14 @@ public final class NameplateService implements GlossService, Listener {
         }
         registry.reload();
         rebuild(registry.snapshot());
-        plugin.watchdog().register(NameplateDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(NameplateDoc.KIND, this::poll);
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         syncSource();
     }
 
     @Override
     public void disable() {
-        plugin.watchdog().unregister(NameplateDoc.KIND);
+        plugin.runtime().watchdog().unregister(NameplateDoc.KIND);
         HandlerList.unregisterAll(this);
         unregisterSource();
         suppression.clear();
@@ -88,7 +88,7 @@ public final class NameplateService implements GlossService, Listener {
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().nameplates().enabled();
+        return plugin.runtime().cfg().modules().nameplates().enabled();
     }
 
     public List<NameplateRuntime> documents() {
@@ -148,14 +148,14 @@ public final class NameplateService implements GlossService, Listener {
             unregisterSource();
             suppression.clear();
         }
-        EntityOverlayService overlays = plugin.entityOverlays();
+        EntityOverlayService overlays = plugin.runtime().entityOverlays();
         if (overlays != null) {
             overlays.refreshSources();
         }
     }
 
     private void registerSource() {
-        EntityOverlayService overlays = plugin.entityOverlays();
+        EntityOverlayService overlays = plugin.runtime().entityOverlays();
         if (registered || overlays == null) {
             return;
         }
@@ -164,7 +164,7 @@ public final class NameplateService implements GlossService, Listener {
     }
 
     private void unregisterSource() {
-        EntityOverlayService overlays = plugin.entityOverlays();
+        EntityOverlayService overlays = plugin.runtime().entityOverlays();
         if (!registered || overlays == null) {
             registered = false;
             return;

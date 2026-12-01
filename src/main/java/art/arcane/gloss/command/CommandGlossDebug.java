@@ -26,6 +26,6 @@ public final class CommandGlossDebug {
         @Param(name = "upload", defaultValue = "true", description = "Upload the report to mclo.gs", descriptionKey = "command.help.debugdump_upload") boolean upload,
         @Param(name = "sender", contextual = true) CommandSender sender
     ) {
-        plugin.debugDump().request(sender, upload);
+        plugin.runtime().debugDump().request(sender, upload);
     }
 }

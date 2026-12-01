@@ -152,7 +152,7 @@ class SlotItemRendererTest {
     private static void installProvider(ItemProvider provider) throws ReflectiveOperationException {
         ItemProviderRegistry registry = new ItemProviderRegistry(Gloss.instance);
         CharacterizationSupport.invoke(registry, "register", new Class<?>[]{ItemProvider.class}, provider);
-        CharacterizationSupport.setField(Gloss.instance, "itemProviders", registry);
+        CharacterizationSupport.setField(Gloss.instance.runtime(), "itemProviders", registry);
     }
 
     private record StubProvider(Material material) implements ItemProvider {

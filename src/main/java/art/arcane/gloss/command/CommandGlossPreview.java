@@ -57,17 +57,17 @@ public class CommandGlossPreview {
       return;
     }
 
-    PreviewDocumentRegistry registry = Gloss.instance.getPreviewRegistry();
+    PreviewDocumentRegistry registry = Gloss.instance.runtime().getPreviewRegistry();
     List<String> names = registry == null ? new ArrayList<>() : new ArrayList<>(registry.names());
     names.sort(String::compareTo);
 
     DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
-    String header = Gloss.instance.getLocalization().text(GlossMessages.PREVIEWS_LIST_HEADER);
+    String header = Gloss.instance.runtime().getLocalization().text(GlossMessages.PREVIEWS_LIST_HEADER);
 
     if (names.isEmpty()) {
       List<String> lines = new ArrayList<>();
       lines.add(DirectorMiniMenu.banner(header, theme));
-      String empty = Gloss.instance.getLocalization().text(GlossMessages.PREVIEWS_LIST_EMPTY);
+      String empty = Gloss.instance.runtime().getLocalization().text(GlossMessages.PREVIEWS_LIST_EMPTY);
       lines.add("<" + theme.description() + ">" + DirectorMiniMenu.escapeText(empty) + "</" + theme.description() + ">");
       lines.add(DirectorMiniMenu.bar(theme));
       DirectorMiniMenu.deliver(sender, lines);
@@ -87,7 +87,7 @@ public class CommandGlossPreview {
 
   private String listEntry(String name, CompiledPreviewDocument document, DirectorMiniMenu.Theme theme) {
     CompiledPreviewDocument.MatchSummary summary = document.matchSummary();
-    String summaryText = Gloss.instance.getLocalization().text(
+    String summaryText = Gloss.instance.runtime().getLocalization().text(
         GlossMessages.PREVIEWS_LIST_ENTRY,
         MessageArgs.builder()
             .untrusted("blocks", summary.blocks())
@@ -119,20 +119,20 @@ public class CommandGlossPreview {
     // resetToDefault performs up to fourteen file writes plus a full reparse; never block the
     // calling thread (which may be the main thread) on that.
     SchedulerUtils.runAsync(Gloss.instance, () -> {
-      sendOnSender(sender, Gloss.instance.getLocalization().component(
+      sendOnSender(sender, Gloss.instance.runtime().getLocalization().component(
           GlossMessages.PREVIEWS_RESET_STARTED,
           MessageArgs.builder().untrusted("name", target).build()
       ));
-      PreviewDocumentRegistry registry = Gloss.instance.getPreviewRegistry();
+      PreviewDocumentRegistry registry = Gloss.instance.runtime().getPreviewRegistry();
       List<String> affected = registry == null ? List.of() : registry.resetToDefault(target);
       if (affected.isEmpty()) {
-        sendOnSender(sender, Gloss.instance.getLocalization().component(
+        sendOnSender(sender, Gloss.instance.runtime().getLocalization().component(
             GlossMessages.PREVIEWS_RESET_NONE,
             MessageArgs.builder().untrusted("name", target).build()
         ));
         return;
       }
-      sendOnSender(sender, Gloss.instance.getLocalization().component(
+      sendOnSender(sender, Gloss.instance.runtime().getLocalization().component(
           GlossMessages.PREVIEWS_RESET_DONE,
           MessageArgs.builder().untrusted("count", affected.size()).build()
       ));
@@ -167,12 +167,12 @@ public class CommandGlossPreview {
 
   private void executeDump(CommandSender sender, String docName) {
     // Same trailing-".json" tolerance reset() gets for free through resetToDefault -> extract.
-    PreviewDocumentRegistry registry = Gloss.instance.getPreviewRegistry();
+    PreviewDocumentRegistry registry = Gloss.instance.runtime().getPreviewRegistry();
     CompiledPreviewDocument document = registry == null
         ? null
         : registry.get(PreviewDocumentRegistry.normalize(docName));
     if (document == null) {
-      Gloss.instance.getLocalization().send(sender,
+      Gloss.instance.runtime().getLocalization().send(sender,
           GlossMessages.PREVIEWS_DUMP_UNKNOWN,
           MessageArgs.builder().untrusted("name", docName).build()
       );
@@ -188,7 +188,7 @@ public class CommandGlossPreview {
   /** The looked-at block when the sender is a player looking at one this document matches, else statics. */
   private PreviewStateContext dumpContext(CommandSender sender, CompiledPreviewDocument document) {
     if (sender instanceof Player player) {
-      Block block = Gloss.instance.getSessionManager().lookedAtBlock(player);
+      Block block = Gloss.instance.runtime().getSessionManager().lookedAtBlock(player);
       if (block != null && document.matchesBlock(block.getType())) {
         return PreviewStateContext.forBlock(block, player, document.varsForBlock(block.getType()));
       }
@@ -214,7 +214,7 @@ public class CommandGlossPreview {
       }
     }
 
-    Gloss.instance.getLocalization().send(sender,
+    Gloss.instance.runtime().getLocalization().send(sender,
         GlossMessages.PREVIEWS_DUMP_RESULT,
         MessageArgs.builder()
             .untrusted("name", document.name())
@@ -231,13 +231,13 @@ public class CommandGlossPreview {
   /** Up to {@link #MAX_REPORTED_ERRORS} build-error strings, then a "+N more" tail pointing at the console log. */
   private void reportDumpErrors(CommandSender sender, List<String> errors) {
     if (errors.isEmpty()) {
-      Gloss.instance.getLocalization().send(sender, GlossMessages.PREVIEWS_DUMP_NO_ERRORS);
+      Gloss.instance.runtime().getLocalization().send(sender, GlossMessages.PREVIEWS_DUMP_NO_ERRORS);
       return;
     }
 
     int shown = Math.min(MAX_REPORTED_ERRORS, errors.size());
     for (int index = 0; index < shown; index++) {
-      Gloss.instance.getLocalization().send(sender,
+      Gloss.instance.runtime().getLocalization().send(sender,
           GlossMessages.PREVIEWS_DUMP_ERROR_LINE,
           MessageArgs.builder().untrusted("message", errors.get(index)).build()
       );
@@ -245,7 +245,7 @@ public class CommandGlossPreview {
 
     int remaining = errors.size() - shown;
     if (remaining > 0) {
-      Gloss.instance.getLocalization().send(sender,
+      Gloss.instance.runtime().getLocalization().send(sender,
           GlossMessages.PREVIEWS_DUMP_ERROR_MORE,
           MessageArgs.builder().untrusted("count", remaining).build()
       );
@@ -253,7 +253,7 @@ public class CommandGlossPreview {
   }
 
   private void sendPermissionDenied(CommandSender sender, String permission) {
-    Gloss.instance.getLocalization().send(sender,
+    Gloss.instance.runtime().getLocalization().send(sender,
         GlossMessages.PERMISSION_DENIED,
         MessageArgs.builder().untrusted("permission", permission).build()
     );

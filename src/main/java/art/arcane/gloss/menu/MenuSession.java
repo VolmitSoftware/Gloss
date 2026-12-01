@@ -407,7 +407,7 @@ public class MenuSession {
   }
 
   private void updateDetailTier() {
-    VisibilityGovernor governor = Gloss.instance == null ? null : Gloss.instance.governor();
+    VisibilityGovernor governor = Gloss.instance == null ? null : Gloss.instance.runtime().governor();
     if (governor == null) {
       detailTier = VisibilityGovernor.Tier.FULL;
       return;
@@ -420,7 +420,7 @@ public class MenuSession {
   }
 
   private void emitParticleLayers() {
-    if (detailTier != VisibilityGovernor.Tier.FULL || !displayGroup.visible() || particleLayers.isEmpty() || !Gloss.instance.cfg().particles().enabled()) {
+    if (detailTier != VisibilityGovernor.Tier.FULL || !displayGroup.visible() || particleLayers.isEmpty() || !Gloss.instance.runtime().cfg().particles().enabled()) {
       return;
     }
     long tick = System.currentTimeMillis() / 50L;
@@ -432,22 +432,22 @@ public class MenuSession {
   private void emitParticleLayer(ParticleLayer layer, long tick) {
     String scope = layer.target().scope();
     if (scope.equals("projection")) {
-      if (!Gloss.instance.particles().isDue(player, this, layer, tick)) {
+      if (!Gloss.instance.runtime().particles().isDue(player, this, layer, tick)) {
         return;
       }
       ProjectionGeometry projection = projectionGeometry();
       if (projection != null) {
-        Gloss.instance.particles().emit(player, this, projection.frame(), layer,
+        Gloss.instance.runtime().particles().emit(player, this, projection.frame(), layer,
             List.of(projection.bounds()), tick);
       }
       return;
     }
     if (scope.equals("local")) {
-      if (!Gloss.instance.particles().isDue(player, this, layer, tick)) {
+      if (!Gloss.instance.runtime().particles().isDue(player, this, layer, tick)) {
         return;
       }
       CollisionPlane plane = transform.createPlane(transform.menuOrigin().toVector(), 0.0F, 0.0F);
-      Gloss.instance.particles().emit(player, this, frame(plane), layer, List.of(), tick);
+      Gloss.instance.runtime().particles().emit(player, this, frame(plane), layer, List.of(), tick);
       return;
     }
     for (MenuComponent<?> component : components) {
@@ -455,7 +455,7 @@ public class MenuSession {
           && !layer.target().component().equals(component.getId().toLowerCase(Locale.ROOT))) {
         continue;
       }
-      if (!Gloss.instance.particles().isDue(player, component, layer, tick)) {
+      if (!Gloss.instance.runtime().particles().isDue(player, component, layer, tick)) {
         continue;
       }
       CollisionPlane plane = component.particlePlane();
@@ -464,7 +464,7 @@ public class MenuSession {
       }
       List<ParticleRect> targets = componentTargets(component, plane, layer);
       if (!targets.isEmpty()) {
-        Gloss.instance.particles().emit(player, component, frame(plane), layer, targets, tick);
+        Gloss.instance.runtime().particles().emit(player, component, frame(plane), layer, targets, tick);
       }
     }
   }

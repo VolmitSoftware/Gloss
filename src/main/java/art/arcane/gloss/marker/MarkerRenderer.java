@@ -129,7 +129,7 @@ public final class MarkerRenderer {
             render.destroy(viewer);
         }
         render.spec = spec;
-        VisibilityGovernor.Tier tier = plugin.governor().tier(viewer, VisibilityGovernor.Surface.MARKER,
+        VisibilityGovernor.Tier tier = plugin.runtime().governor().tier(viewer, VisibilityGovernor.Surface.MARKER,
             candidate.distance() * candidate.distance());
         if (tier == VisibilityGovernor.Tier.CULLED) {
             render.destroy(viewer);
@@ -255,7 +255,7 @@ public final class MarkerRenderer {
         }
         if (render.edge == null) {
             render.edge = create("gloss-marker-edge:" + candidate.id(), edgePoint(indicator));
-            render.edge.setRenderedLines(List.of(edgeText(plugin.text(), viewer, edge.arrow())));
+            render.edge.setRenderedLines(List.of(edgeText(plugin.runtime().text(), viewer, edge.arrow())));
         }
         render.edge.bindPosition(viewer, () -> edgePoint(latest(candidate)));
         render.edge.bindPresentation(viewer, () -> edgePresentation(latest(candidate).bearing()));
@@ -288,8 +288,8 @@ public final class MarkerRenderer {
     }
 
     private TemporaryHologram create(String id, Location location) {
-        TemporaryHologram hologram = plugin.holograms().createTemporary(id, location, FOREVER_MS);
-        plugin.holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.MARKER);
+        TemporaryHologram hologram = plugin.runtime().holograms().createTemporary(id, location, FOREVER_MS);
+        plugin.runtime().holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.MARKER);
         hologram.viewers().whitelist();
         hologram.viewers().add(viewer.getUniqueId());
         return hologram;

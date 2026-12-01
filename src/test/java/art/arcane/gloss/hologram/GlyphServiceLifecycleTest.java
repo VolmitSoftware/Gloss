@@ -1,6 +1,7 @@
 package art.arcane.gloss.hologram;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.doc.DataWatchdog;
 import art.arcane.gloss.emoji.EmojiService;
 import art.arcane.gloss.forge.GlyphService;
@@ -127,9 +128,9 @@ class GlyphServiceLifecycleTest {
     }
 
     private static void install(Gloss plugin, String name, Object value) throws Exception {
-        Field field = Gloss.class.getDeclaredField(name);
+        Field field = GlossRuntime.class.getDeclaredField(name);
         field.setAccessible(true);
-        field.set(plugin, value);
+        field.set(plugin.runtime(), value);
     }
 
     private static void stopWorker(GlyphService service) throws Exception {

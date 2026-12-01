@@ -170,7 +170,7 @@ public final class GlossLocalization implements AutoCloseable {
         () -> configuredLocale,
         manager::snapshot,
         this::loadSelectedSnapshot,
-        (locale, prepared) -> plugin.selectLanguage(locale, prepared),
+        (locale, prepared) -> plugin.runtime().selectLanguage(locale, prepared),
         logger));
     return languages;
   }
@@ -549,7 +549,7 @@ public final class GlossLocalization implements AutoCloseable {
 
   public static String globalText(TextKey key, MessageArgs arguments) {
     Gloss plugin = Gloss.instance;
-    GlossLocalization localization = plugin == null ? null : plugin.getLocalization();
+    GlossLocalization localization = plugin == null ? null : plugin.runtime().getLocalization();
     return localization == null ? renderEnglish(key, arguments, false) : localization.text(key, arguments);
   }
 
@@ -559,7 +559,7 @@ public final class GlossLocalization implements AutoCloseable {
 
   public static String globalLegacy(TextKey key, MessageArgs arguments) {
     Gloss plugin = Gloss.instance;
-    GlossLocalization localization = plugin == null ? null : plugin.getLocalization();
+    GlossLocalization localization = plugin == null ? null : plugin.runtime().getLocalization();
     return localization == null ? renderEnglish(key, arguments, true) : localization.legacy(key, arguments);
   }
 
@@ -569,7 +569,7 @@ public final class GlossLocalization implements AutoCloseable {
 
   public static ComponentText globalComponent(TextKey key, MessageArgs arguments) {
     Gloss plugin = Gloss.instance;
-    GlossLocalization localization = plugin == null ? null : plugin.getLocalization();
+    GlossLocalization localization = plugin == null ? null : plugin.runtime().getLocalization();
     return localization == null
         ? renderTemplateComponent(key.english(), arguments)
         : localization.component(key, arguments);
@@ -586,7 +586,7 @@ public final class GlossLocalization implements AutoCloseable {
 
   public static String globalDirectorText(TextKey key, MessageArgs arguments) {
     Gloss plugin = Gloss.instance;
-    GlossLocalization localization = plugin == null ? null : plugin.getLocalization();
+    GlossLocalization localization = plugin == null ? null : plugin.runtime().getLocalization();
     if (localization != null) {
       return localization.directorResolver().resolve(key, arguments);
     }

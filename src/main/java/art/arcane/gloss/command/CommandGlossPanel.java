@@ -1188,14 +1188,14 @@ public final class CommandGlossPanel {
       return;
     }
     Gloss plugin = Gloss.instance;
-    if (plugin != null && plugin.getPanelRuntime() != null) {
-      plugin.getPanelRuntime().clearBoardPreview(
+    if (plugin != null && plugin.runtime().getPanelRuntime() != null) {
+      plugin.runtime().getPanelRuntime().clearBoardPreview(
           player, removed.snapshot().definition().uuid());
     }
   }
 
   private String resolveMenu(CommandSender sender, String menuId) {
-    MenuDefinitionData menu = plugin().getMenuCatalog().definition(menuId).orElse(null);
+    MenuDefinitionData menu = plugin().runtime().getMenuCatalog().definition(menuId).orElse(null);
     if (menu == null) {
       send(sender, GlossMessages.PANELS_MENU_UNAVAILABLE,
           MessageArgs.builder().untrusted("menu", menuId).build());
@@ -1298,15 +1298,15 @@ public final class CommandGlossPanel {
 
   private void send(CommandSender sender, TextKey key,
                     MessageArgs arguments) {
-    plugin().getLocalization().send(sender, key, arguments);
+    plugin().runtime().getLocalization().send(sender, key, arguments);
   }
 
   private PanelService service() {
-    return plugin().getPanelService();
+    return plugin().runtime().getPanelService();
   }
 
   private PanelRuntimeManager runtime() {
-    return plugin().getPanelRuntime();
+    return plugin().runtime().getPanelRuntime();
   }
 
   private Gloss plugin() {
@@ -1338,10 +1338,10 @@ public final class CommandGlossPanel {
     public KList<String> getPossibilities() {
       KList<String> ids = new KList<>();
       Gloss plugin = Gloss.instance;
-      if (plugin == null || plugin.getPanelService() == null) {
+      if (plugin == null || plugin.runtime().getPanelService() == null) {
         return ids;
       }
-      for (PanelDefinition board : plugin.getPanelService().list()) {
+      for (PanelDefinition board : plugin.runtime().getPanelService().list()) {
         ids.add(board.id());
       }
       return ids;

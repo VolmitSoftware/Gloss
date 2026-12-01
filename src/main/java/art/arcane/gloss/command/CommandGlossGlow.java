@@ -75,7 +75,7 @@ public final class CommandGlossGlow {
     }
 
     private GlowService service(CommandSender sender) {
-        GlowService glow = plugin.service(GlowService.class);
+        GlowService glow = plugin.runtime().service(GlowService.class);
         if (glow == null || !glow.enabled()) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
             return null;

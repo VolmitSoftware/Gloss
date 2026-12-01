@@ -70,7 +70,7 @@ public final class ChatService {
     }
 
     private Listener chatListener() {
-        if (!plugin.cfg().modules().channels().enabled()) {
+        if (!plugin.runtime().cfg().modules().channels().enabled()) {
             return new ChatListener(plugin);
         }
         Optional<Listener> paper = PaperBridges.load(CHAT_EVENT, CHAT_LISTENER, Listener.class, plugin);
@@ -78,7 +78,7 @@ public final class ChatService {
     }
 
     private void registerTabComplete() {
-        if (!plugin.cfg().emoji().enabled() || !plugin.cfg().emoji().tabComplete()) {
+        if (!plugin.runtime().cfg().emoji().enabled() || !plugin.runtime().cfg().emoji().tabComplete()) {
             return;
         }
 

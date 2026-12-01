@@ -73,7 +73,7 @@ public final class SkyService implements GlossService, Listener {
 
     private static Executor worker(Gloss plugin) {
         ThreadPoolExecutor worker = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS,
-            new ArrayBlockingQueue<>(plugin.cfg().modules().sky().maxPendingOperations()), task -> {
+            new ArrayBlockingQueue<>(plugin.runtime().cfg().modules().sky().maxPendingOperations()), task -> {
                 Thread thread = new Thread(task, "Gloss sky persistence");
                 thread.setDaemon(true);
                 return thread;
@@ -91,8 +91,8 @@ public final class SkyService implements GlossService, Listener {
     public void enable() {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         if (fadeTaskId == -1) {
-            int interval = plugin.cfg().modules().sky().fadeIntervalTicks();
-            fadeTaskId = plugin.scheduler().sr(() -> tickFades(interval), interval);
+            int interval = plugin.runtime().cfg().modules().sky().fadeIntervalTicks();
+            fadeTaskId = plugin.runtime().scheduler().sr(() -> tickFades(interval), interval);
         }
     }
 
@@ -101,7 +101,7 @@ public final class SkyService implements GlossService, Listener {
         lifecycle.incrementAndGet();
         HandlerList.unregisterAll(this);
         if (fadeTaskId != -1) {
-            plugin.scheduler().csr(fadeTaskId);
+            plugin.runtime().scheduler().csr(fadeTaskId);
             fadeTaskId = -1;
         }
         for (Player viewer : viewers.values()) {
@@ -120,7 +120,7 @@ public final class SkyService implements GlossService, Listener {
     }
 
     public boolean enabled() {
-        return plugin.cfg().modules().sky().enabled();
+        return plugin.runtime().cfg().modules().sky().enabled();
     }
 
     public void apply(Player viewer, SkyOverride override) {
@@ -231,7 +231,7 @@ public final class SkyService implements GlossService, Listener {
                     }
                     lane.generation++;
                     fades.remove(id);
-                } else if (lane.operations.size() >= plugin.cfg().modules().sky().maxPendingPerViewer()
+                } else if (lane.operations.size() >= plugin.runtime().cfg().modules().sky().maxPendingPerViewer()
                     || !reserve()) {
                     report(id, "queuing an override", new IllegalStateException("Sky operation capacity exhausted"));
                     if (lane.operations.isEmpty()) {
@@ -250,7 +250,7 @@ public final class SkyService implements GlossService, Listener {
     }
 
     private boolean reserve() {
-        int limit = plugin.cfg().modules().sky().maxPendingOperations();
+        int limit = plugin.runtime().cfg().modules().sky().maxPendingOperations();
         while (true) {
             int used = pending.get();
             if (used >= limit) {

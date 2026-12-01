@@ -66,7 +66,7 @@ public final class IconItems {
 
     private static ItemStack customItem(CustomItemIconData data) {
         Gloss plugin = Gloss.instance;
-        ItemProviderRegistry registry = plugin == null ? null : plugin.getItemProviders();
+        ItemProviderRegistry registry = plugin == null ? null : plugin.runtime().getItemProviders();
         ItemStack resolved = registry == null ? null : registry.resolve(data.provider(), data.item());
         if (resolved == null) {
             return null;

@@ -288,7 +288,7 @@ class ChannelServiceTest {
     void aDisabledModuleLeavesTheEngineInactiveAndDispatchesNothing() throws Exception {
         write("global", global(""));
         Gloss gloss = ChatTestHarness.gloss(dataFolder.toFile(), online);
-        CharacterizationSupport.setField(gloss, "config", ChatTestHarness.configWithChannels(false));
+        CharacterizationSupport.setField(gloss.runtime(), "config", ChatTestHarness.configWithChannels(false));
         previousInstance = CharacterizationSupport.installGloss(gloss);
         installed = true;
         ChannelService service = new ChannelService(gloss);
@@ -305,24 +305,24 @@ class ChannelServiceTest {
     void configReloadCanEnableDisableAndReenableChannels() throws Exception {
         write("global", global(""));
         Gloss gloss = ChatTestHarness.gloss(dataFolder.toFile(), online);
-        CharacterizationSupport.setField(gloss, "config", ChatTestHarness.configWithChannels(false));
+        CharacterizationSupport.setField(gloss.runtime(), "config", ChatTestHarness.configWithChannels(false));
         previousInstance = CharacterizationSupport.installGloss(gloss);
         installed = true;
         ChannelService service = new ChannelService(gloss);
         service.enable();
         assertFalse(service.active());
 
-        CharacterizationSupport.setField(gloss, "config", ChatTestHarness.configWithChannels(true));
+        CharacterizationSupport.setField(gloss.runtime(), "config", ChatTestHarness.configWithChannels(true));
         service.reload();
         assertTrue(service.active());
         assertNotNull(service.channelFor("global"));
 
-        CharacterizationSupport.setField(gloss, "config", ChatTestHarness.configWithChannels(false));
+        CharacterizationSupport.setField(gloss.runtime(), "config", ChatTestHarness.configWithChannels(false));
         service.reload();
         assertFalse(service.active());
         assertTrue(service.channels().isEmpty());
 
-        CharacterizationSupport.setField(gloss, "config", ChatTestHarness.configWithChannels(true));
+        CharacterizationSupport.setField(gloss.runtime(), "config", ChatTestHarness.configWithChannels(true));
         service.reload();
         assertTrue(service.active());
         assertNotNull(service.channelFor("global"));

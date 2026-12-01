@@ -31,7 +31,7 @@ public final class NamesService implements RegistryOwner {
 
     public static String name(NameCategory category, String key) {
         Gloss plugin = Gloss.instance;
-        NamesService service = plugin == null ? null : plugin.names();
+        NamesService service = plugin == null ? null : plugin.runtime().names();
         return (service == null ? FALLBACK : service.catalog).resolve(category, key);
     }
 
@@ -44,11 +44,11 @@ public final class NamesService implements RegistryOwner {
         defaults.extractMissing();
         registry.reload();
         rebuild(registry.get(NamesDoc.KIND));
-        plugin.watchdog().register(NamesDoc.KIND, this::poll);
+        plugin.runtime().watchdog().register(NamesDoc.KIND, this::poll);
     }
 
     public void disable() {
-        plugin.watchdog().unregister(NamesDoc.KIND);
+        plugin.runtime().watchdog().unregister(NamesDoc.KIND);
         ExprFunctionRegistry.global().unregister("name");
         registry.close();
         catalog = FALLBACK;
@@ -85,11 +85,11 @@ public final class NamesService implements RegistryOwner {
     }
 
     private void refreshDisplays() {
-        if (plugin.text() != null) {
-            plugin.text().invalidateRendering();
+        if (plugin.runtime().text() != null) {
+            plugin.runtime().text().invalidateRendering();
         }
-        if (plugin.drops() != null) {
-            plugin.drops().refreshNames();
+        if (plugin.runtime().drops() != null) {
+            plugin.runtime().drops().refreshNames();
         }
     }
 }

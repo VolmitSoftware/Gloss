@@ -574,7 +574,7 @@ class ActionProgramTest {
             config.behaviors.maxTimersGlobal = 1;
             config.behaviors.maxTimersWithoutPlayer = 1;
             config.normalize();
-            CharacterizationSupport.setField(plugin, "config", GlossConfig.from(config));
+            CharacterizationSupport.setField(plugin.runtime(), "config", GlossConfig.from(config));
             previousServer = CharacterizationSupport.installServer(server);
             previousPlugin = CharacterizationSupport.installGloss(plugin);
         }

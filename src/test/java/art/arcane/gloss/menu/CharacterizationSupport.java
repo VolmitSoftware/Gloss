@@ -2,6 +2,7 @@ package art.arcane.gloss.menu;
 
 import art.arcane.gloss.Gloss;
 import art.arcane.gloss.GlossConfig;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.config.GlossConfigFile;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
@@ -132,12 +133,22 @@ public final class CharacterizationSupport {
    */
   public static Gloss bareGloss(Server server) throws ReflectiveOperationException {
     Gloss gloss = (Gloss) allocate(Gloss.class);
+    attachRuntime(gloss);
     setField(gloss, "description",
         new PluginDescriptionFile("Gloss", "0.0-characterization", "art.arcane.gloss.Gloss"));
     setField(gloss, "server", server);
-    setField(gloss, "config", GlossConfig.from(new GlossConfigFile()));
+    setField(gloss.runtime(), "config", GlossConfig.from(new GlossConfigFile()));
     setField(gloss, "logger", new PluginLogger(gloss));
     return gloss;
+  }
+
+  /** Gives a Gloss allocated without its constructor the runtime the constructor would have created. */
+  public static GlossRuntime attachRuntime(Gloss gloss) throws ReflectiveOperationException {
+    Constructor<GlossRuntime> constructor = GlossRuntime.class.getDeclaredConstructor(Gloss.class);
+    constructor.setAccessible(true);
+    GlossRuntime runtime = constructor.newInstance(gloss);
+    setField(gloss, "runtime", runtime);
+    return runtime;
   }
 
   /** Publishes the bare plugin as {@code Gloss.instance}; returns the previous instance. */

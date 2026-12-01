@@ -145,9 +145,9 @@ public final class SlotItemRenderer {
     }
 
     private static SlotItem unsupported(Player viewer, String kind) {
-        String note = Gloss.instance == null || Gloss.instance.getLocalization() == null
+        String note = Gloss.instance == null || Gloss.instance.runtime().getLocalization() == null
             ? kind
-            : Gloss.instance.getLocalization().text(GlossMessages.FORMS_ICON_UNSUPPORTED,
+            : Gloss.instance.runtime().getLocalization().text(GlossMessages.FORMS_ICON_UNSUPPORTED,
                 MessageArgs.builder().untrusted("kind", kind).build());
         return new SlotItem(defaultUnsupportedMaterial(), 1, null, List.of(note), null, true);
     }
@@ -168,7 +168,7 @@ public final class SlotItemRenderer {
             return null;
         }
         Gloss plugin = Gloss.instance;
-        TextPipeline pipeline = plugin == null ? null : plugin.text();
+        TextPipeline pipeline = plugin == null ? null : plugin.runtime().text();
         if (pipeline == null) {
             return raw;
         }

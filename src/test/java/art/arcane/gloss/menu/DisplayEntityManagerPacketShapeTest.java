@@ -118,7 +118,7 @@ public class DisplayEntityManagerPacketShapeTest {
     Object previousServer = CharacterizationSupport.installServer(server);
     Gloss plugin = CharacterizationSupport.bareGloss(server);
     Gloss previousPlugin = CharacterizationSupport.installGloss(plugin);
-    CharacterizationSupport.setField(plugin, "text", new TextPipeline(plugin));
+    CharacterizationSupport.setField(plugin.runtime(), "text", new TextPipeline(plugin));
     List<String> commands = new ArrayList<>();
     AtomicReference<Location> eye = new AtomicReference<>(new Location(world, 0D, 64D, 0D));
     UUID playerId = UUID.randomUUID();

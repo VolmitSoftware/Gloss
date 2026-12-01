@@ -12,7 +12,7 @@ public final class CameraMenuAction extends MenuAction<CameraActionData> {
 
     @Override
     public ActionOutcome execute(ActionContext context) {
-        CameraService camera = Gloss.instance == null ? null : Gloss.instance.service(CameraService.class);
+        CameraService camera = Gloss.instance == null ? null : Gloss.instance.runtime().service(CameraService.class);
         if (camera == null) {
             return ActionOutcome.CONTINUE;
         }

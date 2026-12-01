@@ -151,7 +151,7 @@ class ImageAssetsCacheTest {
     File image = write("icons/icon.png", Color.RED, 2);
     Gloss previous = Gloss.instance;
     Gloss plugin = CharacterizationSupport.bareGloss(CharacterizationSupport.server(Map.of()));
-    CharacterizationSupport.setField(plugin, "watchdog", new DataWatchdog(plugin));
+    CharacterizationSupport.setField(plugin.runtime(), "watchdog", new DataWatchdog(plugin));
     Gloss.instance = plugin;
     Method apply = ImageAssets.class.getDeclaredMethod("applyChanges", KList.class, KList.class, KList.class);
     apply.setAccessible(true);

@@ -335,7 +335,7 @@ public final class MenuSessionManager {
     SessionHolder.ClickSnapshot snapshot = holder == null
         ? null
         : holder.snapshotClick(player.getEyeLocation());
-    PanelRuntimeManager boardRuntime = Gloss.instance.getPanelRuntime();
+    PanelRuntimeManager boardRuntime = Gloss.instance.runtime().getPanelRuntime();
     PanelClickTarget boardTarget = boardRuntime == null
         ? null
         : boardRuntime.findClickTarget(player);
@@ -546,16 +546,16 @@ public final class MenuSessionManager {
       return NavigationResult.NO_HISTORY;
     }
 
-    MenuDefinitionData menu = Gloss.instance.getMenuCatalog().definition(target).orElse(null);
+    MenuDefinitionData menu = Gloss.instance.runtime().getMenuCatalog().definition(target).orElse(null);
     if (menu == null) {
-      Gloss.instance.getLocalization().send(player,
+      Gloss.instance.runtime().getLocalization().send(player,
           GlossMessages.MENU_UNAVAILABLE,
           MessageArgs.builder().untrusted("menu", target).build()
       );
       return NavigationResult.NOT_FOUND;
     }
     if (!player.hasPermission("gloss.open." + menu.getId())) {
-      Gloss.instance.getLocalization().send(player,
+      Gloss.instance.runtime().getLocalization().send(player,
           GlossMessages.MENU_PERMISSION_DENIED,
           MessageArgs.builder().untrusted("menu", menu.getId()).build()
       );
@@ -603,7 +603,7 @@ public final class MenuSessionManager {
     if (policy == null || !policy.hides(BedrockSurface.PANEL, player)) {
       return false;
     }
-    Gloss.instance.getLocalization().send(player, GlossMessages.BEDROCK_MENU_UNAVAILABLE);
+    Gloss.instance.runtime().getLocalization().send(player, GlossMessages.BEDROCK_MENU_UNAVAILABLE);
     return true;
   }
 
@@ -1200,7 +1200,7 @@ public final class MenuSessionManager {
 
   private static PreviewDocumentRegistry previewRegistry() {
     Gloss plugin = Gloss.instance;
-    return plugin == null ? null : plugin.getPreviewRegistry();
+    return plugin == null ? null : plugin.runtime().getPreviewRegistry();
   }
 
   record PreviewTarget(Block block, Entity entity) {

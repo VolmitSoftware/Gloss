@@ -40,8 +40,8 @@ class ChatHookFanoutTest {
         List<String> first = new ArrayList<>();
         List<String> second = new ArrayList<>();
         Gloss gloss = boot();
-        gloss.chat().addChatHook((player, message) -> first.add(player.getName() + ":" + message));
-        gloss.chat().addChatHook((player, message) -> second.add(message));
+        gloss.runtime().chat().addChatHook((player, message) -> first.add(player.getName() + ":" + message));
+        gloss.runtime().chat().addChatHook((player, message) -> second.add(message));
         ChannelService service = new ChannelService(gloss);
         service.enable();
         ChatTestHarness.FakePlayer steve = join("Steve");
@@ -56,7 +56,7 @@ class ChatHookFanoutTest {
     void aDroppedMessageNeverReachesTheHooks() throws Exception {
         List<String> seen = new ArrayList<>();
         Gloss gloss = boot("\"filters\":[{\"match\":\"(?i)badword\",\"replace\":\"\"}],");
-        gloss.chat().addChatHook((player, message) -> seen.add(message));
+        gloss.runtime().chat().addChatHook((player, message) -> seen.add(message));
         ChannelService service = new ChannelService(gloss);
         service.enable();
         ChatTestHarness.FakePlayer steve = join("Steve");
@@ -70,7 +70,7 @@ class ChatHookFanoutTest {
     void theHookSeesTheFilteredTextNotTheRawText() throws Exception {
         List<String> seen = new ArrayList<>();
         Gloss gloss = boot("\"filters\":[{\"match\":\"(?i)badword\",\"replace\":\"***\"}],");
-        gloss.chat().addChatHook((player, message) -> seen.add(message));
+        gloss.runtime().chat().addChatHook((player, message) -> seen.add(message));
         ChannelService service = new ChannelService(gloss);
         service.enable();
         ChatTestHarness.FakePlayer steve = join("Steve");

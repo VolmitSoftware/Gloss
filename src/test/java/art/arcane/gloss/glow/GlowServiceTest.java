@@ -74,8 +74,8 @@ class GlowServiceTest {
         plugin = CharacterizationSupport.bareGloss(server);
         GlossConfigFile file = new GlossConfigFile();
         file.normalize();
-        CharacterizationSupport.setField(plugin, "config", GlossConfig.from(file));
-        CharacterizationSupport.setField(plugin, "teams", teams);
+        CharacterizationSupport.setField(plugin.runtime(), "config", GlossConfig.from(file));
+        CharacterizationSupport.setField(plugin.runtime(), "teams", teams);
         previousPlugin = CharacterizationSupport.installGloss(plugin);
         glow = new GlowService(plugin);
     }

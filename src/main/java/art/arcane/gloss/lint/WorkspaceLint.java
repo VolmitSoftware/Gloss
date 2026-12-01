@@ -170,7 +170,7 @@ public final class WorkspaceLint implements GlossService {
     }
 
     private void addMetrics(LintContext.Builder builder) {
-        IntegrationBridgeService integration = plugin.getIntegrationBridge();
+        IntegrationBridgeService integration = plugin.runtime().getIntegrationBridge();
         if (integration != null && integration.bridge() != null) {
             builder.metricKeys(integration.bridge().allKeys());
         }
@@ -208,20 +208,20 @@ public final class WorkspaceLint implements GlossService {
 
     private List<RegistryOwner> owners() {
         List<RegistryOwner> owners = new ArrayList<>();
-        addOwner(owners, plugin.animations());
-        addOwner(owners, plugin.boards());
-        addOwner(owners, plugin.bubbles());
-        addOwner(owners, plugin.drops());
-        addOwner(owners, plugin.emoji());
-        addOwner(owners, plugin.entityOverlays());
-        addOwner(owners, plugin.holograms());
-        addOwner(owners, plugin.indicators());
-        addOwner(owners, plugin.motd());
-        addOwner(owners, plugin.names());
-        addOwner(owners, plugin.tablist());
-        addOwner(owners, plugin.getMenuCatalog());
-        addOwner(owners, plugin.getPreviewRegistry());
-        for (GlossService service : plugin.laneServices()) {
+        addOwner(owners, plugin.runtime().animations());
+        addOwner(owners, plugin.runtime().boards());
+        addOwner(owners, plugin.runtime().bubbles());
+        addOwner(owners, plugin.runtime().drops());
+        addOwner(owners, plugin.runtime().emoji());
+        addOwner(owners, plugin.runtime().entityOverlays());
+        addOwner(owners, plugin.runtime().holograms());
+        addOwner(owners, plugin.runtime().indicators());
+        addOwner(owners, plugin.runtime().motd());
+        addOwner(owners, plugin.runtime().names());
+        addOwner(owners, plugin.runtime().tablist());
+        addOwner(owners, plugin.runtime().getMenuCatalog());
+        addOwner(owners, plugin.runtime().getPreviewRegistry());
+        for (GlossService service : plugin.runtime().laneServices()) {
             addOwner(owners, service);
         }
         return owners;

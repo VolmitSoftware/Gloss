@@ -108,7 +108,7 @@ public final class InteractionHitboxService implements GlossService, Listener {
 
     public InteractionHitboxService(Gloss plugin) {
         this(plugin, InteractionHitboxService::sendPackets, viewersOf(plugin), (player, action) -> runOnRegion(plugin, player, action),
-            (player, distance) -> blockObstructed(plugin, player, distance), id -> plugin.bedrock().isBedrock(id));
+            (player, distance) -> blockObstructed(plugin, player, distance), id -> plugin.runtime().bedrock().isBedrock(id));
     }
 
     InteractionHitboxService(Sink sink, ViewerSource viewers, ClickRunner runner, Obstruction obstruction, Predicate<UUID> bedrock) {
@@ -137,14 +137,14 @@ public final class InteractionHitboxService implements GlossService, Listener {
         }
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         listener = PacketEvents.getAPI().getEventManager().registerListener(new InteractionListener(this));
-        walkTaskId = plugin.scheduler().sr(this::walk, WALK_INTERVAL_TICKS);
+        walkTaskId = plugin.runtime().scheduler().sr(this::walk, WALK_INTERVAL_TICKS);
     }
 
     @Override
     public void disable() {
         HandlerList.unregisterAll(this);
         if (plugin != null && walkTaskId != NO_TASK) {
-            plugin.scheduler().csr(walkTaskId);
+            plugin.runtime().scheduler().csr(walkTaskId);
             walkTaskId = NO_TASK;
         }
         if (listener != null) {
@@ -322,9 +322,9 @@ public final class InteractionHitboxService implements GlossService, Listener {
     private void spawn(Registration registration, Player viewer) {
         DisplayEntityGroup group = registration.groups.computeIfAbsent(viewer.getUniqueId(), ignored ->
             new DisplayEntityGroup(new DisplayEntityGroup.Options(viewer, registration.target.visibility().surface(),
-                () -> plugin == null ? VisibilityGovernor.passthrough() : plugin.governor(),
+                () -> plugin == null ? VisibilityGovernor.passthrough() : plugin.runtime().governor(),
                 new HitboxTransport(registration, viewer))));
-        VisibilityGovernor governor = plugin == null ? VisibilityGovernor.passthrough() : plugin.governor();
+        VisibilityGovernor governor = plugin == null ? VisibilityGovernor.passthrough() : plugin.runtime().governor();
         group.culled(governor.tier(viewer, registration.target.visibility().surface(),
             distanceSquared(viewer, registration.lastPosition)) == VisibilityGovernor.Tier.CULLED);
         group.show(registration.displayHandle);
@@ -441,7 +441,7 @@ public final class InteractionHitboxService implements GlossService, Listener {
     private static ViewerSource viewersOf(Gloss plugin) {
         return (anchor, range) -> {
             Set<Player> found = new LinkedHashSet<>();
-            HologramService holograms = plugin.holograms();
+            HologramService holograms = plugin.runtime().holograms();
             if (holograms != null) {
                 holograms.forEachNearbyViewer(anchor, range * range, found::add);
             }
@@ -456,7 +456,7 @@ public final class InteractionHitboxService implements GlossService, Listener {
     }
 
     private static void runOnRegion(Gloss plugin, Player player, Runnable action) {
-        if (!plugin.scheduler().runEntity(player, action)) {
+        if (!plugin.runtime().scheduler().runEntity(player, action)) {
             Gloss.warnThrottled("interaction-dispatch", "Interaction click for %s could not reach the player's region thread.",
                 player.getName());
         }

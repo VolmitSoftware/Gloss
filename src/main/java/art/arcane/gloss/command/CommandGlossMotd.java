@@ -18,6 +18,6 @@ public class CommandGlossMotd {
         if (GlossCommandMessages.denied(sender, "gloss.motd.reset")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "MOTD", "*", plugin.motd().resetToDefault("*"));
+        GlossCommandMessages.sendResetResult(sender, "MOTD", "*", plugin.runtime().motd().resetToDefault("*"));
     }
 }

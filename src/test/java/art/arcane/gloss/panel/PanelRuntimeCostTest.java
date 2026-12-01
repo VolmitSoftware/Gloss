@@ -63,7 +63,7 @@ public class PanelRuntimeCostTest {
         CharacterizationSupport.server(Map.of(WORLD_UUID, world)));
     Gloss gloss = CharacterizationSupport.bareGloss(
         CharacterizationSupport.server(Map.of(WORLD_UUID, world)));
-    CharacterizationSupport.setField(gloss, "persistenceCoordinator", new GlossPersistenceCoordinator());
+    CharacterizationSupport.setField(gloss.runtime(), "persistenceCoordinator", new GlossPersistenceCoordinator());
     previousInstance = CharacterizationSupport.installGloss(gloss);
 
     File configDir = temp.newFolder("gloss-config");
@@ -76,7 +76,7 @@ public class PanelRuntimeCostTest {
         }
         """, StandardCharsets.UTF_8);
     menuCatalog = new MenuCatalog(configDir);
-    CharacterizationSupport.setField(gloss, "menuCatalog", menuCatalog);
+    CharacterizationSupport.setField(gloss.runtime(), "menuCatalog", menuCatalog);
 
     runner = new QueuedRunner();
     service = new PanelService(new PanelService.Dependencies(
@@ -104,7 +104,7 @@ public class PanelRuntimeCostTest {
   public void activeFollowersMoveBetweenVisibilityChecks() throws Exception {
     GlossConfigFile config = new GlossConfigFile();
     config.panels.visibilityIntervalTicks = 10;
-    CharacterizationSupport.setField(Gloss.instance, "config", GlossConfig.from(config));
+    CharacterizationSupport.setField(Gloss.instance.runtime(), "config", GlossConfig.from(config));
     PanelDefinition board = publishFollowedBoard();
     queueFollowPose(0.0D);
     CharacterizationSupport.invoke(runtime, "applyPendingFollowPoses", new Class<?>[0]);
@@ -123,7 +123,7 @@ public class PanelRuntimeCostTest {
   public void capturedFollowPosesApplyAtTheirIndependentCadence() throws Exception {
     GlossConfigFile config = new GlossConfigFile();
     config.panels.followIntervalTicks = 3;
-    CharacterizationSupport.setField(Gloss.instance, "config", GlossConfig.from(config));
+    CharacterizationSupport.setField(Gloss.instance.runtime(), "config", GlossConfig.from(config));
     PanelDefinition board = publishFollowedBoard();
     queueFollowPose(0.0D);
     CharacterizationSupport.invoke(runtime, "scheduleTick", new Class<?>[0]);
@@ -156,7 +156,7 @@ public class PanelRuntimeCostTest {
     GlossConfigFile config = new GlossConfigFile();
     config.panels.visibilityIntervalTicks = 3;
     config.panels.permissionCacheTicks = 0;
-    CharacterizationSupport.setField(Gloss.instance, "config", GlossConfig.from(config));
+    CharacterizationSupport.setField(Gloss.instance.runtime(), "config", GlossConfig.from(config));
     publishGatedBoard();
     AtomicInteger lookups = new AtomicInteger();
     AtomicReference<Location> position = new AtomicReference<>(at(10.0D, 64.0D, 0.0D));
@@ -172,7 +172,7 @@ public class PanelRuntimeCostTest {
     assertEquals(0, runtime.visibleBoardCount());
     position.set(at(10.0D, 64.0D, 0.0D));
     config.panels.visibilityIntervalTicks = 1;
-    CharacterizationSupport.setField(Gloss.instance, "config", GlossConfig.from(config));
+    CharacterizationSupport.setField(Gloss.instance.runtime(), "config", GlossConfig.from(config));
     tick(state);
     assertEquals(1, runtime.visibleBoardCount());
   }
@@ -181,7 +181,7 @@ public class PanelRuntimeCostTest {
   public void zeroPermissionCacheRechecksAtEachVisibilityEvaluation() throws Exception {
     GlossConfigFile config = new GlossConfigFile();
     config.panels.permissionCacheTicks = 0;
-    CharacterizationSupport.setField(Gloss.instance, "config", GlossConfig.from(config));
+    CharacterizationSupport.setField(Gloss.instance.runtime(), "config", GlossConfig.from(config));
     publishGatedBoard();
     AtomicInteger lookups = new AtomicInteger();
     Object state = viewerState(player(new AtomicReference<>(at(10.0D, 64.0D, 0.0D)), lookups));

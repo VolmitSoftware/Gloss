@@ -499,7 +499,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
     }
 
     private void scheduleAtPosition(Runnable driveTask) {
-        if (!service.plugin().scheduler().runAt(position.clone(), driveTask)) {
+        if (!service.plugin().runtime().scheduler().runAt(position.clone(), driveTask)) {
             driving.set(false);
         }
     }
@@ -596,7 +596,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         }
         Location viewerLocation = viewer.getLocation();
         if (!displayBudget.isShown(viewer.getUniqueId()) || viewerLocation.getWorld() != anchor.getWorld()
-            || service.plugin().governor().tier(viewer, visibilitySurface, viewerLocation.distanceSquared(anchor))
+            || service.plugin().runtime().governor().tier(viewer, visibilitySurface, viewerLocation.distanceSquared(anchor))
                 != VisibilityGovernor.Tier.FULL) {
             return;
         }
@@ -604,7 +604,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         List<ParticleLayer> layers = particleLayers;
         boolean due = false;
         for (ParticleLayer layer : layers) {
-            if (service.plugin().particles().isDue(viewer, this, layer, tick)) {
+            if (service.plugin().runtime().particles().isDue(viewer, this, layer, tick)) {
                 due = true;
                 break;
             }
@@ -622,18 +622,18 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
             ? override == null
                 ? new ParticleText.Rendered(String.join("\n", snapshot.lines()), List.of())
                 : override
-            : service.plugin().text().renderLegacyParticleText(viewer, authoredText(snapshot).authored());
+            : service.plugin().runtime().text().renderLegacyParticleText(viewer, authoredText(snapshot).authored());
         ParticleFrame frame = particleFrame(viewer, anchor, presentation);
         Vector3f scale = TextDisplayStyle.scale(presentation, style);
         for (ParticleLayer layer : layers) {
-            if (!service.plugin().particles().isDue(viewer, this, layer, tick)) {
+            if (!service.plugin().runtime().particles().isDue(viewer, this, layer, tick)) {
                 continue;
             }
             List<ParticleRect> targets = particleTargets(layer, particleText, scale);
             if (!layer.target().scope().equals("local") && targets.isEmpty()) {
                 continue;
             }
-            service.plugin().particles().emit(viewer, this, frame, layer, targets, tick);
+            service.plugin().runtime().particles().emit(viewer, this, frame, layer, targets, tick);
         }
     }
 
@@ -736,7 +736,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         String next = viewerSpecific ? "" : renderLines(snapshot);
 
         int teleportTicks = desiredTeleportTicks();
-        boolean scheduled = service.plugin().scheduler().runAt(anchor, () -> {
+        boolean scheduled = service.plugin().runtime().scheduler().runAt(anchor, () -> {
             try {
                 if (destroyed.get()) {
                     return;
@@ -805,12 +805,12 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         int teleportTicks = desiredTeleportTicks();
         if (appliedTeleportTicks != teleportTicks) {
             appliedTeleportTicks = teleportTicks;
-            service.plugin().scheduler().runEntity(active,
+            service.plugin().runtime().scheduler().runEntity(active,
                 () -> DisplayMotion.applyTeleportDuration(active, teleportTicks));
         }
 
         appliedPosition = anchor;
-        service.plugin().scheduler().teleport(active, anchor.clone());
+        service.plugin().runtime().scheduler().teleport(active, anchor.clone());
     }
 
     private int desiredTeleportTicks() {
@@ -831,7 +831,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
             applyPresentationNow(active, presentation, interpolationTicks, true);
             return;
         }
-        service.plugin().scheduler().runEntity(active, () -> {
+        service.plugin().runtime().scheduler().runEntity(active, () -> {
             if (active.isValid()) {
                 applyPresentationNow(active, presentation, interpolationTicks, true);
             }
@@ -935,7 +935,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         }
 
         rendered = next;
-        service.plugin().scheduler().runEntity(active, () -> {
+        service.plugin().runtime().scheduler().runEntity(active, () -> {
             if (active.isValid()) {
                 active.setText(next);
             }
@@ -1005,7 +1005,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         long nowMs = M.ms();
         ViewerFrame frame = state.frame;
         long emojiGeneration = TextPipeline.emojiGeneration();
-        long renderGeneration = service.plugin().text().renderGeneration();
+        long renderGeneration = service.plugin().runtime().text().renderGeneration();
         long animationGeneration = service.animationGeneration();
         Function<Player, RenderedText> binder = viewerLineBinder;
         if (binder != null) {
@@ -1033,11 +1033,11 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
             // Shared clip frames: the animation service falls back to a viewer render for any clip
             // whose frames actually depend on the viewer, so only the literals are personalized.
             AnimationTemplate animation = service.animator().compileTemplate(authored.markedLines(),
-                line -> service.plugin().text().render(viewer, line));
+                line -> service.plugin().runtime().text().render(viewer, line));
             TextFrameSource frames = animation == null ? null
                 : now -> ParticleText.renderMarked(animation.compose(now), UnaryOperator.identity()).text();
             String text = frames == null
-                ? service.plugin().text().renderParticleText(viewer, authored.authored()).text()
+                ? service.plugin().runtime().text().renderParticleText(viewer, authored.authored()).text()
                 : frames.compose(nowMs);
             frame = new ViewerFrame(snapshot, emojiGeneration, renderGeneration, animationGeneration,
                 nowMs + refresh.contentInterval(service.temporaryUpdateIntervalTicks()) * 50L, frames, text, null, List.of());
@@ -1091,7 +1091,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         Location viewerLocation = state.player.getLocation();
         boolean detailed = displayBudget.isShown(state.player.getUniqueId())
             && viewerLocation.getWorld() == anchor.getWorld()
-            && service.plugin().governor().tier(state.player, visibilitySurface, viewerLocation.distanceSquared(anchor))
+            && service.plugin().runtime().governor().tier(state.player, visibilitySurface, viewerLocation.distanceSquared(anchor))
                 == VisibilityGovernor.Tier.FULL;
         if (!box.enabled() || !detailed) {
             if (state.decoration != null) {
@@ -1152,7 +1152,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         }
 
         rendered = next;
-        service.plugin().scheduler().runEntity(active, () -> {
+        service.plugin().runtime().scheduler().runEntity(active, () -> {
             if (active.isValid()) {
                 active.setText(next);
             }
@@ -1164,7 +1164,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
             return false;
         }
 
-        TextPipeline text = service.plugin().text();
+        TextPipeline text = service.plugin().runtime().text();
         for (String line : snapshot.lines()) {
             if (TextPipeline.containsExpression(line)
                 || HologramMath.containsRegisteredFunction(line, text::hasFunction)) {
@@ -1238,7 +1238,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
 
     private AnimationTemplate animationTemplate(LineSet snapshot) {
         long emojiGeneration = TextPipeline.emojiGeneration();
-        long renderGeneration = service.plugin().text().renderGeneration();
+        long renderGeneration = service.plugin().runtime().text().renderGeneration();
         long animationGeneration = service.animationGeneration();
         boolean dynamic = service.hasDynamicAnimationContent(snapshot.lines());
         AnimationMemo cached = animationMemo;
@@ -1249,7 +1249,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
             return cached.template();
         }
         AnimationTemplate template = service.animator().compileTemplate(snapshot.lines(),
-            line -> service.plugin().text().renderParticleText(null, line).text());
+            line -> service.plugin().runtime().text().renderParticleText(null, line).text());
         if (template != null && !dynamic) {
             animationMemo = new AnimationMemo(snapshot, emojiGeneration, renderGeneration,
                 animationGeneration, template);
@@ -1318,7 +1318,7 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
             Location anchor = position;
             boolean nearby = viewerLocation.getWorld() == anchor.getWorld()
                 && viewerLocation.distanceSquared(anchor) <= viewDistance() * viewDistance();
-            VisibilityGovernor.Tier tier = nearby ? service.plugin().governor().tier(player, visibilitySurface,
+            VisibilityGovernor.Tier tier = nearby ? service.plugin().runtime().governor().tier(player, visibilitySurface,
                 viewerLocation.distanceSquared(anchor)) : VisibilityGovernor.Tier.CULLED;
             BedrockPolicy bedrock = BedrockPolicy.of(service.plugin());
             boolean eligible = nearby && (bedrock == null || !bedrock.hides(BedrockSurface.HOLOGRAM, player))

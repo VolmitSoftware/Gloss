@@ -72,7 +72,7 @@ class BeamServiceTest {
         previousServer = CharacterizationSupport.installServer(server);
         plugin = CharacterizationSupport.bareGloss(server);
         CharacterizationSupport.setField(plugin, "isEnabled", true);
-        CharacterizationSupport.setField(plugin, "governor", VisibilityGovernor.passthrough());
+        CharacterizationSupport.setField(plugin.runtime(), "governor", VisibilityGovernor.passthrough());
         previousPlugin = CharacterizationSupport.installGloss(plugin);
         beams = new BeamService(plugin);
     }

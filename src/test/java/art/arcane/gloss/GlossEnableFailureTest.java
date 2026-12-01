@@ -13,14 +13,14 @@ class GlossEnableFailureTest {
     void runtimeEnableFailureIsPropagatedUnchanged() {
         IllegalStateException failure = new IllegalStateException("startup failed");
 
-        assertSame(failure, Gloss.propagateEnableFailure(failure));
+        assertSame(failure, GlossRuntime.propagateEnableFailure(failure));
     }
 
     @Test
     void checkedEnableFailureRetainsItsCause() {
         IOException failure = new IOException("startup failed");
 
-        RuntimeException propagated = Gloss.propagateEnableFailure(failure);
+        RuntimeException propagated = GlossRuntime.propagateEnableFailure(failure);
 
         assertTrue(propagated instanceof IllegalStateException);
         assertSame(failure, propagated.getCause());
@@ -31,7 +31,7 @@ class GlossEnableFailureTest {
         AssertionError failure = new AssertionError("startup failed");
 
         AssertionError propagated = assertThrows(AssertionError.class,
-            () -> Gloss.propagateEnableFailure(failure));
+            () -> GlossRuntime.propagateEnableFailure(failure));
 
         assertSame(failure, propagated);
     }

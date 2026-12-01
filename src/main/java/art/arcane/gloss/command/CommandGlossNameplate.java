@@ -98,7 +98,7 @@ public final class CommandGlossNameplate {
     }
 
     private NameplateService service(CommandSender sender) {
-        NameplateService nameplates = plugin.service(NameplateService.class);
+        NameplateService nameplates = plugin.runtime().service(NameplateService.class);
         if (nameplates == null) {
             GlossCommandMessages.send(sender, GlossMessages.WORLD_DISABLED);
         }

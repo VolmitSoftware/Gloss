@@ -72,7 +72,7 @@ public final class EditorSyncSnapshotBuilder {
    * {@code code|kind|id|pointer|message} shape the editor's Problems panel reads.
    */
   List<String> lintWarnings(List<EditorSyncDocuments.Entry> documents) {
-    WorkspaceLint lint = plugin.service(WorkspaceLint.class);
+    WorkspaceLint lint = plugin.runtime().service(WorkspaceLint.class);
     if (lint == null) {
       return List.of();
     }
@@ -117,7 +117,7 @@ public final class EditorSyncSnapshotBuilder {
   }
 
   private JsonArray documentHistory(List<EditorSyncDocuments.Entry> documents) {
-    HistoryService history = plugin.service(HistoryService.class);
+    HistoryService history = plugin.runtime().service(HistoryService.class);
     if (history == null) {
       return new JsonArray();
     }

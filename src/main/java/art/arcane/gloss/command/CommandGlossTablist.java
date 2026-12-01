@@ -18,6 +18,6 @@ public class CommandGlossTablist {
         if (GlossCommandMessages.denied(sender, "gloss.tablist.reset")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "tablist", "*", plugin.tablist().resetToDefault("*"));
+        GlossCommandMessages.sendResetResult(sender, "tablist", "*", plugin.runtime().tablist().resetToDefault("*"));
     }
 }

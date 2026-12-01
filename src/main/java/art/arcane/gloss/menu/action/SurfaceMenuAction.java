@@ -15,7 +15,7 @@ public final class SurfaceMenuAction extends MenuAction<SurfaceActionData> {
         if (context instanceof BehaviorActionContext behavior && !behavior.currentDefinition()) {
             return ActionOutcome.CONTINUE;
         }
-        SurfaceService service = Gloss.instance == null ? null : Gloss.instance.service(SurfaceService.class);
+        SurfaceService service = Gloss.instance == null ? null : Gloss.instance.runtime().service(SurfaceService.class);
         if (service != null) {
             service.submit(data, context.player());
         }

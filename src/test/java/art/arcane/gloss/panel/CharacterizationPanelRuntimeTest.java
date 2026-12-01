@@ -67,7 +67,7 @@ public class CharacterizationPanelRuntimeTest {
         CharacterizationSupport.server(Map.of(WORLD_UUID, world)));
     Gloss gloss = CharacterizationSupport.bareGloss(
         CharacterizationSupport.server(Map.of(WORLD_UUID, world)));
-    CharacterizationSupport.setField(gloss, "persistenceCoordinator", new GlossPersistenceCoordinator());
+    CharacterizationSupport.setField(gloss.runtime(), "persistenceCoordinator", new GlossPersistenceCoordinator());
     previousInstance = CharacterizationSupport.installGloss(gloss);
 
     File configDir = temp.newFolder("gloss-config");
@@ -80,7 +80,7 @@ public class CharacterizationPanelRuntimeTest {
         }
         """, StandardCharsets.UTF_8);
     menuCatalog = new MenuCatalog(configDir);
-    CharacterizationSupport.setField(gloss, "menuCatalog", menuCatalog);
+    CharacterizationSupport.setField(gloss.runtime(), "menuCatalog", menuCatalog);
 
     runner = new QueuedRunner();
     Path panelData = temp.newFolder("panels").toPath();

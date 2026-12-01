@@ -50,7 +50,7 @@ public class CharacterizationPadlockCardTest {
   public void installBarePlugin() throws ReflectiveOperationException, IOException {
     Gloss gloss = CharacterizationSupport.bareGloss(
         CharacterizationSupport.server(java.util.Map.of()));
-    CharacterizationSupport.setField(gloss, "previewRegistry",
+    CharacterizationSupport.setField(gloss.runtime(), "previewRegistry",
         new PreviewDocumentRegistry(temp.newFolder("preview-docs")));
     previousInstance = CharacterizationSupport.installGloss(gloss);
   }

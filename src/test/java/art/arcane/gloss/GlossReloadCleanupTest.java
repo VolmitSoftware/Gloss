@@ -73,7 +73,7 @@ class GlossReloadCleanupTest {
         previousServer = CharacterizationSupport.installServer(server);
         plugin = CharacterizationSupport.bareGloss(server);
         CharacterizationSupport.setField(plugin, "isEnabled", true);
-        CharacterizationSupport.setField(plugin, "teardowns", teardowns);
+        CharacterizationSupport.setField(plugin.runtime(), "teardowns", teardowns);
         previousPlugin = CharacterizationSupport.installGloss(plugin);
         teardowns.push(() -> {
             assertTrue(globalContext, "Service teardown must run in the global lifecycle context");
@@ -200,7 +200,7 @@ class GlossReloadCleanupTest {
         BukkitLanguageSwitcher switcher = (BukkitLanguageSwitcher) allocate(BukkitLanguageSwitcher.class);
         CharacterizationSupport.setField(switcher, "editor", editor);
         CharacterizationSupport.setField(switcher, "closed", true);
-        CharacterizationSupport.setField(plugin, "languageSwitcher", switcher);
+        CharacterizationSupport.setField(plugin.runtime(), "languageSwitcher", switcher);
     }
 
     private void runGlobalTask() {

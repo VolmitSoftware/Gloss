@@ -30,9 +30,9 @@ class NamesServiceTest {
         Gloss plugin = CharacterizationSupport.bareGloss(server);
         Gloss previousGloss = CharacterizationSupport.installGloss(plugin);
         CharacterizationSupport.setField(plugin, "dataFolder", folder.toFile());
-        CharacterizationSupport.setField(plugin, "watchdog", new DataWatchdog(plugin));
+        CharacterizationSupport.setField(plugin.runtime(), "watchdog", new DataWatchdog(plugin));
         NamesService names = new NamesService(plugin);
-        CharacterizationSupport.setField(plugin, "names", names);
+        CharacterizationSupport.setField(plugin.runtime(), "names", names);
         try {
             names.enable();
             assertTrue(Files.exists(folder.resolve("names.json")));

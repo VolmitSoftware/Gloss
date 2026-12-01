@@ -20,7 +20,7 @@ class ToggleInitialStateTest {
     @BeforeEach
     void installText() throws ReflectiveOperationException {
         Gloss gloss = CharacterizationSupport.bareGloss(CharacterizationSupport.server(Map.of()));
-        CharacterizationSupport.setField(gloss, "text", new TextPipeline(gloss));
+        CharacterizationSupport.setField(gloss.runtime(), "text", new TextPipeline(gloss));
         previous = CharacterizationSupport.installGloss(gloss);
     }
 

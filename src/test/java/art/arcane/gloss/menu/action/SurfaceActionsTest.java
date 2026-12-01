@@ -113,7 +113,7 @@ class SurfaceActionsTest {
         Server server = CharacterizationSupport.server(Map.of());
         Object previousServer = CharacterizationSupport.installServer(server);
         Gloss gloss = CharacterizationSupport.bareGloss(server);
-        CharacterizationSupport.setField(gloss, "text", new TextPipeline(gloss));
+        CharacterizationSupport.setField(gloss.runtime(), "text", new TextPipeline(gloss));
         Gloss previousGloss = CharacterizationSupport.installGloss(gloss);
         try {
             RecordingDelivery delivery = new RecordingDelivery();

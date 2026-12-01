@@ -30,7 +30,7 @@ public final class GroupService implements Listener {
     }
 
     public void enable() {
-        if (plugin.cfg().groups().useVault()) {
+        if (plugin.runtime().cfg().groups().useVault()) {
             hookVault();
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);
@@ -44,7 +44,7 @@ public final class GroupService implements Listener {
 
     public void reload() {
         primaryGroups.clear();
-        if (plugin.cfg().groups().useVault() && vault == null) {
+        if (plugin.runtime().cfg().groups().useVault() && vault == null) {
             hookVault();
         }
     }
@@ -69,7 +69,7 @@ public final class GroupService implements Listener {
     }
 
     private String primaryGroupName(Player player) {
-        if (!plugin.cfg().groups().useVault()) {
+        if (!plugin.runtime().cfg().groups().useVault()) {
             return null;
         }
         VaultPermissionHook hook = vault;

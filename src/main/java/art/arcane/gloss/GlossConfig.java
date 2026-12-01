@@ -859,7 +859,7 @@ public record GlossConfig(
 
     public static GlossConfig current() {
         Gloss plugin = Gloss.instance;
-        GlossConfig active = plugin == null ? null : plugin.cfg();
+        GlossConfig active = plugin == null ? null : plugin.runtime().cfg();
         return active == null ? DEFAULTS : active;
     }
 

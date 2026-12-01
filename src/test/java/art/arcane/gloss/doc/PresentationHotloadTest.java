@@ -45,7 +45,7 @@ class PresentationHotloadTest {
         previousServer = CharacterizationSupport.installServer(server);
         plugin = CharacterizationSupport.bareGloss(server);
         CharacterizationSupport.setField(plugin, "dataFolder", folder);
-        CharacterizationSupport.setField(plugin, "teams", new PacketTeamAllocator());
+        CharacterizationSupport.setField(plugin.runtime(), "teams", new PacketTeamAllocator());
         previousGloss = CharacterizationSupport.installGloss(plugin);
     }
 

@@ -89,7 +89,7 @@ public final class BehaviorActionContext implements ActionContext, ArgsView.Sour
     }
 
     public boolean currentDefinition() {
-        BehaviorService service = plugin.service(BehaviorService.class);
+        BehaviorService service = plugin.runtime().service(BehaviorService.class);
         return service != null && service.subscriptions().runtime(runtime.id()) == runtime;
     }
 

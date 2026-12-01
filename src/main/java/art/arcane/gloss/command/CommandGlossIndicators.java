@@ -23,6 +23,6 @@ public final class CommandGlossIndicators {
         }
         GlossCommandMessages.sendResetResult(sender, "damage indicator",
             DamageIndicatorSettingsDoc.DEFAULT_ID,
-            plugin.indicators().resetToDefault(DamageIndicatorSettingsDoc.DEFAULT_ID));
+            plugin.runtime().indicators().resetToDefault(DamageIndicatorSettingsDoc.DEFAULT_ID));
     }
 }

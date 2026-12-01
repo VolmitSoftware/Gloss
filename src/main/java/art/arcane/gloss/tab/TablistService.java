@@ -130,9 +130,9 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
             Gloss.logExceptionStackThrottled(false, "tablist-condition-" + error.path(), error.cause(),
                 "Tablist condition %s failed and was treated as false.", error.path()));
         this.sorts = new TablistSortService(this::sendSortOrders);
-        this.snapshots = new RoleSnapshotStore(new EntityRoleSnapshotRuntime(plugin, () -> running), () -> plugin.cfg().tablist().snapshotReadLimit());
+        this.snapshots = new RoleSnapshotStore(new EntityRoleSnapshotRuntime(plugin, () -> running), () -> plugin.runtime().cfg().tablist().snapshotReadLimit());
         this.layouts = new TablistLayoutService(new PacketLayoutSink(),
-            new TablistLayoutService.Renderers((viewer, raw) -> plugin.text().render(viewer, raw),
+            new TablistLayoutService.Renderers((viewer, raw) -> plugin.runtime().text().render(viewer, raw),
                 this::renderLayoutName, this::layoutPlayerOrder, this::layoutSubject, name -> rosterTextures.get(name)));
         this.activeDoc = TablistDoc.DEFAULTS;
         this.activeRuntime = TablistRuntime.compile(activeDoc);
@@ -151,7 +151,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     public Map<String, Object> cadenceSnapshot() {
         synchronized (fastDriverLifecycle) {
             return Map.of(
-                "configuredIntervalTicks", plugin.cfg().tablist().updateIntervalTicks(),
+                "configuredIntervalTicks", plugin.runtime().cfg().tablist().updateIntervalTicks(),
                 "ordinaryDriverRunning", driverTaskId != -1,
                 "ordinaryDriverIntervalTicks", driverTaskId == -1 ? 0 : driverIntervalTicks,
                 "fastDriverRunning", fastDriverLifecycle.taskId() != -1,
@@ -191,7 +191,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
      * {@link #doc()} runs on {@link TablistDoc#DEFAULTS} and nothing is materialised.
      */
     public void enable() {
-        if (plugin.cfg().tablist().enabled()) {
+        if (plugin.runtime().cfg().tablist().enabled()) {
             defaults.extractMissing();
         }
         registry.reload();
@@ -201,13 +201,13 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         docGeneration.incrementAndGet();
         activeLayout = TablistLayoutRuntime.compile(activeDoc.layout());
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        plugin.watchdog().register(TablistDoc.KIND, this::pollRegistry);
+        plugin.runtime().watchdog().register(TablistDoc.KIND, this::pollRegistry);
         syncLayoutListener();
         startDriver();
     }
 
     public void disable() {
-        plugin.watchdog().unregister(TablistDoc.KIND);
+        plugin.runtime().watchdog().unregister(TablistDoc.KIND);
         registry.close();
         HandlerList.unregisterAll(this);
         synchronized (fastDriverLifecycle) {
@@ -236,7 +236,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
 
     public void reload() {
         stopDriver();
-        if (plugin.cfg().tablist().enabled()) {
+        if (plugin.runtime().cfg().tablist().enabled()) {
             defaults.extractMissing();
         }
         registry.reload();
@@ -247,7 +247,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         docGeneration.incrementAndGet();
         clearFastNamePlayers();
         startDriver();
-        if (!plugin.cfg().tablist().enabled()) {
+        if (!plugin.runtime().cfg().tablist().enabled()) {
             resetAppliedHeaderFooters();
             resetAppliedListNames();
         } else {
@@ -307,7 +307,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         if (FoliaScheduler.isOwnedByCurrentRegion(player)) {
             refresh.run();
         } else {
-            plugin.scheduler().runEntity(player, refresh);
+            plugin.runtime().scheduler().runEntity(player, refresh);
         }
     }
 
@@ -406,7 +406,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
 
     private void restoreLayouts() {
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            plugin.scheduler().runEntity(viewer, () -> layouts.restore(viewer));
+            plugin.runtime().scheduler().runEntity(viewer, () -> layouts.restore(viewer));
         }
     }
 
@@ -418,7 +418,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
             return;
         }
         for (Player viewer : viewers) {
-            plugin.scheduler().runEntity(viewer, () -> {
+            plugin.runtime().scheduler().runEntity(viewer, () -> {
                 if (viewer.isOnline() && !suppressForProxy(viewer)) {
                     TablistSortService.sendListOrder(List.of(viewer), orders);
                 }
@@ -457,8 +457,8 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         }
         String selected = format == null ? profile.presentation().format() : format;
         Object group = selected.contains(GROUP_TOKEN) ? scope.variable("subject.group") : null;
-        String raw = substituteTokens(selected, plugin.text().playerName(viewer, subject), group == null ? null : group.toString());
-        return plugin.text().renderScoped(viewer, raw, scope, UnaryOperator.identity());
+        String raw = substituteTokens(selected, plugin.runtime().text().playerName(viewer, subject), group == null ? null : group.toString());
+        return plugin.runtime().text().renderScoped(viewer, raw, scope, UnaryOperator.identity());
     }
 
     private TablistDoc doc() {
@@ -512,7 +512,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     }
 
     private void startDriverLocked() {
-        if (!plugin.cfg().tablist().enabled()) {
+        if (!plugin.runtime().cfg().tablist().enabled()) {
             return;
         }
         if (driverTaskId != -1) {
@@ -525,7 +525,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         int intervalTicks = desiredDriverIntervalTicks();
         // The driver ticks every tick and applies a slice of the fleet, so the configured interval
         // is the per-player refresh rate rather than a single-tick burst across every player.
-        driverTaskId = plugin.scheduler().sr(this::tick, DRIVER_STRIPE_PERIOD_TICKS);
+        driverTaskId = plugin.runtime().scheduler().sr(this::tick, DRIVER_STRIPE_PERIOD_TICKS);
         driverIntervalTicks = intervalTicks;
         applyStripeIndex = 0;
         reconcileFastDriverLocked();
@@ -542,16 +542,16 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         driverEpoch.incrementAndGet();
         pendingRoster.set(null);
         if (driverTaskId != -1) {
-            plugin.scheduler().csr(driverTaskId);
+            plugin.runtime().scheduler().csr(driverTaskId);
             driverTaskId = -1;
         }
-        fastDriverLifecycle.stop(plugin.scheduler()::csr);
+        fastDriverLifecycle.stop(plugin.runtime().scheduler()::csr);
         driverIntervalTicks = -1;
     }
 
     private void reconcileDriverInterval() {
         synchronized (fastDriverLifecycle) {
-            if (!plugin.cfg().tablist().enabled()) {
+            if (!plugin.runtime().cfg().tablist().enabled()) {
                 return;
             }
             int intervalTicks = desiredDriverIntervalTicks();
@@ -565,8 +565,8 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     }
 
     private int desiredDriverIntervalTicks() {
-        int configuredIntervalTicks = plugin.cfg().tablist().updateIntervalTicks();
-        if (!plugin.cfg().text().functions()) {
+        int configuredIntervalTicks = plugin.runtime().cfg().tablist().updateIntervalTicks();
+        if (!plugin.runtime().cfg().text().functions()) {
             return configuredIntervalTicks;
         }
         return refreshIntervalTicks(doc(), configuredIntervalTicks);
@@ -579,11 +579,11 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     }
 
     private void reconcileFastDriverLocked() {
-        boolean required = running && fastDriverRequired(doc(), plugin.cfg().text().functions(),
+        boolean required = running && fastDriverRequired(doc(), plugin.runtime().cfg().text().functions(),
             !fastOverridePlayers.isEmpty(), !fastNamePlayers.isEmpty(), driverIntervalTicks);
         fastDriverLifecycle.reconcile(required,
-            () -> plugin.scheduler().sr(this::tickFastPlayers, ANIMATION_REFRESH_INTERVAL_TICKS),
-            plugin.scheduler()::csr);
+            () -> plugin.runtime().scheduler().sr(this::tickFastPlayers, ANIMATION_REFRESH_INTERVAL_TICKS),
+            plugin.runtime().scheduler()::csr);
     }
 
     private void tick() {
@@ -734,7 +734,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     }
 
     private boolean isActiveEpoch(long epoch) {
-        return running && epoch == driverEpoch.get() && plugin.cfg().tablist().enabled();
+        return running && epoch == driverEpoch.get() && plugin.runtime().cfg().tablist().enabled();
     }
 
     private void apply(Player player, HeaderFooterHeartbeatCycle heartbeatCycle) {
@@ -839,9 +839,9 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
         }
         // Resolving the Vault primary group is a blocking call on a cache miss; only the formats
         // that actually splice $group pay for it.
-        String primaryGroup = profile.usesGroup() ? plugin.groups().primaryGroupFor(player).orElse(null) : null;
-        String substituted = substituteTokens(template, plugin.text().playerName(player, player), primaryGroup);
-        setFastNamePlayer(uuid, plugin.cfg().text().functions() && profile.fastRefresh());
+        String primaryGroup = profile.usesGroup() ? plugin.runtime().groups().primaryGroupFor(player).orElse(null) : null;
+        String substituted = substituteTokens(template, plugin.runtime().text().playerName(player, player), primaryGroup);
+        setFastNamePlayer(uuid, plugin.runtime().cfg().text().functions() && profile.fastRefresh());
         if ((TextPipeline.classify(substituted) & VIEWER_DEPENDENT) == 0) {
             // Viewer-independent: the render is a pure function of the substituted text plus the
             // emoji table, so an unchanged source guarantees an unchanged applied name.
@@ -888,7 +888,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     }
 
     private String renderSafe(Player player, String raw) {
-        String rendered = plugin.text().render(player, raw == null ? "" : raw);
+        String rendered = plugin.runtime().text().render(player, raw == null ? "" : raw);
         return rendered == null ? "" : rendered;
     }
 
@@ -930,7 +930,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
                 action.run();
             }
         };
-        if (plugin.scheduler().runEntity(player, guardedAction)) {
+        if (plugin.runtime().scheduler().runEntity(player, guardedAction)) {
             return;
         }
         if (FoliaScheduler.isOwnedByCurrentRegion(player)) {
@@ -939,7 +939,7 @@ public final class TablistService implements Listener, Explainable, RegistryOwne
     }
 
     private boolean proxyOwnsTablist(UUID uuid) {
-        return plugin.proxyOwnership() != null && plugin.proxyOwnership().ownsTablist(uuid);
+        return plugin.runtime().proxyOwnership() != null && plugin.runtime().proxyOwnership().ownsTablist(uuid);
     }
 
     private boolean suppressForProxy(Player player) {

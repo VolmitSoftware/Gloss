@@ -1,6 +1,7 @@
 package art.arcane.gloss.hologram;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.board.BoardService;
 import art.arcane.gloss.hologram.CharacterizationHarness.WorldState;
 import art.arcane.gloss.service.GlossIntegrationService;
@@ -157,7 +158,7 @@ class GlossIntegrationLiveCountsTest {
         }
         field(BoardService.class, "profiles").set(boards, profiles);
         field(BoardService.class, "metas").set(boards, metas);
-        field(Gloss.class, "boards").set(harness.gloss, boards);
+        field(GlossRuntime.class, "boards").set(harness.gloss.runtime(), boards);
         return boards;
     }
 

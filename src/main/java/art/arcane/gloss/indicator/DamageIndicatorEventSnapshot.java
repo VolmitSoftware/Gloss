@@ -218,7 +218,7 @@ record DamageIndicatorEventSnapshot(boolean damage, String cause, double reporte
             values.put("allowFlight", player.getAllowFlight());
             values.put("group", plugin == null
                 ? ""
-                : plugin.groups().primaryGroupFor(player).orElse(""));
+                : plugin.runtime().groups().primaryGroupFor(player).orElse(""));
         }
 
         private void put(Map<String, Object> target, String prefix) {

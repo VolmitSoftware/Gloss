@@ -33,16 +33,16 @@ public class CommandGlossBoard {
         if (GlossCommandMessages.denied(sender, "gloss.boards.create")) {
             return;
         }
-        if (!plugin.boards().createBoard(id)) {
+        if (!plugin.runtime().boards().createBoard(id)) {
             GlossCommandMessages.send(sender, GlossMessages.BOARD_EXISTS, MessageArgument.untrusted("id", id));
             return;
         }
 
-        GlossBoardMeta meta = plugin.boards().board(id);
+        GlossBoardMeta meta = plugin.runtime().boards().board(id);
         if (meta != null) {
             meta.setTitle("&d" + id);
             meta.addLine(DEFAULT_LINE);
-            plugin.boards().saveBoard(meta);
+            plugin.runtime().boards().saveBoard(meta);
         }
         GlossCommandMessages.send(sender, GlossMessages.BOARD_CREATED, MessageArgument.untrusted("id", id));
     }
@@ -53,7 +53,7 @@ public class CommandGlossBoard {
         if (GlossCommandMessages.denied(sender, "gloss.boards.delete")) {
             return;
         }
-        if (!plugin.boards().deleteBoard(id)) {
+        if (!plugin.runtime().boards().deleteBoard(id)) {
             GlossCommandMessages.send(sender, GlossMessages.BOARD_MISSING, MessageArgument.untrusted("id", id));
             return;
         }
@@ -74,7 +74,7 @@ public class CommandGlossBoard {
         }
 
         meta.setTitle(text);
-        plugin.boards().saveBoard(meta);
+        plugin.runtime().boards().saveBoard(meta);
         GlossCommandMessages.send(sender, GlossMessages.BOARD_TITLE_SET, MessageArgument.untrusted("id", id));
     }
 
@@ -91,7 +91,7 @@ public class CommandGlossBoard {
         }
 
         meta.addLine(text);
-        plugin.boards().saveBoard(meta);
+        plugin.runtime().boards().saveBoard(meta);
         GlossCommandMessages.send(sender, GlossMessages.BOARD_LINE_ADDED,
                 MessageArgument.trusted("line", meta.lines().size()),
                 MessageArgument.untrusted("id", id));
@@ -114,7 +114,7 @@ public class CommandGlossBoard {
         }
 
         meta.setLine(line - 1, text);
-        plugin.boards().saveBoard(meta);
+        plugin.runtime().boards().saveBoard(meta);
         GlossCommandMessages.send(sender, GlossMessages.BOARD_LINE_SET,
                 MessageArgument.trusted("line", line),
                 MessageArgument.untrusted("id", id));
@@ -136,7 +136,7 @@ public class CommandGlossBoard {
         }
 
         meta.removeLine(line - 1);
-        plugin.boards().saveBoard(meta);
+        plugin.runtime().boards().saveBoard(meta);
         GlossCommandMessages.send(sender, GlossMessages.BOARD_LINE_REMOVED,
                 MessageArgument.trusted("line", line),
                 MessageArgument.untrusted("id", id));
@@ -152,7 +152,7 @@ public class CommandGlossBoard {
             return;
         }
 
-        plugin.boards().setBoard(player, id);
+        plugin.runtime().boards().setBoard(player, id);
         GlossCommandMessages.send(player, GlossMessages.BOARD_SHOWN, MessageArgument.untrusted("id", id));
     }
 
@@ -162,7 +162,7 @@ public class CommandGlossBoard {
             return;
         }
 
-        plugin.boards().clearBoard(player);
+        plugin.runtime().boards().clearBoard(player);
         GlossCommandMessages.send(player, GlossMessages.BOARD_HIDDEN);
     }
 
@@ -172,7 +172,7 @@ public class CommandGlossBoard {
             return;
         }
 
-        plugin.boards().releaseBoard(player);
+        plugin.runtime().boards().releaseBoard(player);
         GlossCommandMessages.send(player, GlossMessages.BOARD_AUTOMATIC);
     }
 
@@ -196,7 +196,7 @@ public class CommandGlossBoard {
                 MessageArgument.untrusted("error", failure.getMessage()));
             return;
         }
-        plugin.boards().saveBoard(meta);
+        plugin.runtime().boards().saveBoard(meta);
         GlossCommandMessages.send(sender, GlossMessages.BOARD_SELECT_SET,
             MessageArgument.untrusted("id", id),
             MessageArgument.trusted("priority", priority));
@@ -208,13 +208,13 @@ public class CommandGlossBoard {
         if (GlossCommandMessages.denied(sender, "gloss.boards.edit")) {
             return;
         }
-        GlossCommandMessages.sendResetResult(sender, "board", name, plugin.boards().resetToDefault(name));
+        GlossCommandMessages.sendResetResult(sender, "board", name, plugin.runtime().boards().resetToDefault(name));
     }
 
     @Director(name = "list", descriptionKey = "command.help.board.list", description = "List scoreboards")
     public void list(@Param(name = "sender", contextual = true) CommandSender sender,
                      @Param(name = "page", defaultValue = "1", descriptionKey = "command.help.arg.list_page", description = "One-based list page") int page) {
-        List<GlossBoardMeta> boards = plugin.boards().boards();
+        List<GlossBoardMeta> boards = plugin.runtime().boards().boards();
         if (boards.isEmpty()) {
             GlossCommandMessages.send(sender, GlossMessages.BOARD_LIST_EMPTY);
             return;
@@ -253,7 +253,7 @@ public class CommandGlossBoard {
     }
 
     private GlossBoardMeta find(CommandSender sender, String id) {
-        GlossBoardMeta meta = plugin.boards().board(id);
+        GlossBoardMeta meta = plugin.runtime().boards().board(id);
         if (meta == null) {
             GlossCommandMessages.send(sender, GlossMessages.BOARD_MISSING, MessageArgument.untrusted("id", id));
         }

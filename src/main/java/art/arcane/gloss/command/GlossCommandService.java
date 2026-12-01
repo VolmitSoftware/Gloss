@@ -162,7 +162,7 @@ public final class GlossCommandService implements CommandExecutor, TabCompleter,
 
     public boolean executeCommand(CommandSender sender, String commandName, String label, String[] args) {
         if (ROOT_COMMAND.equals(commandName) && args.length > 0 && "language".equalsIgnoreCase(args[0])) {
-            plugin.languageSwitcher().command(sender, Arrays.copyOfRange(args, 1, args.length));
+            plugin.runtime().languageSwitcher().command(sender, Arrays.copyOfRange(args, 1, args.length));
             return true;
         }
         return LanguageAudience.call(sender instanceof Player player ? player.getUniqueId() : null,
@@ -208,7 +208,7 @@ public final class GlossCommandService implements CommandExecutor, TabCompleter,
     public List<String> tabComplete(CommandSender sender, String commandName, String[] args) {
         args = args == null ? new String[0] : args;
         if (ROOT_COMMAND.equals(commandName) && args.length > 1 && "language".equalsIgnoreCase(args[0])) {
-            return plugin.languageSwitcher().complete(sender, Arrays.copyOfRange(args, 1, args.length));
+            return plugin.runtime().languageSwitcher().complete(sender, Arrays.copyOfRange(args, 1, args.length));
         }
         if (ROOT_COMMAND.equals(commandName) && args.length > 1 && "debug".equalsIgnoreCase(args[0])) {
             return hasBaseCommandAccess(sender) || sender.hasPermission("gloss.debugdump")
@@ -717,7 +717,7 @@ public final class GlossCommandService implements CommandExecutor, TabCompleter,
     }
 
     private boolean soundsEnabled() {
-        return soundsEnabled(plugin.cfg());
+        return soundsEnabled(plugin.runtime().cfg());
     }
 
     public static boolean soundsEnabled(GlossConfig config) {

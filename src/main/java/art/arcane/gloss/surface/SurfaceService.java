@@ -81,32 +81,32 @@ public final class SurfaceService implements GlossService, Listener {
 
     @Override
     public void enable() {
-        boolean enabled = plugin.cfg().modules().surfaces().enabled();
+        boolean enabled = plugin.runtime().cfg().modules().surfaces().enabled();
         if (enabled) {
             defaults.extractMissing();
         }
         loadAll();
-        plugin.watchdog().register(SurfaceDoc.KIND, this::pollRegistry);
+        plugin.runtime().watchdog().register(SurfaceDoc.KIND, this::pollRegistry);
         if (!enabled) {
             return;
         }
         this.enabled = true;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         delivery.start(BOSS_BAR_SWEEP_TICKS);
-        taskId = plugin.scheduler().sr(this::sweepStripe, STRIPE_PERIOD_TICKS);
+        taskId = plugin.runtime().scheduler().sr(this::sweepStripe, STRIPE_PERIOD_TICKS);
     }
 
     @Override
     public void disable() {
         enabled = false;
-        BehaviorService behaviors = plugin.service(BehaviorService.class);
+        BehaviorService behaviors = plugin.runtime().service(BehaviorService.class);
         if (behaviors != null) {
             behaviors.derivedDocuments("surface", Map.of());
         }
         HandlerList.unregisterAll(this);
-        plugin.watchdog().unregister(SurfaceDoc.KIND);
+        plugin.runtime().watchdog().unregister(SurfaceDoc.KIND);
         if (taskId != -1) {
-            plugin.scheduler().csr(taskId);
+            plugin.runtime().scheduler().csr(taskId);
             taskId = -1;
         }
         registry.close();
@@ -142,7 +142,7 @@ public final class SurfaceService implements GlossService, Listener {
         if (FoliaScheduler.isOwnedByCurrentRegion(player)) {
             refresh.run();
         } else {
-            plugin.scheduler().runEntity(player, refresh);
+            plugin.runtime().scheduler().runEntity(player, refresh);
         }
     }
 
@@ -169,7 +169,7 @@ public final class SurfaceService implements GlossService, Listener {
 
     /** Runs one viewer through the whole surface set now, for {@code /gloss surface test}. */
     public void applyNow(Player viewer) {
-        plugin.scheduler().runEntity(viewer, () -> apply(viewer));
+        plugin.runtime().scheduler().runEntity(viewer, () -> apply(viewer));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -221,7 +221,7 @@ public final class SurfaceService implements GlossService, Listener {
     }
 
     private void submitTo(Player viewer, SurfaceRuntime runtime, SurfaceActionData.Audience audience, Location origin) {
-        plugin.scheduler().runEntity(viewer, () -> {
+        plugin.runtime().scheduler().runEntity(viewer, () -> {
             if (!enabled || !viewer.isOnline() || runtime(runtime.id()) != runtime || suppressForProxy(viewer)) {
                 return;
             }
@@ -245,12 +245,12 @@ public final class SurfaceService implements GlossService, Listener {
     }
 
     private void syncBehaviors() {
-        BehaviorService behaviors = plugin.service(BehaviorService.class);
+        BehaviorService behaviors = plugin.runtime().service(BehaviorService.class);
         if (behaviors == null) {
             return;
         }
         Map<String, BehaviorDoc> documents = new LinkedHashMap<>();
-        if (plugin.cfg().modules().surfaces().enabled()) {
+        if (plugin.runtime().cfg().modules().surfaces().enabled()) {
             for (SurfaceRuntime runtime : runtimes) {
                 if (runtime.doc().on().isEmpty()) {
                     continue;
@@ -297,7 +297,7 @@ public final class SurfaceService implements GlossService, Listener {
 
     private void sweepStripe() {
         tick++;
-        int intervalTicks = Math.max(1, plugin.cfg().modules().surfaces().refreshIntervalTicks());
+        int intervalTicks = Math.max(1, plugin.runtime().cfg().modules().surfaces().refreshIntervalTicks());
         if (SurfaceDriver.sweepsWholeFleet(intervalTicks)) {
             stripeIndex = 0;
             sweepOrder.clear();
@@ -336,7 +336,7 @@ public final class SurfaceService implements GlossService, Listener {
     }
 
     private void dispatch(Player viewer) {
-        plugin.scheduler().runEntity(viewer, () -> apply(viewer));
+        plugin.runtime().scheduler().runEntity(viewer, () -> apply(viewer));
     }
 
     private void apply(Player viewer) {
@@ -345,12 +345,12 @@ public final class SurfaceService implements GlossService, Listener {
         }
         delivery.tick(viewer);
         driver.apply(viewer, GlossConditionScope.viewer(plugin, viewer), byKind,
-            plugin.cfg().modules().surfaces().refreshIntervalTicks(), tick, conditionErrors);
+            plugin.runtime().cfg().modules().surfaces().refreshIntervalTicks(), tick, conditionErrors);
     }
 
     /** Velocity Gloss owns this viewer's screen slots: stand our surfaces down and stay off them. */
     private boolean suppressForProxy(Player viewer) {
-        if (plugin.proxyOwnership() == null || !plugin.proxyOwnership().ownsSurfaces(viewer.getUniqueId())) {
+        if (plugin.runtime().proxyOwnership() == null || !plugin.runtime().proxyOwnership().ownsSurfaces(viewer.getUniqueId())) {
             return false;
         }
         driver.clear(viewer);
@@ -361,7 +361,7 @@ public final class SurfaceService implements GlossService, Listener {
         if (raw == null || raw.isEmpty()) {
             return "";
         }
-        String rendered = plugin.text().renderScoped(viewer, raw, scope, UnaryOperator.identity());
+        String rendered = plugin.runtime().text().renderScoped(viewer, raw, scope, UnaryOperator.identity());
         return rendered == null ? "" : rendered;
     }
 }

@@ -31,8 +31,8 @@ class BedrockOverlayAudienceTest {
     void bedrockViewersAreNotAdmittedToOverlayAudiences() throws Exception {
         try (EntityOverlayHarness harness = new EntityOverlayHarness(dataFolder)) {
             BedrockService bedrock = new BedrockService(BedrockService.Detection.UUID);
-            CharacterizationSupport.setField(harness.gloss, "bedrock", bedrock);
-            CharacterizationSupport.setField(harness.gloss, "bedrockPolicy",
+            CharacterizationSupport.setField(harness.gloss.runtime(), "bedrock", bedrock);
+            CharacterizationSupport.setField(harness.gloss.runtime(), "bedrockPolicy",
                 new BedrockPolicy(bedrock, () -> harness.config.modules().bedrock()));
 
             EntityOverlayHarness.WorldState world = harness.world("world");

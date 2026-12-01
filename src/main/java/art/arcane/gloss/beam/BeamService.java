@@ -127,7 +127,7 @@ public final class BeamService implements GlossService, Listener {
             UUID viewerId = viewer.getUniqueId();
             Location location = viewer.getLocation();
             boolean culled = location.getWorld() != midpoint.getWorld()
-                || plugin.governor().tier(viewer, VisibilityGovernor.Surface.SURFACE,
+                || plugin.runtime().governor().tier(viewer, VisibilityGovernor.Surface.SURFACE,
                     location.distanceSquared(midpoint)) == VisibilityGovernor.Tier.CULLED;
             BeamVisual visual = displays.get(viewerId);
             if (visual == null && !culled) {
@@ -215,7 +215,7 @@ public final class BeamService implements GlossService, Listener {
     public void enable() {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         if (driverTaskId == -1) {
-            driverTaskId = plugin.scheduler().sr(this::tick, DRIVE_INTERVAL_TICKS);
+            driverTaskId = plugin.runtime().scheduler().sr(this::tick, DRIVE_INTERVAL_TICKS);
         }
     }
 
@@ -223,7 +223,7 @@ public final class BeamService implements GlossService, Listener {
     public void disable() {
         HandlerList.unregisterAll(this);
         if (driverTaskId != -1) {
-            plugin.scheduler().csr(driverTaskId);
+            plugin.runtime().scheduler().csr(driverTaskId);
             driverTaskId = -1;
         }
         for (Link link : List.copyOf(links)) {

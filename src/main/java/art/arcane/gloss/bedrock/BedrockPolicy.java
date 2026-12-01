@@ -26,7 +26,7 @@ public final class BedrockPolicy {
 
     /** Null-safe for render paths that run before the plugin has a policy; never hides then. */
     public static BedrockPolicy of(Gloss plugin) {
-        return plugin == null ? null : plugin.bedrockPolicy();
+        return plugin == null ? null : plugin.runtime().bedrockPolicy();
     }
 
     public boolean hides(BedrockSurface surface, Player viewer) {

@@ -183,7 +183,7 @@ public class PreviewRaycastNarrowingTest {
 
   private void withRegistry() throws ReflectiveOperationException {
     try {
-      CharacterizationSupport.setField(gloss, "previewRegistry",
+      CharacterizationSupport.setField(gloss.runtime(), "previewRegistry",
           new PreviewDocumentRegistry(temp.newFolder("preview-docs")));
     } catch (IOException failure) {
       throw new AssertionError(failure);

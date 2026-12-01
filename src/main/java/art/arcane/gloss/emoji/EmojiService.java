@@ -63,7 +63,7 @@ public final class EmojiService implements Listener, RegistryOwner {
     }
 
     public void enable() {
-        if (!plugin.cfg().emoji().enabled()) {
+        if (!plugin.runtime().cfg().emoji().enabled()) {
             return;
         }
         enabled = true;
@@ -71,10 +71,10 @@ public final class EmojiService implements Listener, RegistryOwner {
         defaults.extractMissing();
         registry.reload();
         rebuild(registry.snapshot());
-        plugin.text().setEmojiFilter(this::apply);
-        plugin.text().setViewerEmojiFilter(this::applyFor);
-        plugin.text().setViewerChatEmojiFilter(this::applyForChat);
-        plugin.watchdog().register("emoji", this::pollRegistry);
+        plugin.runtime().text().setEmojiFilter(this::apply);
+        plugin.runtime().text().setViewerEmojiFilter(this::applyFor);
+        plugin.runtime().text().setViewerChatEmojiFilter(this::applyForChat);
+        plugin.runtime().watchdog().register("emoji", this::pollRegistry);
     }
 
     public void disable() {
@@ -82,11 +82,11 @@ public final class EmojiService implements Listener, RegistryOwner {
         HandlerList.unregisterAll(this);
         stopVisibilityRefresh();
         visibility.close();
-        plugin.watchdog().unregister("emoji");
+        plugin.runtime().watchdog().unregister("emoji");
         registry.close();
-        plugin.text().setViewerEmojiFilter(null);
-        plugin.text().setViewerChatEmojiFilter(null);
-        plugin.text().setEmojiFilter(null);
+        plugin.runtime().text().setViewerEmojiFilter(null);
+        plugin.runtime().text().setViewerChatEmojiFilter(null);
+        plugin.runtime().text().setEmojiFilter(null);
         entries = List.of();
         replacer = new EmojiReplacer(List.of());
         permissionNodes = Map.of();
@@ -124,7 +124,7 @@ public final class EmojiService implements Listener, RegistryOwner {
             return counted(message, replacer.apply(message, null, show -> show.matches(plugin, null), renderReplacement));
         }
         Predicate<ShowCondition> visible = visibilityFor(sender);
-        if (!plugin.cfg().emoji().emojiSpecificPermissions()) {
+        if (!plugin.runtime().cfg().emoji().emojiSpecificPermissions()) {
             String substituted = GlyphSubstitution.apply(glyphSubstitution, sender, message, entries, null, visible);
             return counted(message, replacer.apply(substituted, null, visible, renderReplacement));
         }

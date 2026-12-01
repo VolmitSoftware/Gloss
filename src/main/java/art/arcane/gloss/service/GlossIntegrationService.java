@@ -119,7 +119,7 @@ public final class GlossIntegrationService implements IntegrationServiceContract
     for (String key : requested) {
       switch (key) {
         case IntegrationMetricSchema.GLOSS_SESSION_HOLDERS ->
-            out.put(key, sampleService(key, now, Gloss::getSessionManager,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().getSessionManager(),
                 "session-manager-not-ready", MenuSessionManager::holderCount));
         case IntegrationMetricSchema.GLOSS_MENUS_OPEN ->
             out.put(key, available(key, GlossTelemetry.menusOpen(), now));
@@ -130,7 +130,7 @@ public final class GlossIntegrationService implements IntegrationServiceContract
         case IntegrationMetricSchema.GLOSS_DISPLAY_ENTITIES_VISIBLE ->
             out.put(key, available(key, DisplayEntityManager.visibleCount(), now));
         case IntegrationMetricSchema.GLOSS_MENU_DEFINITIONS ->
-            out.put(key, sampleService(key, now, Gloss::getMenuCatalog,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().getMenuCatalog(),
                 "menu-catalog-not-ready", (MenuCatalog catalog) -> catalog.keys().size()));
         case IntegrationMetricSchema.GLOSS_PACKETS_PER_SECOND ->
             out.put(key, available(key, GlossTelemetry.packetsPerSecond(now), now));
@@ -141,19 +141,19 @@ public final class GlossIntegrationService implements IntegrationServiceContract
         case IntegrationMetricSchema.GLOSS_PREVIEW_REFRESH_PER_SECOND ->
             out.put(key, available(key, GlossTelemetry.previewRefreshPerSecond(now), now));
         case IntegrationMetricSchema.GLOSS_HOLOGRAMS_ACTIVE ->
-            out.put(key, sampleService(key, now, Gloss::holograms,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().holograms(),
                 "holograms-not-ready", service -> service.spawnedHologramCount()));
         case IntegrationMetricSchema.GLOSS_PANELS_ACTIVE ->
-            out.put(key, sampleService(key, now, Gloss::getPanelService,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().getPanelService(),
                 "panels-not-ready", service -> service.size()));
         case IntegrationMetricSchema.GLOSS_BOARDS_ACTIVE ->
-            out.put(key, sampleService(key, now, Gloss::boards,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().boards(),
                 "boards-not-ready", service -> service.activeBoardCount()));
         case IntegrationMetricSchema.GLOSS_TABLIST_PLAYERS ->
-            out.put(key, sampleService(key, now, Gloss::tablist,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().tablist(),
                 "tablist-not-ready", service -> service.managedPlayerCount()));
         case IntegrationMetricSchema.GLOSS_ANIMATIONS_ACTIVE ->
-            out.put(key, sampleService(key, now, Gloss::holograms,
+            out.put(key, sampleService(key, now, (Gloss gloss) -> gloss.runtime().holograms(),
                 "holograms-not-ready", service -> service.animatedTargetCount()));
         case IntegrationMetricSchema.GLOSS_BUBBLES_PER_SECOND ->
             out.put(key, available(key, GlossTelemetry.bubblesPerSecond(now), now));

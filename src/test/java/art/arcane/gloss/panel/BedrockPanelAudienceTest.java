@@ -58,10 +58,10 @@ public class BedrockPanelAudienceTest {
         CharacterizationSupport.server(Map.of(WORLD_UUID, world)));
     Gloss gloss = CharacterizationSupport.bareGloss(
         CharacterizationSupport.server(Map.of(WORLD_UUID, world)));
-    CharacterizationSupport.setField(gloss, "persistenceCoordinator", new GlossPersistenceCoordinator());
+    CharacterizationSupport.setField(gloss.runtime(), "persistenceCoordinator", new GlossPersistenceCoordinator());
     BedrockService bedrock = new BedrockService(BedrockService.Detection.UUID);
-    CharacterizationSupport.setField(gloss, "bedrock", bedrock);
-    CharacterizationSupport.setField(gloss, "bedrockPolicy", new BedrockPolicy(bedrock,
+    CharacterizationSupport.setField(gloss.runtime(), "bedrock", bedrock);
+    CharacterizationSupport.setField(gloss.runtime(), "bedrockPolicy", new BedrockPolicy(bedrock,
         () -> new GlossConfig.Bedrock("uuid", true, true, true, true, true, true)));
     previousInstance = CharacterizationSupport.installGloss(gloss);
 
@@ -75,7 +75,7 @@ public class BedrockPanelAudienceTest {
         }
         """, StandardCharsets.UTF_8);
     menuCatalog = new MenuCatalog(configDir);
-    CharacterizationSupport.setField(gloss, "menuCatalog", menuCatalog);
+    CharacterizationSupport.setField(gloss.runtime(), "menuCatalog", menuCatalog);
 
     runner = new QueuedRunner();
     Path panelData = temp.newFolder("panels").toPath();

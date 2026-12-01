@@ -154,7 +154,7 @@ final class BoardNativeObjectives extends PacketListenerAbstract {
         sample(samples, now);
         Title cached = viewer.titles[index];
         if (cached == null || !cached.definition().equals(definition) || now - cached.deadline() >= 0) {
-            String rendered = plugin.text().render(player, definition.title());
+            String rendered = plugin.runtime().text().render(player, definition.title());
             Component title = TextUtils.parse(rendered == null ? "" : rendered);
             cached = new Title(definition, title, now + definition.refreshTicks() * TICK_NANOS);
             viewer.titles[index] = cached;
@@ -175,7 +175,7 @@ final class BoardNativeObjectives extends PacketListenerAbstract {
             if (claimed != token) {
                 continue;
             }
-            boolean scheduled = plugin.scheduler().runEntity(subject, () -> sampleSubject(samples, subject, token));
+            boolean scheduled = plugin.runtime().scheduler().runEntity(subject, () -> sampleSubject(samples, subject, token));
             if (!scheduled) {
                 samples.pending.remove(subjectId, token);
             }
@@ -197,7 +197,7 @@ final class BoardNativeObjectives extends PacketListenerAbstract {
             double raw = ExprEvaluator.number(samples.expression, scope);
             int score = score(raw);
             String text = samples.source.valueText().isEmpty() ? ""
-                : plugin.text().render(subject, samples.source.valueText());
+                : plugin.runtime().text().render(subject, samples.source.valueText());
             samples.update(subjectId, token, new SubjectValue(subject.getName(),
                 new BoardObjectiveRenderer.Value(score, samples.source.format(), text == null ? "" : text)));
         } catch (RuntimeException failure) {

@@ -110,7 +110,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
 
     public BoardService(Gloss plugin) {
         this.plugin = plugin;
-        this.staticRender = raw -> plugin.text().renderStatic(raw);
+        this.staticRender = raw -> plugin.runtime().text().renderStatic(raw);
         File folder = new File(plugin.getDataFolder(), BoardDoc.KIND);
         this.store = new DocumentStore<>(BoardDoc.KIND, folder, REVISER);
         this.storage = new BoardStorageQueue(store,
@@ -144,7 +144,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
 
     public Map<String, Object> cadenceSnapshot() {
         return Map.of(
-            "configuredIntervalTicks", plugin.cfg().boards().updateIntervalTicks(),
+            "configuredIntervalTicks", plugin.runtime().cfg().boards().updateIntervalTicks(),
             "ordinaryDriverRunning", ordinaryManager != null,
             "ordinaryDriverIntervalTicks", ordinaryManager == null ? 0 : ordinaryManagerIntervalTicks,
             "fastDriverRunning", animationManager != null,
@@ -177,22 +177,22 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
      * feature on through {@link #reload()} picks the boards up without a restart.
      */
     public void enable() {
-        if (plugin.cfg().boards().enabled()) {
+        if (plugin.runtime().cfg().boards().enabled()) {
             defaults.extractMissing();
         }
         loadAllBoards();
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        if (plugin.cfg().boards().enabled()) {
+        if (plugin.runtime().cfg().boards().enabled()) {
             createManagers();
         }
-        plugin.watchdog().register("boards", this::pollRegistry);
-        syncPacketListeners(plugin.cfg().boards().enabled());
-        plugin.scheduler().s(this::selectAllAutomatically, 1);
+        plugin.runtime().watchdog().register("boards", this::pollRegistry);
+        syncPacketListeners(plugin.runtime().cfg().boards().enabled());
+        plugin.runtime().scheduler().s(this::selectAllAutomatically, 1);
     }
 
     public void disable() {
         HandlerList.unregisterAll(this);
-        plugin.watchdog().unregister("boards");
+        plugin.runtime().watchdog().unregister("boards");
         syncPacketListeners(false);
         scoreFormats.clear();
         loggedSidebarObjective = false;
@@ -209,7 +209,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
     }
 
     public void reload() {
-        boolean enabled = plugin.cfg().boards().enabled();
+        boolean enabled = plugin.runtime().cfg().boards().enabled();
         syncPacketListeners(enabled);
         if (enabled) {
             defaults.extractMissing();
@@ -217,7 +217,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
         loadAllBoards();
         if (enabled && ordinaryManager == null) {
             createManagers();
-        } else if (enabled && ordinaryManagerIntervalTicks != plugin.cfg().boards().updateIntervalTicks()) {
+        } else if (enabled && ordinaryManagerIntervalTicks != plugin.runtime().cfg().boards().updateIntervalTicks()) {
             stopManagers();
             createManagers();
         } else if (!enabled && ordinaryManager != null) {
@@ -261,7 +261,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (boardId.equals(selections.get(player.getUniqueId()))) {
                 sticky.remove(player.getUniqueId());
-                plugin.scheduler().runEntity(player, () -> selectAutomatically(player));
+                plugin.runtime().scheduler().runEntity(player, () -> selectAutomatically(player));
             }
         }
         return true;
@@ -343,12 +343,12 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
         if (FoliaScheduler.isOwnedByCurrentRegion(player)) {
             refresh.run();
         } else {
-            plugin.scheduler().runEntity(player, refresh);
+            plugin.runtime().scheduler().runEntity(player, refresh);
         }
     }
 
     public void reselectAll() {
-        plugin.scheduler().s(this::selectAllAutomatically);
+        plugin.runtime().scheduler().s(this::selectAllAutomatically);
     }
 
     @EventHandler
@@ -393,7 +393,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
     }
 
     private void createManagers() {
-        int ordinaryIntervalTicks = plugin.cfg().boards().updateIntervalTicks();
+        int ordinaryIntervalTicks = plugin.runtime().cfg().boards().updateIntervalTicks();
         ordinaryManager = createManager(ordinaryIntervalTicks, "ordinary");
         ordinaryManagerIntervalTicks = ordinaryIntervalTicks;
         int animationIntervalTicks = Math.min(ordinaryIntervalTicks, ANIMATION_REFRESH_INTERVAL_TICKS);
@@ -403,7 +403,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
         // The sweep is armed every tick and walks a slice of the fleet, so a 1,000 player server
         // re-selects every viewer once per interval without a single-tick burst.
         selectionStripeIndex = 0;
-        selectionTaskId = plugin.scheduler().sr(this::selectStripe, SELECTION_STRIPE_PERIOD_TICKS);
+        selectionTaskId = plugin.runtime().scheduler().sr(this::selectStripe, SELECTION_STRIPE_PERIOD_TICKS);
     }
 
     private BoardManager<Board> createManager(int intervalTicks, String cadenceName) {
@@ -423,7 +423,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
         ordinaryManager = null;
         animationManager = null;
         if (selectionTaskId != -1) {
-            plugin.scheduler().csr(selectionTaskId);
+            plugin.runtime().scheduler().csr(selectionTaskId);
             selectionTaskId = -1;
         }
         if (activeOrdinaryManager != null) {
@@ -523,17 +523,17 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
 
     private void selectOne(Player player) {
         if (sticky.contains(player.getUniqueId())) {
-            plugin.scheduler().runEntity(player, () -> resyncSelected(player));
+            plugin.runtime().scheduler().runEntity(player, () -> resyncSelected(player));
             return;
         }
-        plugin.scheduler().runEntity(player, () -> selectAutomatically(player));
+        plugin.runtime().scheduler().runEntity(player, () -> selectAutomatically(player));
     }
 
     private void syncManager(Player player) {
         if (ordinaryManager == null) {
             return;
         }
-        plugin.scheduler().runEntity(player, () -> resyncSelected(player));
+        plugin.runtime().scheduler().runEntity(player, () -> resyncSelected(player));
     }
 
     /** Refreshes the viewer's profile and manager for the board it is already on. */
@@ -579,7 +579,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
 
     private boolean suppressForProxy(Player player) {
         UUID uuid = player.getUniqueId();
-        if (plugin.proxyOwnership() == null || !plugin.proxyOwnership().ownsScoreboard(uuid)) {
+        if (plugin.runtime().proxyOwnership() == null || !plugin.runtime().proxyOwnership().ownsScoreboard(uuid)) {
             return false;
         }
         nativeObjectives.release(player);
@@ -602,7 +602,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
     }
 
     private boolean usesFastRefresh(GlossBoardMeta meta) {
-        return meta != null && meta.usesFastRefresh(plugin.cfg().text().functions());
+        return meta != null && meta.usesFastRefresh(plugin.runtime().cfg().text().functions());
     }
 
     static int refreshIntervalTicks(GlossBoardMeta meta, int configuredIntervalTicks) {
@@ -796,7 +796,7 @@ public final class BoardService implements Listener, Explainable, RegistryOwner 
         }
 
         private String render(Player player, String raw) {
-            String rendered = plugin.text().render(player, raw);
+            String rendered = plugin.runtime().text().render(player, raw);
             return rendered == null ? "" : rendered;
         }
 

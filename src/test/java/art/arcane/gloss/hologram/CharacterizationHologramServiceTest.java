@@ -1,7 +1,7 @@
 package art.arcane.gloss.hologram;
 
-import art.arcane.gloss.Gloss;
 import art.arcane.gloss.GlossConfig;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.api.Hologram;
 import art.arcane.volmlib.util.scheduling.FoliaScheduler;
 import art.arcane.gloss.hologram.CharacterizationHarness.DisplayHandle;
@@ -177,9 +177,9 @@ class CharacterizationHologramServiceTest {
                 file.text.functions = enabled;
             }
         });
-        Method reload = Gloss.class.getDeclaredMethod("reloadServices", GlossConfig.class, GlossConfig.class, boolean.class);
+        Method reload = GlossRuntime.class.getDeclaredMethod("reloadServices", GlossConfig.class, GlossConfig.class, boolean.class);
         reload.setAccessible(true);
-        reload.invoke(harness.gloss, previous, harness.config, false);
+        reload.invoke(harness.gloss.runtime(), previous, harness.config, false);
     }
 
     private long oneTickTaskCount() {

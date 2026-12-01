@@ -49,8 +49,8 @@ public final class GiveMenuAction extends MenuAction<GiveActionData> {
 
   static void send(Player viewer, TextKey key) {
     Gloss plugin = Gloss.instance;
-    if (plugin != null && plugin.getLocalization() != null) {
-      plugin.getLocalization().send(viewer, key);
+    if (plugin != null && plugin.runtime().getLocalization() != null) {
+      plugin.runtime().getLocalization().send(viewer, key);
     }
   }
 

@@ -116,10 +116,10 @@ public final class HologramAnimator {
     private volatile long settledIntervalMillis;
 
     public HologramAnimator(Gloss plugin) {
-        this(plugin::cfg,
-            name -> plugin.text().hasFunction(name),
+        this(() -> plugin.runtime().cfg(),
+            name -> plugin.runtime().text().hasFunction(name),
             name -> resolveClip(plugin, name),
-            clip -> plugin.animations().staticFrames(clip),
+            clip -> plugin.runtime().animations().staticFrames(clip),
             HologramAnimator::sendPacket);
     }
 
@@ -549,7 +549,7 @@ public final class HologramAnimator {
             return null;
         }
 
-        return plugin.animations().clip(name.substring(FUNCTION_PREFIX.length()));
+        return plugin.runtime().animations().clip(name.substring(FUNCTION_PREFIX.length()));
     }
 
     private static void sendPacket(AnimationTextSender.Batch batch) {

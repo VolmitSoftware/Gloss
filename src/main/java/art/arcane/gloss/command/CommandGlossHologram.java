@@ -39,12 +39,12 @@ public class CommandGlossHologram {
         if (GlossCommandMessages.denied(player, "gloss.holograms.create")) {
             return;
         }
-        if (plugin.holograms().has(id)) {
+        if (plugin.runtime().holograms().has(id)) {
             GlossCommandMessages.send(player, GlossMessages.HOLOGRAM_EXISTS, MessageArgument.untrusted("id", id));
             return;
         }
 
-        AnchoredHologram hologram = plugin.holograms().create(id, player.getLocation());
+        AnchoredHologram hologram = plugin.runtime().holograms().create(id, player.getLocation());
         hologram.setLines(HologramBaselines.defaultLines());
         GlossCommandMessages.send(player, GlossMessages.HOLOGRAM_CREATED, MessageArgument.untrusted("id", id));
     }
@@ -55,12 +55,12 @@ public class CommandGlossHologram {
         if (GlossCommandMessages.denied(sender, "gloss.holograms.delete")) {
             return;
         }
-        if (!plugin.holograms().has(id)) {
+        if (!plugin.runtime().holograms().has(id)) {
             GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_MISSING, MessageArgument.untrusted("id", id));
             return;
         }
 
-        plugin.holograms().delete(id);
+        plugin.runtime().holograms().delete(id);
         GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_DELETED, MessageArgument.untrusted("id", id));
     }
 
@@ -196,14 +196,14 @@ public class CommandGlossHologram {
         if (location == null) {
             return;
         }
-        plugin.scheduler().teleport(player, location);
+        plugin.runtime().scheduler().teleport(player, location);
         GlossCommandMessages.send(player, GlossMessages.HOLOGRAM_TELEPORTED, MessageArgument.untrusted("id", id));
     }
 
     @Director(name = "list", descriptionKey = "command.help.hologram.list", description = "List holograms; click one to teleport")
     public void list(@Param(name = "sender", contextual = true) CommandSender sender,
                      @Param(name = "page", defaultValue = "1", descriptionKey = "command.help.arg.list_page", description = "One-based list page") int page) {
-        List<AnchoredHologram> holograms = plugin.holograms().all();
+        List<AnchoredHologram> holograms = plugin.runtime().holograms().all();
         if (holograms.isEmpty()) {
             GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_LIST_EMPTY);
             return;
@@ -291,7 +291,7 @@ public class CommandGlossHologram {
         if (GlossCommandMessages.denied(player, "gloss.holograms.create")) {
             return;
         }
-        if (plugin.holograms().has(id)) {
+        if (plugin.runtime().holograms().has(id)) {
             GlossCommandMessages.send(player, GlossMessages.HOLOGRAM_EXISTS, MessageArgument.untrusted("id", id));
             return;
         }
@@ -308,7 +308,7 @@ public class CommandGlossHologram {
             return;
         }
 
-        AnchoredHologram hologram = plugin.holograms().create(id, player.getLocation());
+        AnchoredHologram hologram = plugin.runtime().holograms().create(id, player.getLocation());
         hologram.setStyle(hologram.style().withScale((float) scale, (float) scale, (float) scale));
         hologram.setLines(List.of(text));
         GlossCommandMessages.send(player, GlossMessages.HOLOGRAM_RENDERED,
@@ -335,7 +335,7 @@ public class CommandGlossHologram {
                     MessageArgument.untrusted("player", playerName));
             return;
         }
-        if (!plugin.holograms().setPage(id, viewer.getUniqueId(), page)) {
+        if (!plugin.runtime().holograms().setPage(id, viewer.getUniqueId(), page)) {
             GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_PAGE_UNKNOWN,
                     MessageArgument.untrusted("id", id),
                     MessageArgument.untrusted("page", page));
@@ -343,7 +343,7 @@ public class CommandGlossHologram {
         }
         GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_PAGE_SET,
                 MessageArgument.untrusted("player", viewer.getName()),
-                MessageArgument.untrusted("page", plugin.holograms().viewerPage(id, viewer.getUniqueId())),
+                MessageArgument.untrusted("page", plugin.runtime().holograms().viewerPage(id, viewer.getUniqueId())),
                 MessageArgument.untrusted("id", id));
     }
 
@@ -353,7 +353,7 @@ public class CommandGlossHologram {
         if (find(sender, id) == null) {
             return;
         }
-        List<MenuActionData> actions = plugin.holograms().actions(id);
+        List<MenuActionData> actions = plugin.runtime().holograms().actions(id);
         if (actions.isEmpty()) {
             GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_ACTIONS_EMPTY,
                     MessageArgument.untrusted("id", id));
@@ -370,7 +370,7 @@ public class CommandGlossHologram {
     }
 
     private AnchoredHologram find(CommandSender sender, String id) {
-        AnchoredHologram hologram = plugin.holograms().get(id);
+        AnchoredHologram hologram = plugin.runtime().holograms().get(id);
         if (hologram == null) {
             GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_MISSING, MessageArgument.untrusted("id", id));
         }
@@ -385,7 +385,7 @@ public class CommandGlossHologram {
         }
         GlossCommandMessages.send(sender, GlossMessages.HOLOGRAM_INFO_UNLOADED,
                 MessageArgument.untrusted("id", id),
-                MessageArgument.untrusted("world", plugin.holograms().worldName(id)));
+                MessageArgument.untrusted("world", plugin.runtime().holograms().worldName(id)));
         return null;
     }
 

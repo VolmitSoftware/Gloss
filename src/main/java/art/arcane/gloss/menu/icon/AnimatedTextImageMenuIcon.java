@@ -73,7 +73,7 @@ public class AnimatedTextImageMenuIcon extends MenuIcon<AnimatedImageData> {
       boolean pending = false;
       int height = 0;
       for (String path : data.requireSource()) {
-        Optional<ImageAssets.PreparedImage> prepared = Gloss.instance.getImageAssets().prepared(path);
+        Optional<ImageAssets.PreparedImage> prepared = Gloss.instance.runtime().getImageAssets().prepared(path);
         if (prepared.isEmpty()) {
           pending = true;
           continue;

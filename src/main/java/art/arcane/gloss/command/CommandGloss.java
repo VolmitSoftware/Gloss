@@ -187,7 +187,7 @@ public class CommandGloss {
 
     @Director(name = "language", sync = true, descriptionKey = "command.help.language", description = "Choose your language or the server default")
     public void language(@Param(name = "sender", contextual = true) CommandSender sender) {
-        plugin.languageSwitcher().open(sender);
+        plugin.runtime().languageSwitcher().open(sender);
     }
 
     @Director(name = "status", descriptionKey = "command.help.status", description = "Show terse runtime counts")
@@ -197,21 +197,21 @@ public class CommandGloss {
         }
 
         GlossCommandMessages.send(sender, GlossMessages.STATUS_HOLOGRAMS,
-                MessageArgument.trusted("count", plugin.holograms().hologramCount()),
-                MessageArgument.trusted("temporary", plugin.holograms().temporaryCount()),
-                MessageArgument.trusted("entities", plugin.holograms().activeEntityCount()));
+                MessageArgument.trusted("count", plugin.runtime().holograms().hologramCount()),
+                MessageArgument.trusted("temporary", plugin.runtime().holograms().temporaryCount()),
+                MessageArgument.trusted("entities", plugin.runtime().holograms().activeEntityCount()));
         GlossCommandMessages.send(sender, GlossMessages.STATUS_BOARDS,
-                MessageArgument.trusted("count", plugin.boards().boards().size()));
+                MessageArgument.trusted("count", plugin.runtime().boards().boards().size()));
         GlossCommandMessages.send(sender, GlossMessages.STATUS_EMOJI,
                 MessageArgument.trusted("enabled", CommandGlossEmoji.enabledEmoji(plugin).size()),
-                MessageArgument.trusted("total", plugin.emoji().all().size()));
+                MessageArgument.trusted("total", plugin.runtime().emoji().all().size()));
         GlossCommandMessages.send(sender, GlossMessages.STATUS_ANIMATIONS,
-                MessageArgument.trusted("count", plugin.animations().names().size()));
+                MessageArgument.trusted("count", plugin.runtime().animations().names().size()));
         GlossCommandMessages.send(sender, GlossMessages.STATUS_EFFECTS,
-                MessageArgument.trusted("bubbles", plugin.bubbles().activeCount()),
-                MessageArgument.trusted("indicators", plugin.indicators().activeCount()),
-                MessageArgument.trusted("drops", plugin.drops().activeCount()));
-        if (plugin.governor() instanceof BudgetedVisibilityGovernor governor) {
+                MessageArgument.trusted("bubbles", plugin.runtime().bubbles().activeCount()),
+                MessageArgument.trusted("indicators", plugin.runtime().indicators().activeCount()),
+                MessageArgument.trusted("drops", plugin.runtime().drops().activeCount()));
+        if (plugin.runtime().governor() instanceof BudgetedVisibilityGovernor governor) {
             BudgetedVisibilityGovernor.Snapshot budgets = governor.snapshot();
             GlossCommandMessages.send(sender, GlossMessages.STATUS_VISIBILITY,
                 MessageArgument.trusted("entities", budgets.visibleEntities()),
@@ -222,7 +222,7 @@ public class CommandGloss {
                 MessageArgument.trusted("expired", budgets.expired()),
                 MessageArgument.trusted("retiring", DisplayEntityManager.pendingRetirements()));
         }
-        ImageAssets images = plugin.getImageAssets();
+        ImageAssets images = plugin.runtime().getImageAssets();
         if (images != null) {
             ImageAssets.Snapshot assets = images.snapshot();
             GlossCommandMessages.send(sender, GlossMessages.STATUS_IMAGES,
@@ -237,7 +237,7 @@ public class CommandGloss {
                 MessageArgument.trusted("count", DocumentRegistry.unsupportedSchemaTotal()));
         GlossCommandMessages.send(sender, GlossMessages.STATUS_TEXTIMAGE_OVERSIZE,
                 MessageArgument.trusted("count", TextImageRasterCache.oversizeCount()));
-        BedrockService bedrock = plugin.bedrock();
+        BedrockService bedrock = plugin.runtime().bedrock();
         GlossCommandMessages.send(sender, GlossMessages.STATUS_BEDROCK,
                 MessageArgument.trusted("name", bedrock == null ? "off" : bedrock.describe()),
                 MessageArgument.trusted("count", onlineBedrockViewers(bedrock)));

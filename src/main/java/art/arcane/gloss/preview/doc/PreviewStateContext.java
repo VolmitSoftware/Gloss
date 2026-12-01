@@ -119,7 +119,7 @@ public final class PreviewStateContext implements ExprScope {
         : null;
     this.world = world;
     Gloss active = Gloss.instance;
-    TextPipeline text = active == null ? null : active.text();
+    TextPipeline text = active == null ? null : active.runtime().text();
     this.standardScope = text == null ? null : text.expressionScope(player);
   }
 

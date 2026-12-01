@@ -1,6 +1,8 @@
 package art.arcane.gloss.surface;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
+import art.arcane.gloss.GlossRuntime;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.condition.BoundedConditionErrorCallback;
 import art.arcane.gloss.condition.ShowCondition;
@@ -62,6 +64,7 @@ class SurfaceProxyOwnershipTest {
             });
         field(Bukkit.class, "server").set(null, server);
         plugin = allocate(Gloss.class);
+        CharacterizationSupport.attachRuntime(plugin);
         set(plugin, JavaPlugin.class, "dataFolder", folder);
         set(plugin, JavaPlugin.class, "server", server);
         set(plugin, JavaPlugin.class, "logger", Logger.getAnonymousLogger());
@@ -70,14 +73,14 @@ class SurfaceProxyOwnershipTest {
         config.text.functions = false;
         config.text.placeholders = false;
         config.normalize();
-        set(plugin, Gloss.class, "config", GlossConfig.from(config));
-        set(plugin, Gloss.class, "text", new TextPipeline(plugin));
-        set(plugin, Gloss.class, "scheduler", new SchedulerRuntime(() -> plugin, Runnable::run,
+        set(plugin.runtime(), GlossRuntime.class, "config", GlossConfig.from(config));
+        set(plugin.runtime(), GlossRuntime.class, "text", new TextPipeline(plugin));
+        set(plugin.runtime(), GlossRuntime.class, "scheduler", new SchedulerRuntime(() -> plugin, Runnable::run,
             ignored -> {}, ignored -> {}, failure -> { throw new AssertionError(failure); }));
         ownership = new BackendProxyOwnership(plugin);
         set(ownership, BackendProxyOwnership.class, "enabled", true);
         set(ownership, BackendProxyOwnership.class, "key", KEY);
-        set(plugin, Gloss.class, "proxyOwnership", ownership);
+        set(plugin.runtime(), GlossRuntime.class, "proxyOwnership", ownership);
         surfaces = allocate(SurfaceService.class);
         set(surfaces, SurfaceService.class, "plugin", plugin);
         set(surfaces, SurfaceService.class, "delivery", new CompositorDelivery(plugin));
@@ -95,7 +98,7 @@ class SurfaceProxyOwnershipTest {
                 new SurfaceDoc.Selection(10, "true"),
                 new SurfaceDoc.Presentation(null, null, "Event", null, "1", "red", "solid", null, null, null,
                     null, null, null, null), List.of())))));
-        set(plugin, Gloss.class, "laneServices", List.of(surfaces));
+        set(plugin.runtime(), GlossRuntime.class, "laneServices", List.of(surfaces));
         player = (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
             (proxy, method, arguments) -> switch (method.getName()) {
                 case "getUniqueId" -> playerId;

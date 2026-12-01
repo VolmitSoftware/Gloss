@@ -1,6 +1,7 @@
 package art.arcane.gloss.text;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.menu.CharacterizationSupport;
 import org.junit.jupiter.api.Test;
 import org.bukkit.entity.Player;
 
@@ -131,9 +132,8 @@ class TextExpressionRendererTest {
     @Test
     void viewerRoleAndPlayerPropertiesResolveForTheViewer() throws Exception {
         Gloss plugin = allocated();
-        Field text = Gloss.class.getDeclaredField("text");
-        text.setAccessible(true);
-        text.set(plugin, new TextPipeline(plugin));
+        CharacterizationSupport.attachRuntime(plugin);
+        CharacterizationSupport.setField(plugin.runtime(), "text", new TextPipeline(plugin));
         TextExpressionRenderer rendered = new TextExpressionRenderer(plugin,
             new TextExpressionRenderer.RuntimeValues(() -> 1, () -> 20, () -> 20.0D));
         Player viewer = player("Ada", 42, 15.0D, 7);

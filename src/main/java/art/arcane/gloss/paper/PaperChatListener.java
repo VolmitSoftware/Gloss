@@ -52,7 +52,7 @@ public final class PaperChatListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        ChannelService channels = plugin.service(ChannelService.class);
+        ChannelService channels = plugin.runtime().service(ChannelService.class);
         if (channels == null || !channels.active()) {
             return;
         }

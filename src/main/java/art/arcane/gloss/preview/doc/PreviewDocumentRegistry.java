@@ -237,15 +237,15 @@ public final class PreviewDocumentRegistry implements RegistryOwner {
     }
     reload();
     watching = true;
-    Gloss.instance.watchdog().register(WATCHDOG_ENTRY, this::watchTick);
+    Gloss.instance.runtime().watchdog().register(WATCHDOG_ENTRY, this::watchTick);
   }
 
   public void stopWatching() {
     watching = false;
     registry.close();
     Gloss plugin = Gloss.instance;
-    if (plugin != null && plugin.watchdog() != null) {
-      plugin.watchdog().unregister(WATCHDOG_ENTRY);
+    if (plugin != null && plugin.runtime().watchdog() != null) {
+      plugin.runtime().watchdog().unregister(WATCHDOG_ENTRY);
     }
   }
 
@@ -288,7 +288,7 @@ public final class PreviewDocumentRegistry implements RegistryOwner {
     if (plugin == null) {
       return;
     }
-    MenuSessionManager sessions = plugin.getSessionManager();
+    MenuSessionManager sessions = plugin.runtime().getSessionManager();
     if (sessions != null) {
       sessions.closeAllPreviews();
     }

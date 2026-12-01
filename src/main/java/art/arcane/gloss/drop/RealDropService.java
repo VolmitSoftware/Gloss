@@ -96,7 +96,7 @@ final class RealDropService {
         this.lightOwners = new ConcurrentHashMap<>();
         this.lightChunkUsage = new ConcurrentHashMap<>();
         this.admissions = new AdmissionBudget(MAX_ACTIVE_PRESENTATIONS);
-        this.detachedRegionizedDisplays = plugin.scheduler().isFoliaThreading();
+        this.detachedRegionizedDisplays = plugin.runtime().scheduler().isFoliaThreading();
     }
 
     void enable() {
@@ -118,7 +118,7 @@ final class RealDropService {
         List<State> snapshot = new ArrayList<>(states.values());
         for (State state : snapshot) {
             state.closed = true;
-            if (plugin.scheduler().isOwnedByCurrentRegion(state.item)) {
+            if (plugin.runtime().scheduler().isOwnedByCurrentRegion(state.item)) {
                 teardownOwned(state);
             } else {
                 scheduleTeardown(state);
@@ -130,8 +130,8 @@ final class RealDropService {
         if (item == null) {
             return;
         }
-        if (!plugin.scheduler().isOwnedByCurrentRegion(item)) {
-            plugin.scheduler().runEntity(item, () -> presentOwned(item, label, selection));
+        if (!plugin.runtime().scheduler().isOwnedByCurrentRegion(item)) {
+            plugin.runtime().scheduler().runEntity(item, () -> presentOwned(item, label, selection));
             return;
         }
         presentOwned(item, label, selection);
@@ -143,15 +143,15 @@ final class RealDropService {
         }
         State state = states.get(item.getUniqueId());
         if (state == null) {
-            if (plugin.scheduler().isOwnedByCurrentRegion(item)) {
+            if (plugin.runtime().scheduler().isOwnedByCurrentRegion(item)) {
                 healOwned(item);
             } else {
-                plugin.scheduler().runEntity(item, () -> healOwned(item));
+                plugin.runtime().scheduler().runEntity(item, () -> healOwned(item));
             }
             return;
         }
         state.closed = true;
-        if (plugin.scheduler().isOwnedByCurrentRegion(item)) {
+        if (plugin.runtime().scheduler().isOwnedByCurrentRegion(item)) {
             teardownOwned(state);
         } else {
             scheduleTeardown(state);
@@ -210,7 +210,7 @@ final class RealDropService {
             return;
         }
         state.retryPending = true;
-        plugin.scheduler().runEntity(item, () -> retryPresent(item, state), 1);
+        plugin.runtime().scheduler().runEntity(item, () -> retryPresent(item, state), 1);
     }
 
     private void retryPresent(Item item, State state) {
@@ -382,17 +382,17 @@ final class RealDropService {
     }
 
     private TemporaryHologram spawnLabel(State state, Label label, GlossConfig.RealDrops config) {
-        TemporaryHologram hologram = plugin.holograms().createTemporary(
+        TemporaryHologram hologram = plugin.runtime().holograms().createTemporary(
             "real-drop-label-" + state.itemId,
             state.item.getLocation().add(0, config.labels().yOffset(), 0), Long.MAX_VALUE);
-        plugin.holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.DROP);
-        plugin.holograms().setRefresh(hologram, config.labels().refresh());
+        plugin.runtime().holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.DROP);
+        plugin.runtime().holograms().setRefresh(hologram, config.labels().refresh());
         try {
             hologram.setStyle(config.labels().style());
             hologram.setBox(config.labels().box());
             DropNameService.applyLabelText(hologram, label);
             if (!state.selection.universalAudience()) {
-                plugin.holograms().setViewerCondition(hologram,
+                plugin.runtime().holograms().setViewerCondition(hologram,
                     viewer -> !state.closed && audienceVisible(state, viewer));
             }
             return hologram;
@@ -691,7 +691,7 @@ final class RealDropService {
     private void schedulePoll(State state, GlossConfig.RealDrops config, int fullPollTicks) {
         state.fullPollRemainingTicks = fullPollTicks;
         int delay = Math.max(1, particlePollDelay(config.particleLayers(), fullPollTicks,
-            plugin.cfg().particles().enabled()));
+            plugin.runtime().cfg().particles().enabled()));
         state.lastPollDelayTicks = delay;
         scheduleTick(state, delay);
     }
@@ -1280,7 +1280,7 @@ final class RealDropService {
     }
 
     private void emitParticles(State state, GlossConfig.RealDrops config) {
-        if (!plugin.cfg().particles().enabled() || config.particleLayers().isEmpty()) {
+        if (!plugin.runtime().cfg().particles().enabled() || config.particleLayers().isEmpty()) {
             return;
         }
         Location itemOrigin = state.item.getLocation().clone();
@@ -1309,13 +1309,13 @@ final class RealDropService {
             range = Math.max(range, layer.viewDistance());
         }
         if (itemParticles) {
-            plugin.holograms().forEachNearbyViewer(itemOrigin, range * range,
-                viewer -> plugin.scheduler().runEntity(viewer,
+            plugin.runtime().holograms().forEachNearbyViewer(itemOrigin, range * range,
+                viewer -> plugin.runtime().scheduler().runEntity(viewer,
                     () -> emitParticlesForViewer(emission, viewer, false)));
         }
         if (labelParticles) {
-            plugin.holograms().forEachNearbyViewer(labelOrigin, range * range,
-                viewer -> plugin.scheduler().runEntity(viewer,
+            plugin.runtime().holograms().forEachNearbyViewer(labelOrigin, range * range,
+                viewer -> plugin.runtime().scheduler().runEntity(viewer,
                     () -> emitParticlesForViewer(emission, viewer, true)));
         }
     }
@@ -1332,7 +1332,7 @@ final class RealDropService {
         }
         ParticleText.Rendered label = emission.renderer() != null ? DropNameService.particleText(emission.renderer().apply(null)) : emission.authoredLabel().isEmpty()
             ? new ParticleText.Rendered(emission.renderedLabel(), List.of())
-            : plugin.text().renderLegacyParticleText(null, emission.authoredLabel());
+            : plugin.runtime().text().renderLegacyParticleText(null, emission.authoredLabel());
         shared = new ParticleLabel(label, particleTargets(emission, label));
         emission.shared().set(shared);
         return shared;
@@ -1354,7 +1354,7 @@ final class RealDropService {
         }
         Location location = viewer.getLocation();
         Location anchor = emission.itemOrigin();
-        if (location.getWorld() != anchor.getWorld() || plugin.governor().tier(viewer,
+        if (location.getWorld() != anchor.getWorld() || plugin.runtime().governor().tier(viewer,
             VisibilityGovernor.Surface.DROP, location.distanceSquared(anchor)) != VisibilityGovernor.Tier.FULL) {
             return;
         }
@@ -1363,7 +1363,7 @@ final class RealDropService {
         boolean due = false;
         for (ParticleLayer layer : layers) {
             if (isLabelParticleScope(layer.target().scope()) == labelScope
-                && plugin.particles().isDue(viewer, emission.state(), layer, emission.tick())) {
+                && plugin.runtime().particles().isDue(viewer, emission.state(), layer, emission.tick())) {
                 due = true;
                 break;
             }
@@ -1374,7 +1374,7 @@ final class RealDropService {
         ParticleLabel shared = emission.viewerText() ? null : sharedParticleLabel(emission);
         ParticleText.Rendered label = shared == null
             ? emission.renderer() == null
-                ? plugin.text().renderLegacyParticleText(viewer, emission.authoredLabel())
+                ? plugin.runtime().text().renderLegacyParticleText(viewer, emission.authoredLabel())
                 : DropNameService.particleText(emission.renderer().apply(viewer))
             : shared.label();
         Location origin = labelScope ? emission.labelOrigin() : emission.itemOrigin();
@@ -1386,7 +1386,7 @@ final class RealDropService {
             ParticleLayer layer = layers.get(index);
             String scope = layer.target().scope();
             if (isLabelParticleScope(scope) != labelScope
-                || !plugin.particles().isDue(viewer, emission.state(), layer, emission.tick())) {
+                || !plugin.runtime().particles().isDue(viewer, emission.state(), layer, emission.tick())) {
                 continue;
             }
             List<ParticleRect> targets = shared == null
@@ -1395,7 +1395,7 @@ final class RealDropService {
             if (!scope.equals("local") && targets.isEmpty()) {
                 continue;
             }
-            plugin.particles().emit(viewer, emission.state(), frame, layer, targets, emission.tick());
+            plugin.runtime().particles().emit(viewer, emission.state(), frame, layer, targets, emission.tick());
         }
     }
 
@@ -1473,7 +1473,7 @@ final class RealDropService {
         long tick = System.currentTimeMillis() / 50L;
         Location anchor = state.item.getLocation();
         Set<UUID> current = new HashSet<>();
-        plugin.holograms().forEachViewerWithinBox(anchor, range, viewer -> {
+        plugin.runtime().holograms().forEachViewerWithinBox(anchor, range, viewer -> {
             current.add(viewer.getUniqueId());
             if (!state.audience.refreshRequired(viewer.getUniqueId(), revision, tick)) {
                 return;
@@ -1504,7 +1504,7 @@ final class RealDropService {
                 state.audience.forget(viewerId);
                 continue;
             }
-            plugin.scheduler().runEntity(viewer, () -> {
+            plugin.runtime().scheduler().runEntity(viewer, () -> {
                 state.displayBudget.hide(viewer);
                 restoreItemForViewer(state, viewer);
                 state.audience.forget(viewerId);
@@ -1522,7 +1522,7 @@ final class RealDropService {
             applyAudience(state, selection, viewer, displays, revision, tick, anchor);
             return;
         }
-        plugin.scheduler().runEntity(viewer,
+        plugin.runtime().scheduler().runEntity(viewer,
             () -> applyAudience(state, selection, viewer, displays, revision, tick, anchor));
     }
 
@@ -1539,7 +1539,7 @@ final class RealDropService {
         double distance = audienceDistanceSquared(location, anchor, projectedDistance);
         boolean eligible = !hiddenOnBedrock(viewer) && selection.visibleTo(plugin, viewer)
             && Double.isFinite(distance)
-            && plugin.governor().tier(viewer, VisibilityGovernor.Surface.DROP, distance)
+            && plugin.runtime().governor().tier(viewer, VisibilityGovernor.Surface.DROP, distance)
                 != VisibilityGovernor.Tier.CULLED;
         boolean visible;
         if (eligible) {
@@ -1620,7 +1620,7 @@ final class RealDropService {
             if (viewer == null) {
                 continue;
             }
-            plugin.scheduler().runEntity(viewer, () -> {
+            plugin.runtime().scheduler().runEntity(viewer, () -> {
                 if (!viewer.isOnline()) {
                     return;
                 }
@@ -1773,14 +1773,14 @@ final class RealDropService {
 
     private boolean presentationOwned(State state) {
         Display carrier = carrierOrNull(state);
-        if (carrier == null || !plugin.scheduler().isOwnedByCurrentRegion(carrier)) {
+        if (carrier == null || !plugin.runtime().scheduler().isOwnedByCurrentRegion(carrier)) {
             return false;
         }
         if (!detachedRegionizedDisplays) {
             return true;
         }
         for (Display display : state.visuals) {
-            if (display.isValid() && !plugin.scheduler().isOwnedByCurrentRegion(display)) {
+            if (display.isValid() && !plugin.runtime().scheduler().isOwnedByCurrentRegion(display)) {
                 return false;
             }
         }
@@ -1819,12 +1819,12 @@ final class RealDropService {
         if (display == null) {
             return;
         }
-        plugin.scheduler().runEntity(display, () -> {
+        plugin.runtime().scheduler().runEntity(display, () -> {
             if (!display.isValid()) {
                 return;
             }
             display.setTeleportDuration(duration);
-            plugin.scheduler().teleport(display, destination);
+            plugin.runtime().scheduler().teleport(display, destination);
         });
     }
 
@@ -1919,7 +1919,7 @@ final class RealDropService {
                 entity.remove();
             }
         };
-        if (plugin.scheduler().isOwnedByCurrentRegion(entity)) {
+        if (plugin.runtime().scheduler().isOwnedByCurrentRegion(entity)) {
             removal.run();
             return;
         }

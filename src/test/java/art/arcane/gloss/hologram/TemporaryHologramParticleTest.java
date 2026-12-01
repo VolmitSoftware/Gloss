@@ -43,7 +43,7 @@ class TemporaryHologramParticleTest {
                 harness.at(world, 0D, 65D, 2D), Long.MAX_VALUE);
             temporary.setLines(List.of("<red>Label</red>"));
             temporary.setParticleLayers(settings.particleLayers());
-            cacheParticle(harness.gloss.particles(), settings.particleLayers().getFirst().particle());
+            cacheParticle(harness.gloss.runtime().particles(), settings.particleLayers().getFirst().particle());
             temporary.drive(true);
             harness.driveTemporaryParticles();
 
@@ -86,7 +86,7 @@ class TemporaryHologramParticleTest {
             }
             temporary.setRenderedParticleText(frame.text(), spans);
             temporary.bindRenderedFrames(now -> List.of(prepared.frame(now).text().split("\\n", -1)));
-            cacheParticle(harness.gloss.particles(), settings.particleLayers().getFirst().particle());
+            cacheParticle(harness.gloss.runtime().particles(), settings.particleLayers().getFirst().particle());
             temporary.drive(true);
             harness.driveTemporaryParticles();
             assertTrue(harness.schedulerErrors.isEmpty(), harness.schedulerErrors.toString());

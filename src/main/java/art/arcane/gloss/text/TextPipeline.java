@@ -158,14 +158,14 @@ public final class TextPipeline implements TextRenderer {
         if (subject == null) {
             return "";
         }
-        NametagService nametags = plugin == null ? null : plugin.service(NametagService.class);
+        NametagService nametags = plugin == null ? null : plugin.runtime().service(NametagService.class);
         return nametags == null ? subject.getName() : nametags.displayName(viewer, subject);
     }
 
     private String capturedName(Player viewer, String role, ExprScope scope) {
         ExprRoleSnapshot subject = scope.variableContext().snapshots().get(role);
         String name = String.valueOf(subject.variable("subject.name"));
-        NametagService nametags = plugin == null ? null : plugin.service(NametagService.class);
+        NametagService nametags = plugin == null ? null : plugin.runtime().service(NametagService.class);
         if (nametags == null || !"player".equals(subject.variable("subject.type"))) {
             return name;
         }
@@ -248,7 +248,7 @@ public final class TextPipeline implements TextRenderer {
 
     private static TextPipeline active() {
         Gloss plugin = Gloss.instance;
-        return plugin == null ? null : plugin.text();
+        return plugin == null ? null : plugin.runtime().text();
     }
 
     public static int classify(String raw) {
@@ -361,7 +361,7 @@ public final class TextPipeline implements TextRenderer {
             return "";
         }
 
-        GlossConfig config = plugin.cfg();
+        GlossConfig config = plugin.runtime().cfg();
         BiFunction<Player, String, String> emoji = viewerEmojiFilter;
         return renderChat(activeSender, message, emoji, config.emoji().enabled(), config.chat().colorEnabled());
     }
@@ -382,7 +382,7 @@ public final class TextPipeline implements TextRenderer {
         if (sender == null || message == null || message.isEmpty()) {
             return message == null ? "" : message;
         }
-        return renderChat(sender, message, viewerChatEmojiFilter, plugin.cfg().emoji().enabled(), false);
+        return renderChat(sender, message, viewerChatEmojiFilter, plugin.runtime().cfg().emoji().enabled(), false);
     }
 
     @Override
@@ -427,12 +427,12 @@ public final class TextPipeline implements TextRenderer {
     }
 
     private boolean functionsEnabled() {
-        GlossConfig config = plugin == null ? null : plugin.cfg();
+        GlossConfig config = plugin == null ? null : plugin.runtime().cfg();
         return config == null || config.text().functions();
     }
 
     private boolean placeholdersEnabled() {
-        GlossConfig config = plugin == null ? null : plugin.cfg();
+        GlossConfig config = plugin == null ? null : plugin.runtime().cfg();
         return config == null || config.text().placeholders();
     }
 

@@ -58,7 +58,7 @@ public class CharacterizationPreviewRaycastTest {
   public void installBarePlugin() throws ReflectiveOperationException, IOException {
     Gloss gloss = CharacterizationSupport.bareGloss(
         CharacterizationSupport.server(java.util.Map.of()));
-    CharacterizationSupport.setField(gloss, "previewRegistry",
+    CharacterizationSupport.setField(gloss.runtime(), "previewRegistry",
         new PreviewDocumentRegistry(temp.newFolder("preview-docs")));
     previousInstance = CharacterizationSupport.installGloss(gloss);
     manager = new MenuSessionManager();
@@ -199,11 +199,11 @@ public class CharacterizationPreviewRaycastTest {
     GlossConfigFile file = new GlossConfigFile();
     file.features.previews = false;
     file.normalize();
-    CharacterizationSupport.setField(Gloss.instance, "config", GlossConfig.from(file));
+    CharacterizationSupport.setField(Gloss.instance.runtime(), "config", GlossConfig.from(file));
     try {
       assertNull(lookedAtTarget(player(world.bukkit(), new AtomicInteger())));
     } finally {
-      CharacterizationSupport.setField(Gloss.instance, "config", null);
+      CharacterizationSupport.setField(Gloss.instance.runtime(), "config", null);
     }
   }
 

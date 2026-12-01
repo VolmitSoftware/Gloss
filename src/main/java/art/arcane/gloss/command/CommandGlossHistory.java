@@ -59,6 +59,6 @@ public final class CommandGlossHistory {
   }
 
   private HistoryService history() {
-    return plugin == null ? null : plugin.service(HistoryService.class);
+    return plugin == null ? null : plugin.runtime().service(HistoryService.class);
   }
 }

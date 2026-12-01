@@ -176,7 +176,7 @@ public final class PackDelivery implements Listener {
         if (viewer == null || current == null || url.isEmpty()) {
             return false;
         }
-        if (plugin != null && plugin.bedrock() != null && plugin.bedrock().isBedrock(viewer.getUniqueId())) {
+        if (plugin != null && plugin.runtime().bedrock() != null && plugin.runtime().bedrock().isBedrock(viewer.getUniqueId())) {
             return false;
         }
         UUID playerId = viewer.getUniqueId();
@@ -255,11 +255,11 @@ public final class PackDelivery implements Listener {
         namespace.record(playerId, event.getStatus().name(), request.sha1());
         if (plugin != null) {
             FoliaScheduler.runGlobal(plugin, () -> {
-                if (plugin.getSessionManager() != null) {
-                    plugin.getSessionManager().refreshVisuals();
+                if (plugin.runtime().getSessionManager() != null) {
+                    plugin.runtime().getSessionManager().refreshVisuals();
                 }
-                if (plugin.getPanelRuntime() != null) {
-                    plugin.getPanelRuntime().refreshVisuals();
+                if (plugin.runtime().getPanelRuntime() != null) {
+                    plugin.runtime().getPanelRuntime().refreshVisuals();
                 }
             });
         }

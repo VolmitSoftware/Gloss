@@ -94,13 +94,13 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
      * feature on through {@link #reload()} picks the styles up without a restart.
      */
     public void enable() {
-        boolean enabled = plugin.cfg().bubbles().enabled();
+        boolean enabled = plugin.runtime().cfg().bubbles().enabled();
         if (enabled) {
             extractDefaults();
         }
         registry.reload();
         loadPlayerStyles();
-        plugin.watchdog().register(BubbleStyleDoc.KIND, this::pollRegistry);
+        plugin.runtime().watchdog().register(BubbleStyleDoc.KIND, this::pollRegistry);
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         if (!enabled) {
             synchronized (bubbleLifecycleLock) {
@@ -123,7 +123,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
     }
 
     public void disable() {
-        plugin.watchdog().unregister(BubbleStyleDoc.KIND);
+        plugin.runtime().watchdog().unregister(BubbleStyleDoc.KIND);
         registry.close();
         stopDriver();
         HandlerList.unregisterAll(this);
@@ -133,7 +133,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
     }
 
     public void reload() {
-        boolean enabled = plugin.cfg().bubbles().enabled();
+        boolean enabled = plugin.runtime().cfg().bubbles().enabled();
         if (enabled) {
             extractDefaults();
         }
@@ -206,7 +206,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
     }
 
     private void registerHook() {
-        plugin.chat().addChatHook(this::onChat);
+        plugin.runtime().chat().addChatHook(this::onChat);
         hookRegistered = true;
     }
 
@@ -214,19 +214,19 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
         if (driverTaskId != -1) {
             return;
         }
-        driverTaskId = plugin.scheduler().sr(this::drive, EXPIRY_SWEEP_INTERVAL_TICKS);
+        driverTaskId = plugin.runtime().scheduler().sr(this::drive, EXPIRY_SWEEP_INTERVAL_TICKS);
     }
 
     private void stopDriver() {
         if (driverTaskId == -1) {
             return;
         }
-        plugin.scheduler().csr(driverTaskId);
+        plugin.runtime().scheduler().csr(driverTaskId);
         driverTaskId = -1;
     }
 
     private void onChat(Player sender, String message) {
-        if (!plugin.cfg().bubbles().enabled()) {
+        if (!plugin.runtime().cfg().bubbles().enabled()) {
             return;
         }
         String capturedMessage = message == null ? "" : message;
@@ -234,7 +234,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
     }
 
     private void prepareAndSpawn(Player sender, String message) {
-        if (!plugin.cfg().bubbles().enabled() || !sender.isOnline()) {
+        if (!plugin.runtime().cfg().bubbles().enabled() || !sender.isOnline()) {
             return;
         }
         if (!sender.hasPermission(SEND_PERMISSION)) {
@@ -251,7 +251,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
         }
         String body = bubbleMessage(sender, message);
         ParticleText.Rendered particleText = renderParticleTextBlock(style.prefix(), style.format(), body,
-            style.wordWrapChars(), prefix -> plugin.text().render(sender, prefix));
+            style.wordWrapChars(), prefix -> plugin.runtime().text().render(sender, prefix));
         List<String> lines = List.of(particleText.text().split("\n", -1));
         if (!lines.isEmpty()) {
             spawn(sender, resolved, body, lines, particleText);
@@ -260,7 +260,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
 
     /** The channel engine hands hooks the raw line, so the bubble applies what the sender may use itself. */
     String bubbleMessage(Player sender, String message) {
-        return plugin.text().chat(sender, message);
+        return plugin.runtime().text().chat(sender, message);
     }
 
     private ResolvedStyle resolveStyle(Player sender) {
@@ -321,12 +321,12 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
         TemporaryHologram hologram = null;
         BubbleRecord record = null;
         try {
-            hologram = plugin.holograms().createTemporary(id, captured.clone(), style.maxAliveMs(),
+            hologram = plugin.runtime().holograms().createTemporary(id, captured.clone(), style.maxAliveMs(),
                 viewer -> !hiddenOnBedrock(viewer)
                     && (!style.hideOwn() || !senderId.equals(viewer.getUniqueId()))
                     && viewer.canSee(sender) && style.show().matches(plugin, viewer));
-        plugin.holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.BUBBLE);
-            plugin.holograms().setRefresh(hologram, style.refresh());
+        plugin.runtime().holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.BUBBLE);
+            plugin.runtime().holograms().setRefresh(hologram, style.refresh());
             hologram.setStyle(style.style());
             hologram.setBox(style.box());
             hologram.setParticleLayers(style.particleLayers());
@@ -454,7 +454,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
             return;
         }
         ParticleText.Rendered particleText = renderParticleTextBlock(record.prefix, record.format, record.message,
-            record.wrapChars, prefix -> plugin.text().render(sender, prefix));
+            record.wrapChars, prefix -> plugin.runtime().text().render(sender, prefix));
         List<String> lines = List.of(particleText.text().split("\n", -1));
         if (lines.isEmpty() || lines.equals(record.renderedLines)) {
             return;
@@ -501,7 +501,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
     }
 
     private boolean reserveBubble() {
-        int limit = plugin.cfg().bubbles().maxActive();
+        int limit = plugin.runtime().cfg().bubbles().maxActive();
         int active = activeBubbles.get();
         while (active < limit) {
             if (activeBubbles.compareAndSet(active, active + 1)) {
@@ -613,7 +613,7 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
         if (!persistScheduled.compareAndSet(false, true)) {
             return;
         }
-        plugin.scheduler().a(() -> {
+        plugin.runtime().scheduler().a(() -> {
             persistScheduled.set(false);
             writePlayerStyles();
         }, STYLE_PERSIST_DELAY_TICKS);

@@ -270,7 +270,7 @@ public final class ContainerPreview {
   /** Null before the plugin has enabled, which is the one window a preview can be requested in. */
   private static PreviewDocumentRegistry registry() {
     Gloss plugin = Gloss.instance;
-    return plugin == null ? null : plugin.getPreviewRegistry();
+    return plugin == null ? null : plugin.runtime().getPreviewRegistry();
   }
 
   public boolean canView() {
@@ -327,7 +327,7 @@ public final class ContainerPreview {
     }
     refreshViewerScale();
     recomputeAnchor();
-    VisibilityGovernor governor = Gloss.instance == null ? null : Gloss.instance.governor();
+    VisibilityGovernor governor = Gloss.instance == null ? null : Gloss.instance.runtime().governor();
     VisibilityGovernor.Tier tier = governor == null ? VisibilityGovernor.Tier.FULL
         : governor.tier(player, VisibilityGovernor.Surface.PREVIEW,
             player.getEyeLocation().toVector().distanceSquared(targetCenter));
@@ -384,14 +384,14 @@ public final class ContainerPreview {
     ParticleFrame frame = new ParticleFrame(anchor, right, up, back);
     long tick = System.currentTimeMillis() / 50L;
     for (ParticleLayer layer : particleLayers) {
-      if (!Gloss.instance.particles().isDue(player, particleSource, layer, tick)) {
+      if (!Gloss.instance.runtime().particles().isDue(player, particleSource, layer, tick)) {
         continue;
       }
       List<ParticleRect> targets = previewTargets(layer);
       if (!layer.target().scope().equals("local") && targets.isEmpty()) {
         continue;
       }
-      Gloss.instance.particles().emit(player, particleSource, frame, layer, targets, tick);
+      Gloss.instance.runtime().particles().emit(player, particleSource, frame, layer, targets, tick);
     }
   }
 

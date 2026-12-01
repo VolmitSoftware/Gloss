@@ -98,7 +98,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         }
         started = true;
         loadSettings();
-        plugin.watchdog().register(DamageIndicatorSettingsDoc.KIND, this::pollSettings);
+        plugin.runtime().watchdog().register(DamageIndicatorSettingsDoc.KIND, this::pollSettings);
         applyFeatureState();
     }
 
@@ -107,7 +107,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         destroyAll();
         debounce.clear();
         if (started) {
-            plugin.watchdog().unregister(DamageIndicatorSettingsDoc.KIND);
+            plugin.runtime().watchdog().unregister(DamageIndicatorSettingsDoc.KIND);
             settings.close();
             started = false;
         }
@@ -188,7 +188,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         lifecycleEpoch.incrementAndGet();
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         listening = true;
-        driverTaskId = plugin.scheduler().ar(this::drive, DRIVER_INTERVAL_TICKS);
+        driverTaskId = plugin.runtime().scheduler().ar(this::drive, DRIVER_INTERVAL_TICKS);
     }
 
     private void unregister() {
@@ -198,14 +198,14 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         listening = false;
         lifecycleEpoch.incrementAndGet();
         if (driverTaskId != -1) {
-            plugin.scheduler().car(driverTaskId);
+            plugin.runtime().scheduler().car(driverTaskId);
             driverTaskId = -1;
         }
         HandlerList.unregisterAll(this);
     }
 
     private void applyFeatureState() {
-        if (plugin.cfg().indicators().enabled()) {
+        if (plugin.runtime().cfg().indicators().enabled()) {
             if (!listening) {
                 register();
             }
@@ -217,7 +217,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
     }
 
     private void loadSettings() {
-        if (plugin.cfg().indicators().enabled()) {
+        if (plugin.runtime().cfg().indicators().enabled()) {
             defaults.extractMissing();
         }
         settings.reload();
@@ -275,7 +275,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
 
     private void sample(Entity entity, ActiveSettings snapshot,
                         Supplier<DamageIndicatorEventSnapshot> eventSnapshot) {
-        GlossConfig.Indicators cfg = plugin.cfg().indicators();
+        GlossConfig.Indicators cfg = plugin.runtime().cfg().indicators();
         if (!cfg.enabled()) {
             return;
         }
@@ -332,7 +332,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
 
     private void compare(LivingEntity living, double before, ActiveSettings snapshot,
                          DamageIndicatorEventSnapshot eventSnapshot) {
-        if (!listening || !plugin.cfg().indicators().enabled() || snapshot != activeSettings) {
+        if (!listening || !plugin.runtime().cfg().indicators().enabled() || snapshot != activeSettings) {
             return;
         }
         double after = living.getHealth();
@@ -367,7 +367,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         }
         DamageIndicatorSettingsDoc.Limits limits = snapshot.document().limits();
         AdmissionBudget.Lease admission = admissions.tryAcquire(
-            liveLimit(limits.maxPerSecond(), limits.lifetimeMs(), plugin.cfg().indicators().maxActive()));
+            liveLimit(limits.maxPerSecond(), limits.lifetimeMs(), plugin.runtime().cfg().indicators().maxActive()));
         if (admission == null) {
             return;
         }
@@ -388,16 +388,16 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
             Location initial = offsetFrom(anchor, initialFrame.x(), initialFrame.y(), initialFrame.z());
             id = (damage ? "dmg-" : "heal-") + target.getUniqueId() + "-"
                 + M.ms() + "-" + sequence.incrementAndGet();
-            hologram = plugin.holograms().createTemporary(id, initial, limits.lifetimeMs());
-        plugin.holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.INDICATOR);
-            plugin.holograms().setRefresh(hologram, presentation.refresh());
-            plugin.holograms().setViewDistance(hologram, limits.viewRange());
+            hologram = plugin.runtime().holograms().createTemporary(id, initial, limits.lifetimeMs());
+        plugin.runtime().holograms().setVisibilitySurface(hologram, VisibilityGovernor.Surface.INDICATOR);
+            plugin.runtime().holograms().setRefresh(hologram, presentation.refresh());
+            plugin.runtime().holograms().setViewDistance(hologram, limits.viewRange());
             hologram.setStyle(presentation.style());
             hologram.setBox(presentation.box());
             hologram.setParticleLayers(presentation.particleLayers());
             String formatted = IndicatorTextFormat.format(amount, limits.decimals());
             hologram.addLine(IndicatorTextFormat.template(presentation.format(), formatted));
-            plugin.holograms().setTextTransform(hologram, rendered -> IndicatorTextFormat.names(rendered, eventValues));
+            plugin.runtime().holograms().setTextTransform(hologram, rendered -> IndicatorTextFormat.names(rendered, eventValues));
             hologram.viewers().whitelist();
 
             hologram.bindPosition(target, () -> {
@@ -426,7 +426,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
             live.put(id, candidate);
             candidate.index();
             if (!spawnStillCurrent(
-                listening, lifecycleEpoch.get(), spawnEpoch, plugin.cfg().indicators().enabled())) {
+                listening, lifecycleEpoch.get(), spawnEpoch, plugin.runtime().cfg().indicators().enabled())) {
                 return;
             }
             retained = true;
@@ -466,7 +466,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
     }
 
     private void scheduleAudience(LiveIndicator indicator) {
-        plugin.holograms().forEachNearbyViewer(
+        plugin.runtime().holograms().forEachNearbyViewer(
             indicator.anchor, indicator.rangeSquared, viewer -> {
                 FoliaScheduler.runEntity(plugin, viewer, () -> {
                     if (listening && viewer.isOnline()) {
