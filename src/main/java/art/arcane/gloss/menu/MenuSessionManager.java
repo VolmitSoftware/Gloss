@@ -40,6 +40,7 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAttack;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerPositionAndLook;
 import org.bukkit.Bukkit;
@@ -299,22 +300,36 @@ public final class MenuSessionManager {
   }
 
   private void dispatchRawEntityClick(PacketReceiveEvent event) {
-    if (event.getPacketType() != PacketType.Play.Client.INTERACT_ENTITY) {
+    boolean attack = event.getPacketType() == PacketType.Play.Client.ATTACK;
+    if (!attack && event.getPacketType() != PacketType.Play.Client.INTERACT_ENTITY) {
       return;
     }
     Player player = event.getPlayer();
     if (player == null) {
       return;
     }
-    WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
-    if (packet.getHand() == InteractionHand.OFF_HAND
-        || !DisplayEntityManager.isVisibleRawEntity(player, packet.getEntityId())) {
+    int entityId;
+    WrapperPlayClientInteractEntity.InteractAction action;
+    boolean sneaking;
+    if (attack) {
+      entityId = new WrapperPlayClientAttack(event).getEntityId();
+      action = WrapperPlayClientInteractEntity.InteractAction.ATTACK;
+      sneaking = player.isSneaking();
+    } else {
+      WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
+      if (packet.getHand() == InteractionHand.OFF_HAND) {
+        return;
+      }
+      entityId = packet.getEntityId();
+      action = packet.getAction();
+      sneaking = packet.isSneaking().orElse(player.isSneaking());
+    }
+    if (!DisplayEntityManager.isVisibleRawEntity(player, entityId)) {
       return;
     }
 
     event.setCancelled(true);
-    boolean sneaking = packet.isSneaking().orElse(player.isSneaking());
-    HoloClickTrigger trigger = rawEntityTrigger(packet.getAction(), sneaking);
+    HoloClickTrigger trigger = rawEntityTrigger(action, sneaking);
     SchedulerUtils.runEntity(Gloss.instance, player, () -> {
       if (player.isOnline()) {
         dispatchClick(player, trigger);

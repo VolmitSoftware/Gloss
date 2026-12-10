@@ -33,6 +33,8 @@ public final class PlayerHeadItems {
    */
   public static final Material DEFAULT_UNKNOWN_FALLBACK = Material.SKELETON_SKULL;
 
+  private static final int MOJANG_ACCOUNT_ID_VERSION = 4;
+
   private PlayerHeadItems() {
   }
 
@@ -94,8 +96,16 @@ public final class PlayerHeadItems {
     }
   }
 
-  private static void applyOwner(ItemStack stack, PlayerHeadProfile profile) {
+  static boolean carriesOwner(PlayerHeadProfile profile) {
     if (profile == null) {
+      return false;
+    }
+    String skin = profile.skinUrl();
+    return skin != null && !skin.isBlank() || profile.uniqueId().version() == MOJANG_ACCOUNT_ID_VERSION;
+  }
+
+  private static void applyOwner(ItemStack stack, PlayerHeadProfile profile) {
+    if (!carriesOwner(profile)) {
       return;
     }
     try {

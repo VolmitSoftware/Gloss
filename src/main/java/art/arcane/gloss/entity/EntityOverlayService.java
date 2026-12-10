@@ -74,6 +74,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
     private static final NamespacedKey REACT_STACK_COUNT = new NamespacedKey("react", "react-stack-count");
     private static final long ANCHOR_GRACE_DRIVES = 1L;
     private static final long AUDIENCE_GRACE_DRIVES = 1L;
+    static final double NAME_TAG_CLEARANCE = 0.25D;
 
     private final Gloss plugin;
     private final ShippedDefaults defaults;
@@ -645,7 +646,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
                 stackCount(target), target.getType().getKey().getKey(), 0);
             targets.add(new CellTarget(target, target.getUniqueId(), position.getX(), position.getY(),
                 position.getZ(), snapshot,
-                position.clone().add(0, target.getHeight() + current.verticalOffset(), 0), relationship, source));
+                position.clone().add(0, target.getHeight() + paneOffset(target, current, null), 0), relationship, source));
         }
         return targets;
     }
@@ -788,7 +789,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             stackCount(target), target.getType().getKey().getKey(), 0);
         CellTarget cellTarget = new CellTarget(target, insight.targetId(), position.getX(), position.getY(),
             position.getZ(), snapshot,
-            position.clone().add(0, target.getHeight() + current.verticalOffset(), 0), relationship, source);
+            position.clone().add(0, target.getHeight() + paneOffset(target, current, null), 0), relationship, source);
         Player viewer = anchor.player();
         Runnable admit = () -> {
             if (!enabled() || settings != current || !viewer.isOnline() || !viewer.canSee(target)) {
@@ -1032,8 +1033,9 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             render.display.setStyle(pane == null ? current.style() : pane.style());
             render.display.setBox(pane == null ? current.box() : pane.box());
             render.display.setParticleLayers(pane == null ? current.particleLayers() : List.of());
-            double offset = pane == null ? current.verticalOffset() : pane.offset();
-            render.display.bindPosition(target, () -> target.getLocation().add(0, target.getHeight() + offset, 0));
+            EntityOverlayDoc placement = current;
+            render.display.bindPosition(target, () -> target.getLocation()
+                .add(0, target.getHeight() + paneOffset(target, placement, pane), 0));
         }
         render.presentation = current;
         if (!frame.equals(render.frame)) {
@@ -1055,7 +1057,6 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
     private TemporaryHologram createDisplay(EntityOverlayTarget overlay, EntityOverlayTarget.Render render,
                                             LivingEntity target, EntityOverlayDoc current, Location anchor,
                                             EntityOverlaySource.Pane pane) {
-        double offset = pane == null ? current.verticalOffset() : pane.offset();
         TemporaryHologram display = plugin.runtime().holograms().createTemporary(
             "entity-overlay:" + target.getUniqueId(), anchor, Long.MAX_VALUE);
         plugin.runtime().holograms().setVisibilitySurface(display, pane == null
@@ -1069,7 +1070,7 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
         display.setBox(pane == null ? current.box() : pane.box());
         display.setParticleLayers(pane == null ? current.particleLayers() : List.of());
         display.bindPosition(target, () -> target.getLocation()
-            .add(0, target.getHeight() + offset, 0));
+            .add(0, target.getHeight() + paneOffset(target, current, pane), 0));
         return display;
     }
 
@@ -1142,6 +1143,17 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             lines.add(text.substring(cursor, split));
             cursor = split + 1;
         }
+    }
+
+    static double paneOffset(LivingEntity target, EntityOverlayDoc current, EntityOverlaySource.Pane pane) {
+        if (pane != null) {
+            return pane.offset();
+        }
+        return current.verticalOffset() + (keepsVanillaName(target, current.overrideNametag()) ? NAME_TAG_CLEARANCE : 0D);
+    }
+
+    static boolean keepsVanillaName(LivingEntity target, boolean overrideNametag) {
+        return target instanceof Player || !overrideNametag && target.getCustomName() != null;
     }
 
     private boolean eligible(LivingEntity target, EntityOverlayDoc current,

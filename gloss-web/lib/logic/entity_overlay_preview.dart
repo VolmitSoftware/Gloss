@@ -30,6 +30,19 @@ const List<String> entityOverlayVariables = <String>[
   'insight.active',
 ];
 
+const double glossEntityOverlayNameTagClearance = 0.25;
+
+double entityOverlayPaneOffset(
+  GlossEntityOverlaysDoc doc,
+  EntityOverlaySample sample,
+) {
+  final bool keepsVanillaName =
+      sample.player ||
+      (!doc.overrideNametag && sample.name.trim().isNotEmpty);
+  return doc.verticalOffset.clamp(-2, 8).toDouble() +
+      (keepsVanillaName ? glossEntityOverlayNameTagClearance : 0);
+}
+
 final class EntityOverlaySample {
   const EntityOverlaySample({
     this.name = 'Sample sentinel',

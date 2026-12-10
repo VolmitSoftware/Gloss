@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentMap;
  */
 public final class AnvilPrompt implements Listener {
     private static final int RESULT_SLOT = 2;
+    private static final String EMPTY_NAMED_INPUT = "minecraft:paper[minecraft:custom_name='']";
 
     private final Gloss plugin;
     private final PromptService service;
@@ -76,16 +77,23 @@ public final class AnvilPrompt implements Listener {
         AnvilView view = MenuType.ANVIL.create(viewer, request.label().isBlank()
             ? null : TextPipeline.menuText(viewer, request.label()));
         AnvilInventory anvil = view.getTopInventory();
-        ItemStack input = new ItemStack(Material.PAPER);
-        ItemMeta meta = input.getItemMeta();
-        meta.setDisplayName(request.initial());
-        input.setItemMeta(meta);
-        anvil.setItem(0, input);
+        anvil.setItem(0, input(request.initial()));
         typed.put(viewer.getUniqueId(), request.initial());
         inventories.put(viewer.getUniqueId(), anvil);
         viewer.openInventory(view);
         FoliaScheduler.runEntity(plugin, viewer, () -> service.timeout(viewer, request), request.timeoutTicks());
         return true;
+    }
+
+    static ItemStack input(String initial) {
+        if (initial == null || initial.isEmpty()) {
+            return Bukkit.getItemFactory().createItemStack(EMPTY_NAMED_INPUT);
+        }
+        ItemStack input = new ItemStack(Material.PAPER);
+        ItemMeta meta = input.getItemMeta();
+        meta.setDisplayName(initial);
+        input.setItemMeta(meta);
+        return input;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

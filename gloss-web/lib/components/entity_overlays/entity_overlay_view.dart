@@ -257,7 +257,7 @@ class _EntityOverlayViewState extends State<EntityOverlayView> {
     ]);
     _stage.animating = animating;
     final List<Widget> overlay = preview.visible
-        ? <Widget>[_labelAnchor(doc, preview, rig)]
+        ? <Widget>[_labelAnchor(doc, sample, preview, rig)]
         : const <Widget>[];
     // Why the overlay is hidden for this sample, else the still-world note.
     final String? status =
@@ -307,12 +307,13 @@ class _EntityOverlayViewState extends State<EntityOverlayView> {
   /// The overlay text anchored above the rig, in the stage's CSS-3D layer.
   Widget _labelAnchor(
     GlossEntityOverlaysDoc doc,
+    EntityOverlaySample sample,
     EntityOverlayPreview preview,
     McRig rig,
   ) {
     final McVec3 position = McVec3(
       0.5,
-      rig.heightBlocks + doc.verticalOffset.clamp(-2, 8) * 0.25,
+      rig.heightBlocks + entityOverlayPaneOffset(doc, sample) * 0.25,
       0.5,
     );
     return dom.div(

@@ -108,6 +108,27 @@ class EntityOverlayNametagTest {
     }
 
     @Test
+    void panesClearVanillaNameTagsTheyDoNotHide() {
+        try (EntityOverlayHarness harness = new EntityOverlayHarness(dataFolder)) {
+            EntityOverlayHarness.WorldState world = harness.world("world");
+            EntityOverlayHarness.PlayerHandle player = harness.join("Player", world, 0, 64, 0);
+            EntityOverlayHarness.MobHandle mob = harness.mob(world, EntityType.ZOMBIE, 4, 64, 0);
+            EntityOverlayDoc kept = EntityOverlayDoc.parse("default.json", "{\"schemaVersion\":2,\"revision\":1}");
+            EntityOverlayDoc hidden = EntityOverlayDoc.parse("default.json", OVERRIDE);
+            double base = kept.verticalOffset();
+            double lifted = base + EntityOverlayService.NAME_TAG_CLEARANCE;
+
+            assertEquals(base, EntityOverlayService.paneOffset(mob.proxy, kept, null));
+            mob.customName = "Sentinel";
+            assertEquals(lifted, EntityOverlayService.paneOffset(mob.proxy, kept, null));
+            assertEquals(hidden.verticalOffset(), EntityOverlayService.paneOffset(mob.proxy, hidden, null));
+            assertEquals(lifted, EntityOverlayService.paneOffset(player.proxy, kept, null));
+            assertEquals(hidden.verticalOffset() + EntityOverlayService.NAME_TAG_CLEARANCE,
+                EntityOverlayService.paneOffset(player.proxy, hidden, null));
+        }
+    }
+
+    @Test
     void playerNametagsRemainOwnedByTheirExistingServices() {
         try (EntityOverlayHarness harness = new EntityOverlayHarness(dataFolder)) {
             EntityOverlayHarness.WorldState world = harness.world("world");

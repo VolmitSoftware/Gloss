@@ -71,6 +71,26 @@ void main() {
     );
   });
 
+  test('panes clear vanilla name tags they leave visible', () {
+    final GlossEntityOverlaysDoc kept = GlossEntityOverlaysDoc();
+    final GlossEntityOverlaysDoc hidden = GlossEntityOverlaysDoc(
+      overrideNametag: true,
+    );
+    final double base = kept.verticalOffset;
+    final double lifted = base + glossEntityOverlayNameTagClearance;
+    const EntityOverlaySample unnamed = EntityOverlaySample(name: '');
+    const EntityOverlaySample named = EntityOverlaySample(name: 'Sentinel');
+    const EntityOverlaySample player = EntityOverlaySample(
+      name: 'Player',
+      player: true,
+    );
+    expect(entityOverlayPaneOffset(kept, unnamed), base);
+    expect(entityOverlayPaneOffset(kept, named), lifted);
+    expect(entityOverlayPaneOffset(hidden, named), hidden.verticalOffset);
+    expect(entityOverlayPaneOffset(kept, player), lifted);
+    expect(entityOverlayPaneOffset(hidden, player), lifted);
+  });
+
   test('rainbow wraps resolved entity tokens without exposing markup', () {
     final GlossEntityOverlaysDoc doc = GlossEntityOverlaysDoc()
       ..lines = <GlossEntityOverlayLine>[
