@@ -99,7 +99,7 @@ final class McAssetPackData {
 }
 
 final class McAssetLoader {
-  static const String version = '26.2';
+  static const String version = '26.4';
   static Future<McAssetPackData>? _loading;
   static McAssetPackData? _loaded;
   static bool _failed = false;

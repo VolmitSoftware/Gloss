@@ -12,7 +12,7 @@
 /// The world is an [McStage]; a caller that draws in the world hands the
 /// frame its own controller and anchored text instead of drawing a scene of
 /// its own. Chrome is DOM and CSS (`web/styles/12-gloss-fidelity.css`), the
-/// HUD sprites come from the pack under `web/assets/mc/26.2/hud/`.
+/// HUD sprites come from the pack under `web/assets/mc/26.4/hud/`.
 library;
 
 import 'package:arcane_jaspr/arcane_jaspr.dart';

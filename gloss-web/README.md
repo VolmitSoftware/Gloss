@@ -16,7 +16,7 @@ The editor is a static site written in Dart with [arcane_jaspr](https://github.c
 
 ## Previews
 
-Every stage sits in one frame that scales its content to fit and grows with it; a preview never shows an inner scrollbar. Game screens (sidebar, tab list, server list, chat, boss bar, action bar, title, container windows) are drawn at the client's GUI scale. Menus, holograms, drops and world surfaces render in a WebGL2 block world built from the 26.2 client's models and textures (`tool/extract_minecraft_world_assets.dart`), with a textured player rig and the common mob rigs. A browser without WebGL2 shows a still image of the world instead.
+Every stage sits in one frame that scales its content to fit and grows with it; a preview never shows an inner scrollbar. Game screens (sidebar, tab list, server list, chat, boss bar, action bar, title, container windows) are drawn at the client's GUI scale. Menus, holograms, drops and world surfaces render in a WebGL2 block world built from the 26.4 client's models and textures (`tool/extract_minecraft_world_assets.dart`), with a textured player rig and the common mob rigs. A browser without WebGL2 shows a still image of the world instead.
 
 The menu preview simulates the open pose, `followPlayer`, icon billboards, click planes, hover push and the nearest-click rule, and logs every action a click would run. The drop stage runs a port of the plugin's `RealDropModel`, including the `physics` and `script` blocks. Each stage names what it approximates in its readout: client text wrapping, lighting, occlusion and packet interpolation still need checking in game, and PlaceholderAPI tokens stay literal.
 

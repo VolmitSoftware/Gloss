@@ -2,7 +2,7 @@
 ///
 /// Usage:
 ///   dart run tool/extract_minecraft_world_assets.dart \
-///     --jar="/path/to/minecraft-26.2-client.jar" --version=26.2 \
+///     --jar="/path/to/minecraft-26.4-client.jar" --version=26.4 \
 ///     --player=Magic_Psycho [--output=web/assets/mc]
 ///
 /// Offline except for the player skin (Mojang profile API). Re-run whenever

@@ -1205,7 +1205,7 @@
       {
         "kind": "upload",
         "button": "Upload images",
-        "file": "web/assets/mc/26.2/hud/heart_full.png"
+        "file": "web/assets/mc/26.4/hud/heart_full.png"
       },
       {
         "kind": "input",

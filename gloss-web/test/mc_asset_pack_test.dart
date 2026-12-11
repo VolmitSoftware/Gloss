@@ -1,4 +1,4 @@
-/// The committed 26.2 pack: every stage's textures, models and rigs.
+/// The committed 26.4 pack: every stage's textures, models and rigs.
 library;
 
 import 'dart:convert';
@@ -9,7 +9,7 @@ import 'package:gloss_editor/mc/assets/mc_model_store.dart';
 import 'package:gloss_editor/mc/assets/mc_pack_manifest.dart';
 import 'package:test/test.dart';
 
-const String _pack = 'web/assets/mc/26.2';
+const String _pack = 'web/assets/mc/26.4';
 
 Map<String, Object?> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
@@ -19,10 +19,10 @@ void main() {
   final McJsonModelStore store = McJsonModelStore.fromJson(_json('$_pack/models.json'));
   final McModelResolver resolver = McModelResolver(store);
 
-  test('the pack is the 26.2 client with a whole-jar hash', () {
-    expect(manifest.version, '26.2');
+  test('the pack is the 26.4 client with a whole-jar hash', () {
+    expect(manifest.version, '26.4');
     expect(manifest.jarSha256, hasLength(64));
-    // The real 26.2 client jar ships 1269 block and 796 item texture PNGs
+    // The real 26.4 client jar ships 1322 block and 836 item texture PNGs
     // (verified against the jar directly); floors below that with headroom.
     expect(manifest.counts['blockTextures'], greaterThanOrEqualTo(1200));
     expect(manifest.counts['itemTextures'], greaterThanOrEqualTo(750));

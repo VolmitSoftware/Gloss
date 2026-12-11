@@ -86,7 +86,7 @@
   width: calc(15 * var(--gui));
   height: calc(15 * var(--gui));
   transform: translate(-50%, -50%);
-  background: url('../assets/mc/26.2/hud/crosshair.png') center / 100% 100% no-repeat;
+  background: url('../assets/mc/26.4/hud/crosshair.png') center / 100% 100% no-repeat;
   image-rendering: pixelated;
   mix-blend-mode: difference;
   pointer-events: none;
@@ -232,10 +232,10 @@
   background-size: 100% 100%;
 }
 
-.hui-gloss-game-sprite.is-hotbar { left: 0; bottom: 0; width: calc(182 * var(--gui)); height: calc(22 * var(--gui)); background-image: url('../assets/mc/26.2/hud/hotbar.png'); }
-.hui-gloss-game-sprite.is-hotbar-selection { left: calc(-1 * var(--gui)); top: calc(-1 * var(--gui)); width: calc(24 * var(--gui)); height: calc(23 * var(--gui)); background-image: url('../assets/mc/26.2/hud/hotbar_selection.png'); }
-.hui-gloss-game-sprite.is-xp-background { left: 0; bottom: calc(29 * var(--gui)); width: calc(182 * var(--gui)); height: calc(5 * var(--gui)); background-image: url('../assets/mc/26.2/hud/xp_background.png'); }
-.hui-gloss-game-sprite.is-xp-progress { left: 0; top: 0; width: 62%; height: calc(5 * var(--gui)); background-image: url('../assets/mc/26.2/hud/xp_progress.png'); background-size: calc(182 * var(--gui)) calc(5 * var(--gui)); }
+.hui-gloss-game-sprite.is-hotbar { left: 0; bottom: 0; width: calc(182 * var(--gui)); height: calc(22 * var(--gui)); background-image: url('../assets/mc/26.4/hud/hotbar.png'); }
+.hui-gloss-game-sprite.is-hotbar-selection { left: calc(-1 * var(--gui)); top: calc(-1 * var(--gui)); width: calc(24 * var(--gui)); height: calc(23 * var(--gui)); background-image: url('../assets/mc/26.4/hud/hotbar_selection.png'); }
+.hui-gloss-game-sprite.is-xp-background { left: 0; bottom: calc(29 * var(--gui)); width: calc(182 * var(--gui)); height: calc(5 * var(--gui)); background-image: url('../assets/mc/26.4/hud/xp_background.png'); }
+.hui-gloss-game-sprite.is-xp-progress { left: 0; top: 0; width: 62%; height: calc(5 * var(--gui)); background-image: url('../assets/mc/26.4/hud/xp_progress.png'); background-size: calc(182 * var(--gui)) calc(5 * var(--gui)); }
 
 .hui-gloss-game-hearts, .hui-gloss-game-food, .hui-gloss-game-armor { position: absolute; display: flex; gap: 0; }
 .hui-gloss-game-hearts { left: 0; bottom: calc(39 * var(--gui)); }
@@ -246,14 +246,14 @@
 .hui-gloss-game-food > .hui-gloss-game-sprite,
 .hui-gloss-game-armor > .hui-gloss-game-sprite { position: relative; width: calc(9 * var(--gui)); height: calc(9 * var(--gui)); margin-right: calc(-1 * var(--gui)); }
 .hui-gloss-game-food > .hui-gloss-game-sprite { margin-right: 0; margin-left: calc(-1 * var(--gui)); }
-.hui-gloss-game-sprite.is-heart-container { background-image: url('../assets/mc/26.2/hud/heart_container.png'); }
-.hui-gloss-game-sprite.is-heart-full { inset: 0; background-image: url('../assets/mc/26.2/hud/heart_full.png'); }
-.hui-gloss-game-sprite.is-heart-half { inset: 0; background-image: url('../assets/mc/26.2/hud/heart_half.png'); }
-.hui-gloss-game-sprite.is-food-empty { background-image: url('../assets/mc/26.2/hud/food_empty.png'); }
-.hui-gloss-game-sprite.is-food-full { inset: 0; background-image: url('../assets/mc/26.2/hud/food_full.png'); }
-.hui-gloss-game-sprite.is-food-half { inset: 0; background-image: url('../assets/mc/26.2/hud/food_half.png'); }
-.hui-gloss-game-sprite.is-armor-empty { background-image: url('../assets/mc/26.2/hud/armor_empty.png'); }
-.hui-gloss-game-sprite.is-armor-full { background-image: url('../assets/mc/26.2/hud/armor_full.png'); }
+.hui-gloss-game-sprite.is-heart-container { background-image: url('../assets/mc/26.4/hud/heart_container.png'); }
+.hui-gloss-game-sprite.is-heart-full { inset: 0; background-image: url('../assets/mc/26.4/hud/heart_full.png'); }
+.hui-gloss-game-sprite.is-heart-half { inset: 0; background-image: url('../assets/mc/26.4/hud/heart_half.png'); }
+.hui-gloss-game-sprite.is-food-empty { background-image: url('../assets/mc/26.4/hud/food_empty.png'); }
+.hui-gloss-game-sprite.is-food-full { inset: 0; background-image: url('../assets/mc/26.4/hud/food_full.png'); }
+.hui-gloss-game-sprite.is-food-half { inset: 0; background-image: url('../assets/mc/26.4/hud/food_half.png'); }
+.hui-gloss-game-sprite.is-armor-empty { background-image: url('../assets/mc/26.4/hud/armor_empty.png'); }
+.hui-gloss-game-sprite.is-armor-full { background-image: url('../assets/mc/26.4/hud/armor_full.png'); }
 
 /* --- connection messages -------------------------------------------------- */
 

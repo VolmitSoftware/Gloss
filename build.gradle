@@ -27,7 +27,7 @@ Configuration nativeShrinkLibraryClasspath = configurations.create('nativeShrink
     canBeResolved = true
     attributes.attribute(Attribute.of('art.arcane.volmlib.native.linkage', String), 'mapped-server')
 }
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.3')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4')
 def apiVersion = '26.1'
 def main = 'art.arcane.gloss.Gloss'
 def lib = 'art.arcane.gloss.libs'
@@ -284,8 +284,10 @@ dependencies {
     implementation("com.github.VolmitSoftware.VolmLib:native-common:${volmLibCoordinate.tokenize(':').last()}")
     implementation("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${volmLibCoordinate.tokenize(':').last()}")
     implementation("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${volmLibCoordinate.tokenize(':').last()}")
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${volmLibCoordinate.tokenize(':').last()}")
     nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${volmLibCoordinate.tokenize(':').last()}")
     nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${volmLibCoordinate.tokenize(':').last()}")
+    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${volmLibCoordinate.tokenize(':').last()}")
     implementation(volmLibCoordinate) {
         changing = true
         transitive = false

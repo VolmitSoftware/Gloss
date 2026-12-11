@@ -247,7 +247,7 @@ class PromptLifecycleTest {
             .newConstructorForSerialization(User.class, Object.class.getDeclaredConstructor());
         User user = (User) constructor.newInstance();
         CharacterizationSupport.setField(user, "profile", new UserProfile(PLAYER_ID, "Tester"));
-        CharacterizationSupport.setField(user, "encoderState", ConnectionState.PLAY);
+        CharacterizationSupport.setField(user, "serverEncoderState", ConnectionState.PLAY);
         PacketSendEvent event = new PacketSendEvent(0, type, ServerVersion.V_26_2,
             new Object(), user, null, new Object()) {};
         event.setCancelled(cancelled);

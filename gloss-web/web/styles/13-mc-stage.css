@@ -23,7 +23,7 @@
 .hui-mc-still {
   position: absolute;
   inset: 0;
-  background: url('../assets/mc/26.2/world_still.png') center / cover no-repeat;
+  background: url('../assets/mc/26.4/world_still.png') center / cover no-repeat;
   image-rendering: pixelated;
 }
 

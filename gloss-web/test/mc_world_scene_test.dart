@@ -132,9 +132,9 @@ void main() {
   });
 
   test('the world meshes against the real pack with neighbour culling', () {
-    final McPackManifest manifest = McPackManifest.fromJson(_json('web/assets/mc/26.2/pack.json'));
+    final McPackManifest manifest = McPackManifest.fromJson(_json('web/assets/mc/26.4/pack.json'));
     final McModelResolver resolver = McModelResolver(
-      McJsonModelStore.fromJson(_json('web/assets/mc/26.2/models.json')),
+      McJsonModelStore.fromJson(_json('web/assets/mc/26.4/models.json')),
     );
     final List<McMesh> chunks = mcMeshWorldChunks(world, resolver, manifest.blocks.uv);
     expect(chunks, isNotEmpty);
@@ -151,9 +151,9 @@ void main() {
   });
 
   test('the surface sits at world y = 0, with the tree crown topping out at 7', () {
-    final McPackManifest manifest = McPackManifest.fromJson(_json('web/assets/mc/26.2/pack.json'));
+    final McPackManifest manifest = McPackManifest.fromJson(_json('web/assets/mc/26.4/pack.json'));
     final McModelResolver resolver = McModelResolver(
-      McJsonModelStore.fromJson(_json('web/assets/mc/26.2/models.json')),
+      McJsonModelStore.fromJson(_json('web/assets/mc/26.4/models.json')),
     );
     final McMesh mesh = mcMeshWorld(world, resolver, manifest.blocks.uv);
 
