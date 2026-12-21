@@ -10,7 +10,7 @@ CACHE: Path = Path.home() / '.gradle/caches/modules-2/files-2.1'
 
 def build() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    libraries: list[Path] = [ROOT / 'build/tmp/packaging/distribution/Gloss v3.3.0 [CraftBukkit] 26.1.2-26.4.1.jar']
+    libraries: list[Path] = [ROOT / 'build/tmp/packaging/distribution/Gloss v3.3.1 [CraftBukkit] 26.1.2-26.4.1.jar']
     for group, package, version in (
         ('io.papermc.paper', 'paper-api', '26.3.build.25-alpha'),
         ('net.kyori', 'adventure-api', '*'),

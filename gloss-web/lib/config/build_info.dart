@@ -7,7 +7,7 @@ library;
 
 const String huiBuildVersion = String.fromEnvironment(
   'GLOSS_VERSION',
-  defaultValue: '4.0.1',
+  defaultValue: '4.0.2',
 );
 
 const String huiBuildCommit = String.fromEnvironment(

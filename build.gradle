@@ -21,7 +21,7 @@ plugins {
 apply plugin: 'art.arcane.volmit-packaging'
 
 group = 'art.arcane'
-version = '3.3.0'
+version = '3.3.1'
 Configuration nativeShrinkLibraryClasspath = configurations.create('nativeShrinkLibraries') {
     canBeConsumed = false
     canBeResolved = true
