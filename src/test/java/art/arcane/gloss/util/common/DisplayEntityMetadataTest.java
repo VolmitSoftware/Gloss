@@ -51,7 +51,7 @@ public class DisplayEntityMetadataTest {
 
   @Parameterized.Parameters(name = "{0}")
   public static List<ServerVersion> versions() {
-    return List.of(ServerVersion.V_26_1_2, ServerVersion.V_26_2, ServerVersion.V_26_3, ServerVersion.V_26_4);
+    return List.of(ServerVersion.V_26_1_2, ServerVersion.V_26_2, ServerVersion.V_26_3, ServerVersion.V_26_4, ServerVersion.V_26_4_1);
   }
 
 
