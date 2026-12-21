@@ -36,7 +36,7 @@ def main() -> None:
     if classes.exists():
         shutil.rmtree(classes)
     classes.mkdir()
-    subprocess.run(['javac', '-J-XX:ActiveProcessorCount=1', '--release', '25', '-parameters',
+    subprocess.run(['javac', '--release', '25', '-parameters',
                     '-classpath', os.pathsep.join(str(p) for p in libraries), '-d', str(classes),
                     str(source / 'GlossIntegrationProbe.java')], check=True)
     shutil.copy2(source / 'plugin.yml', classes / 'plugin.yml')
