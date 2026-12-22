@@ -1,6 +1,7 @@
 package art.arcane.gloss.drop;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.hologram.RegionVisibility;
 import art.arcane.gloss.hologram.ViewerDisplayBudget;
 import art.arcane.gloss.service.VisibilityGovernor;
 import art.arcane.gloss.GlossConfig;
@@ -1550,13 +1551,11 @@ final class RealDropService {
         }
         if (state.audience.changed(viewer.getUniqueId(), visible, revision)) {
             if (visible) {
-                viewer.hideEntity(plugin, state.item);
-            } else if (state.restoreVisibleByDefault) {
-                viewer.showEntity(plugin, state.item);
+                RegionVisibility.apply(plugin, viewer, state.item, () -> audienceVisible(state, viewer),
+                    () -> viewer.hideEntity(plugin, state.item));
             } else {
-                viewer.hideEntity(plugin, state.item);
+                restoreItemForViewer(state, viewer);
             }
-
         }
         state.audience.applied(viewer.getUniqueId(), visible, revision, tick);
     }
@@ -1604,11 +1603,16 @@ final class RealDropService {
     }
 
     private void restoreItemForViewer(State state, Player viewer) {
-        if (state.restoreVisibleByDefault) {
-            viewer.showEntity(plugin, state.item);
-        } else {
-            viewer.hideEntity(plugin, state.item);
-        }
+        RegionVisibility.apply(plugin, viewer, state.item, () -> {
+            State current = states.get(state.itemId);
+            return current == null || !audienceVisible(current, viewer);
+        }, () -> {
+            if (state.restoreVisibleByDefault) {
+                viewer.showEntity(plugin, state.item);
+            } else {
+                viewer.hideEntity(plugin, state.item);
+            }
+        });
     }
 
     private void restoreAudience(State state) {
@@ -1620,16 +1624,7 @@ final class RealDropService {
             if (viewer == null) {
                 continue;
             }
-            plugin.runtime().scheduler().runEntity(viewer, () -> {
-                if (!viewer.isOnline()) {
-                    return;
-                }
-                if (state.restoreVisibleByDefault) {
-                    viewer.showEntity(plugin, state.item);
-                } else {
-                    viewer.hideEntity(plugin, state.item);
-                }
-            });
+            plugin.runtime().scheduler().runEntity(viewer, () -> restoreItemForViewer(state, viewer));
         }
         state.audience.clear();
     }
