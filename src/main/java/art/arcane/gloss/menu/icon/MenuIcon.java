@@ -345,11 +345,15 @@ public abstract class MenuIcon<D extends MenuIconData> {
       return;
     }
     MenuTransform transform = transform();
-    displayEntities.forEach(entity -> DisplayEntityManager.orient(
+    displayEntities.forEach(entity -> orientDisplay(entity, transform));
+  }
+
+  protected void orientDisplay(UUID entity, MenuTransform transform) {
+    DisplayEntityManager.orient(
         entity,
         transform.displayYaw(),
-        transform.pitch(),
-        transform.roll()
-    ));
+        transform.displayPitch(),
+        transform.displayRoll()
+    );
   }
 }

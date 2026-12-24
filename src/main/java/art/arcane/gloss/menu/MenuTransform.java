@@ -46,6 +46,15 @@ public final class MenuTransform {
     return normalizeYaw(facingYaw + 180F);
   }
 
+  /** Displays face the viewer, half a turn from the layout, which mirrors the pitch and roll they need. */
+  public float displayPitch() {
+    return 0F - pitch;
+  }
+
+  public float displayRoll() {
+    return 0F - roll;
+  }
+
   public float pitch() {
     return pitch;
   }
@@ -93,7 +102,7 @@ public final class MenuTransform {
   public Location orient(Location location) {
     Location oriented = Objects.requireNonNull(location, "location").clone();
     oriented.setYaw(displayYaw());
-    oriented.setPitch(pitch);
+    oriented.setPitch(displayPitch());
     return oriented;
   }
 

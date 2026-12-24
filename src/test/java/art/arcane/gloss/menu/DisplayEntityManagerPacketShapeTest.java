@@ -367,6 +367,31 @@ public class DisplayEntityManagerPacketShapeTest {
   }
 
   @Test
+  public void aRolledCenteredDisplayTurnsAroundItsMiddle() {
+    Player viewer = viewer();
+    DisplayEntity display = textDisplay();
+    display.scale(new Vector3f(2F, 1F, 0.5F));
+    display.translation(new Vector3f(-1F, -0.5F, -0.25F));
+    UUID key = DisplayEntityManager.add(display);
+    DisplayEntityManager.spawn(key, viewer);
+    SENT.clear();
+
+    DisplayEntityManager.orientCentered(key, display.yaw(), display.pitch(), 72F);
+
+    org.joml.Vector3f middle = new org.joml.Vector3f(1F, 0.5F, 0.25F)
+        .rotateZ((float) Math.toRadians(72D))
+        .add(display.translation().getX(), display.translation().getY(), display.translation().getZ());
+    assertEquals(0F, middle.length(), 0.00001F);
+    assertEquals(1, SENT.size());
+    assertEquals(List.of(TRANSLATION, LEFT_ROTATION), ((WrapperPlayServerEntityMetadata) SENT.getFirst())
+        .getEntityMetadata().stream().map(EntityData::getIndex).toList());
+
+    DisplayEntityManager.orientCentered(key, display.yaw(), display.pitch(), 72F);
+    assertEquals(1, SENT.size());
+    DisplayEntityManager.delete(key, viewer);
+  }
+
+  @Test
   public void orientingALivingIconUpdatesItsBodyPitchAndHeadYaw() {
     Player viewer = viewer();
     DisplayEntity entity = DisplayEntity.Builder.entity(

@@ -4,6 +4,7 @@ import art.arcane.gloss.config.icon.BlockIconData;
 import art.arcane.gloss.exceptions.MenuIconException;
 import art.arcane.gloss.menu.DisplayEntityManager;
 import art.arcane.gloss.menu.MenuSession;
+import art.arcane.gloss.menu.MenuTransform;
 import art.arcane.gloss.util.common.DisplayEntity;
 import art.arcane.gloss.util.common.math.CollisionPlane;
 import com.github.retrooper.packetevents.util.Vector3f;
@@ -61,6 +62,16 @@ public final class BlockMenuIcon extends MenuIcon<BlockIconData> {
         center,
         DISPLAY_SIZE * scale * style.scaleX(),
         DISPLAY_SIZE * scale * style.scaleY()
+    );
+  }
+
+  @Override
+  protected void orientDisplay(UUID entity, MenuTransform transform) {
+    DisplayEntityManager.orientCentered(
+        entity,
+        transform.displayYaw(),
+        transform.displayPitch(),
+        transform.displayRoll()
     );
   }
 }

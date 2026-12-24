@@ -145,8 +145,13 @@ public class TextMenuIcon extends MenuIcon<TextIconData> {
     float scale = uiScale();
     float offsetY = -layout.textHeight() / 2F * 0.025F * scale * style.scaleY();
     decoration.update(new PacketTextDecoration.Update(anchor, text, style, data.box(),
-        new HologramPresentation(scale, scale, scale, 0D, 0D, transform.roll(), 1D),
-        new Vector3f(0F, offsetY, 0F), motionTicks()));
+        new HologramPresentation(scale, scale, scale, 0D, 0D, transform.displayRoll(), 1D),
+        decorationTranslation(offsetY, transform.displayRoll()), motionTicks()));
+  }
+
+  static Vector3f decorationTranslation(float offsetY, float displayRoll) {
+    double roll = Math.toRadians(displayRoll);
+    return new Vector3f((float) (-Math.sin(roll) * offsetY), (float) (Math.cos(roll) * offsetY), 0F);
   }
 
   @Override

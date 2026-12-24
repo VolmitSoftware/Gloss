@@ -61,6 +61,13 @@ class TextMenuIconRefreshTest {
         assertEquals(0D, TextMenuIcon.boxMargin(new HologramBox(false, 4, 1, null, null), 2F), 0.000001D);
     }
 
+    @Test
+    void aRolledBoxStaysCenteredBehindItsText() {
+        assertEquals(-0.5F, TextMenuIcon.decorationTranslation(-0.5F, 0F).getY(), 0.000001F);
+        assertEquals(-0.5F, TextMenuIcon.decorationTranslation(-0.5F, -90F).getX(), 0.000001F);
+        assertEquals(0F, TextMenuIcon.decorationTranslation(-0.5F, -90F).getY(), 0.000001F);
+    }
+
     private static TextMenuIcon icon(Integer refreshTicks) throws MenuIconException {
         MenuDefinitionData definition = new MenuDefinitionData(new Vector(), false, false, 8D,
             false, false, List.of(), List.of(), ShowCondition.ALWAYS, Map.of(), List.of());

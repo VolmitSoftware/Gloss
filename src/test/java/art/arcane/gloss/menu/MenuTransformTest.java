@@ -3,6 +3,8 @@ package art.arcane.gloss.menu;
 import art.arcane.gloss.util.common.math.CollisionPlane;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -54,6 +56,43 @@ public class MenuTransformTest {
     assertVector(expectedUp, plane.getUp());
     assertEquals(25F, transform.pitch(), 0F);
     assertEquals(-15F, transform.roll(), 0F);
+  }
+
+  @Test
+  public void aTiltedDisplayFacesAndLeansTheSameWayAsItsHitbox() {
+    for (float pitch : new float[]{0F, 25F, -40F}) {
+      for (float roll : new float[]{0F, 72F, -144F}) {
+        MenuTransform transform = new MenuTransform(
+            new Location(null, 4D, 8D, 12D), new Vector(), 35F, pitch, roll, 1F);
+        CollisionPlane plane = transform.createPlane(new Vector(), 1F, 1F);
+        Location oriented = transform.componentPosition(new Vector());
+        Quaternionf display = clientRotation(oriented.getYaw(), oriented.getPitch(), transform.displayRoll());
+
+        assertAxis(plane.getNormal(), display.transform(new Vector3f(0F, 0F, 1F)));
+        assertAxis(plane.getUp(), display.transform(new Vector3f(0F, 1F, 0F)));
+      }
+    }
+  }
+
+  @Test
+  public void anUntiltedPanelKeepsPositiveZeroAngles() {
+    MenuTransform transform = new MenuTransform(
+        new Location(null, 0D, 0D, 0D), new Vector(), 0F, 0F, 0F, 1F);
+
+    assertEquals(0, Float.compare(0F, transform.displayPitch()));
+    assertEquals(0, Float.compare(0F, transform.displayRoll()));
+  }
+
+  private static Quaternionf clientRotation(float yaw, float pitch, float roll) {
+    return new Quaternionf()
+        .rotationYXZ((float) Math.toRadians(-yaw), (float) Math.toRadians(pitch), 0F)
+        .rotateZ((float) Math.toRadians(roll));
+  }
+
+  private static void assertAxis(Vector expected, Vector3f actual) {
+    assertEquals(expected.getX(), actual.x, 0.00001D);
+    assertEquals(expected.getY(), actual.y, 0.00001D);
+    assertEquals(expected.getZ(), actual.z, 0.00001D);
   }
 
   private static void assertVector(Vector expected, Vector actual) {

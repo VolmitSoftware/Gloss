@@ -493,18 +493,45 @@ public class DisplayEntityManager {
    * stored orientation already matches, but the state is written before spawn in both cases.
    */
   public static void orient(UUID uuid, float yaw, float pitch, float roll) {
-    double halfRoll = Math.toRadians(roll) / 2.0D;
-    orient(uuid, yaw, pitch, new Quaternion4f(0F, 0F, (float) Math.sin(halfRoll), (float) Math.cos(halfRoll)));
+    orient(uuid, yaw, pitch, rollRotation(roll));
+  }
+
+  /**
+   * {@link #orient} for a block display, whose model starts at its corner. The client translates
+   * after it rotates, so the centering translation has to turn with the roll for the block to stay
+   * centered on its location.
+   */
+  public static void orientCentered(UUID uuid, float yaw, float pitch, float roll) {
+    DisplayEntity displayEntity = displayEntities.get(uuid);
+    if (displayEntity == null)
+      return;
+    Vector3f scale = displayEntity.scale();
+    double radians = Math.toRadians(roll);
+    double sin = Math.sin(radians);
+    double cos = Math.cos(radians);
+    Vector3f translation = new Vector3f(
+        (float) ((scale.getY() * sin - scale.getX() * cos) / 2.0D),
+        (float) ((scale.getX() * sin + scale.getY() * cos) / -2.0D),
+        scale.getZ() / -2F);
+    send(uuid, orientPackets(uuid, yaw, pitch, rollRotation(roll), translation));
   }
 
   public static void orient(UUID uuid, float yaw, float pitch, Quaternion4f rotation) {
-    List<PacketWrapper<?>> packets = orientPackets(uuid, yaw, pitch, rotation);
+    send(uuid, orientPackets(uuid, yaw, pitch, rotation));
+  }
+
+  private static void send(UUID uuid, List<PacketWrapper<?>> packets) {
     if (packets.isEmpty())
       return;
     Player player = playerVisibility.get(uuid);
     for (PacketWrapper<?> packet : packets) {
       PacketUtils.sendOne(player, packet);
     }
+  }
+
+  private static Quaternion4f rollRotation(float roll) {
+    double halfRoll = Math.toRadians(roll) / 2.0D;
+    return new Quaternion4f(0F, 0F, (float) Math.sin(halfRoll), (float) Math.cos(halfRoll));
   }
 
   /**
@@ -514,6 +541,11 @@ public class DisplayEntityManager {
    * in one flush instead of one per packet.
    */
   public static List<PacketWrapper<?>> orientPackets(UUID uuid, float yaw, float pitch, Quaternion4f rotation) {
+    return orientPackets(uuid, yaw, pitch, rotation, null);
+  }
+
+  private static List<PacketWrapper<?>> orientPackets(UUID uuid, float yaw, float pitch, Quaternion4f rotation,
+                                                      Vector3f translation) {
     if (unsupportedVersion())
       return List.of();
     DisplayEntity displayEntity = displayEntities.get(uuid);
@@ -541,13 +573,17 @@ public class DisplayEntityManager {
     displayEntity.yaw(yaw)
         .pitch(pitch)
         .leftRotation(rotation);
+    if (translation != null && !rotationUnchanged)
+      displayEntity.translation(translation);
     if (player == null || (facingUnchanged && rotationUnchanged))
       return List.of();
     List<PacketWrapper<?>> packets = new ArrayList<>(2);
     if (!facingUnchanged)
       packets.add(displayEntity.rotate(yaw, pitch));
     if (!rotationUnchanged)
-      packets.add(displayEntity.metadataPacket(MetadataIndex.LEFT_ROTATION));
+      packets.add(translation == null
+          ? displayEntity.metadataPacket(MetadataIndex.LEFT_ROTATION)
+          : displayEntity.metadataPacket(MetadataIndex.TRANSLATION, MetadataIndex.LEFT_ROTATION));
     return packets;
   }
 
