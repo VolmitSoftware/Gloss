@@ -23,6 +23,8 @@ public final class ViewerParticles {
     /** A key this server does not know, remembered so the lookup is not redone on every pass. */
     private static final Resolved UNKNOWN = new Resolved(null, null);
 
+    private static final int TRAIL_DURATION_TICKS = 20;
+
     private static final Map<String, Resolved> CACHE = new ConcurrentHashMap<>();
 
     private ViewerParticles() {
@@ -39,6 +41,9 @@ public final class ViewerParticles {
             if (particle.getDataType() == Particle.DustOptions.class) {
                 return new Resolved(particle, new Particle.DustOptions(Color.fromRGB(rgb), 1.0F));
             }
+            if (particle.getDataType() == Particle.Trail.class) {
+                return new Resolved(particle, Color.fromRGB(rgb));
+            }
             return particle.getDataType() == Void.class ? new Resolved(particle, null) : UNKNOWN;
         });
         return resolved == UNKNOWN ? null : resolved;
@@ -46,7 +51,9 @@ public final class ViewerParticles {
 
     public static void spawn(Player viewer, Resolved resolved, World world, Vector point) {
         Location at = new Location(world, point.getX(), point.getY(), point.getZ());
-        if (resolved.data() == null) {
+        if (resolved.data() instanceof Color color) {
+            viewer.spawnParticle(resolved.particle(), at, 1, new Particle.Trail(at, color, TRAIL_DURATION_TICKS));
+        } else if (resolved.data() == null) {
             viewer.spawnParticle(resolved.particle(), at, 1);
         } else {
             viewer.spawnParticle(resolved.particle(), at, 1, resolved.data());

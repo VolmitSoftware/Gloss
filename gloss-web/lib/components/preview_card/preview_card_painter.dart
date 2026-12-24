@@ -188,9 +188,9 @@ class PreviewCardPainter {
       if (layer.placement.layer != placement) continue;
       final List<GlossParticleRect> targets = _particleTargets(scene, layer);
       if (layer.target.scope != 'local' && targets.isEmpty) continue;
-      final List<Vec3> samples = glossSelectParticlePattern(
-        glossSampleParticleGeometry(layer.geometry, targets, maximum: 512),
-        layer.emission,
+      final List<Vec3> samples = glossParticlePreviewPoints(
+        layer,
+        targets,
         options.particleTick,
       );
       ctx.fillStyle = (layer.particle.color ?? '#8bd5ff').toJS;

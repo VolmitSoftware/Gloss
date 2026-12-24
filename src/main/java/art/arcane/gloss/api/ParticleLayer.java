@@ -163,7 +163,8 @@ public record ParticleLayer(String id, Target target, Geometry geometry, Placeme
         }
     }
 
-    public record ParticleSpec(String key, String color, Double size, Integer count, Vector spread, Double speed) {
+    public record ParticleSpec(String key, String color, Double size, Integer count, Vector spread, Double speed,
+                               Vector travel, Integer durationTicks) {
         public ParticleSpec {
             count = count == null ? 1 : count;
             if (count < 1 || count > 64) {
@@ -176,18 +177,39 @@ public record ParticleLayer(String id, Target target, Geometry geometry, Placeme
             speed = finiteRange(speed == null ? 0.0D : speed, 0.0D, 10.0D, "particle speed");
             key = normalizeKey(key);
             boolean dust = key.equals("minecraft:dust");
-            if (dust) {
+            boolean trail = key.equals("minecraft:trail");
+            if (dust || trail) {
                 color = normalizeColor(color == null ? "#ffffff" : color);
+            } else if (color != null) {
+                throw new IllegalArgumentException("particle color is only valid for minecraft:dust and minecraft:trail");
+            }
+            if (dust) {
                 size = finiteRange(size == null ? 1.0D : size, 0.01D, 4.0D, "dust particle size");
-            } else {
-                if (color != null || size != null) {
-                    throw new IllegalArgumentException("particle color and size are only valid for minecraft:dust");
+            } else if (size != null) {
+                throw new IllegalArgumentException("particle size is only valid for minecraft:dust");
+            }
+            if (trail) {
+                travel = travel == null ? new Vector() : travel.clone();
+                finiteRange(travel.getX(), -32.0D, 32.0D, "particle travel x");
+                finiteRange(travel.getY(), -32.0D, 32.0D, "particle travel y");
+                finiteRange(travel.getZ(), -32.0D, 32.0D, "particle travel z");
+                durationTicks = durationTicks == null ? 20 : durationTicks;
+                if (durationTicks < 1 || durationTicks > 1200) {
+                    throw new IllegalArgumentException("particle durationTicks must be within 1..1200");
                 }
+            } else if (travel != null || durationTicks != null) {
+                throw new IllegalArgumentException("particle travel and durationTicks are only valid for minecraft:trail");
             }
         }
+
         @Override
         public Vector spread() {
             return spread.clone();
+        }
+
+        @Override
+        public Vector travel() {
+            return travel == null ? null : travel.clone();
         }
     }
 

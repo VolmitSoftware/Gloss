@@ -88,6 +88,7 @@ List<GlossParticleLayer> showcaseParticleLayers(
     final double height = _number(random, 0.15, 1.4);
     final String key = showcasePick(random, <String>[
       'minecraft:dust',
+      'minecraft:trail',
       'minecraft:soul',
       'minecraft:end_rod',
       'minecraft:enchanted_hit',
@@ -136,10 +137,16 @@ List<GlossParticleLayer> showcaseParticleLayers(
         ),
         particle: GlossParticleSpec(
           key: key,
-          color: key == 'minecraft:dust'
+          color: key == 'minecraft:dust' || key == 'minecraft:trail'
               ? showcasePick(random, <String>[mood.primary, mood.secondary])
               : null,
           size: key == 'minecraft:dust' ? _number(random, 0.4, 2.4) : null,
+          travel: key == 'minecraft:trail'
+              ? Vec3(0, _number(random, -0.8, 0.8), 0)
+              : null,
+          durationTicks: key == 'minecraft:trail'
+              ? 10 + random.nextInt(31)
+              : null,
         ),
         emission: GlossParticleEmission(
           pattern: showcasePick(random, glossParticleEmissionPatterns),

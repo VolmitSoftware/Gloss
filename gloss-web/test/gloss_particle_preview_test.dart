@@ -132,5 +132,32 @@ void main() {
         <double>[0, 3, 6, 9],
       );
     });
+
+    test('moves trail particles along their travel until they expire', () {
+      final GlossParticleLayer layer = GlossParticleLayer(
+        id: 'sparks',
+        target: GlossParticleTarget(scope: 'local'),
+        geometry: GlossParticleGeometry(type: 'point'),
+        particle: GlossParticleSpec(
+          key: 'minecraft:trail',
+          color: '#ff0000',
+          size: null,
+          travel: Vec3(0, -2, 0),
+          durationTicks: 20,
+        ),
+        emission: GlossParticleEmission(intervalTicks: 8),
+      );
+
+      final List<Vec3> points = glossParticlePreviewPoints(
+        layer,
+        const <GlossParticleRect>[],
+        42,
+      );
+
+      expect(points, hasLength(3));
+      expect(points[0].y, closeTo(-0.2, 1.0E-9));
+      expect(points[1].y, closeTo(-1, 1.0E-9));
+      expect(points[2].y, closeTo(-1.8, 1.0E-9));
+    });
   });
 }

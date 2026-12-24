@@ -62,7 +62,16 @@ const Set<String> _geometryKnown = <String>{
   'spacing',
 };
 const Set<String> _placementKnown = <String>{'layer', 'depth', 'offset'};
-const Set<String> _particleKnown = <String>{'key', 'color', 'size', 'count', 'spread', 'speed'};
+const Set<String> _particleKnown = <String>{
+  'key',
+  'color',
+  'size',
+  'count',
+  'spread',
+  'speed',
+  'travel',
+  'durationTicks',
+};
 const Set<String> _emissionKnown = <String>{
   'intervalTicks',
   'pattern',
@@ -248,6 +257,8 @@ final class GlossParticleSpec {
     this.count = 1,
     this.speed = 0,
     Vec3? spread,
+    this.travel,
+    this.durationTicks,
     Map<String, dynamic>? extras,
   }) : spread = spread ?? Vec3.zero(),
        extras = extras ?? <String, dynamic>{};
@@ -258,7 +269,13 @@ final class GlossParticleSpec {
   int count;
   double speed;
   Vec3 spread;
+  Vec3? travel;
+  int? durationTicks;
   Map<String, dynamic> extras;
+
+  bool get isDust => _normalizedKey == 'minecraft:dust';
+  bool get isTrail => _normalizedKey == 'minecraft:trail';
+  String get _normalizedKey => key.trim().toLowerCase();
 
   static GlossParticleSpec fromJson(Object? raw, String path) {
     final Map<String, dynamic> map = huiReadObject(
@@ -266,14 +283,16 @@ final class GlossParticleSpec {
       path,
     );
     final String key = huiReadString(map, 'key');
-    final bool dust = key.trim().toLowerCase() == 'minecraft:dust';
+    final String normalizedKey = key.trim().toLowerCase();
+    final bool dust = normalizedKey == 'minecraft:dust';
+    final bool trail = normalizedKey == 'minecraft:trail';
     return GlossParticleSpec(
       key: key,
       count: huiReadInt(map, 'count', fallback: 1),
       speed: huiReadDouble(map, 'speed'),
       spread: Vec3.fromJson(map['spread'], path: '$path.spread'),
       color: map['color'] == null
-          ? dust
+          ? dust || trail
                 ? '#ffffff'
                 : null
           : huiReadString(map, 'color'),
@@ -282,6 +301,16 @@ final class GlossParticleSpec {
                 ? 1
                 : null
           : huiReadDoubleOrNull(map, 'size'),
+      travel: map['travel'] == null
+          ? trail
+                ? Vec3.zero()
+                : null
+          : Vec3.fromJson(map['travel'], path: '$path.travel'),
+      durationTicks: map['durationTicks'] == null
+          ? trail
+                ? 20
+                : null
+          : huiReadInt(map, 'durationTicks'),
       extras: huiCollectExtras(map, _particleKnown),
     );
   }
@@ -293,6 +322,8 @@ final class GlossParticleSpec {
     if (speed != 0) 'speed': speed,
     if (color != null) 'color': color,
     if (size != null) 'size': size,
+    if (travel != null) 'travel': travel!.toJson(),
+    if (durationTicks != null) 'durationTicks': durationTicks,
   }, extras);
 
   GlossParticleSpec copy() => GlossParticleSpec(
@@ -302,6 +333,8 @@ final class GlossParticleSpec {
     speed: speed,
     color: color,
     size: size,
+    travel: travel?.copy(),
+    durationTicks: durationTicks,
     extras: huiDeepCopyMap(extras),
   );
 }

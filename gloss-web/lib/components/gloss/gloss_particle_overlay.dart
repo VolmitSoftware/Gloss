@@ -58,11 +58,7 @@ class GlossParticleOverlay extends StatelessWidget {
     if (layer.target.scope != 'local' && targets.isEmpty) {
       return const <Vec3>[];
     }
-    return glossSelectParticlePattern(
-      glossSampleParticleGeometry(layer.geometry, targets, maximum: 512),
-      layer.emission,
-      tick,
-    );
+    return glossParticlePreviewPoints(layer, targets, tick);
   }
 
   List<GlossParticleRect> _targets(GlossParticleLayer layer) {

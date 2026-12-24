@@ -212,12 +212,14 @@
             },
             "color": {
               "type": "string",
-              "pattern": "^#[0-9A-Fa-f]{6}$"
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color of a minecraft:dust or minecraft:trail particle."
             },
             "size": {
               "type": "number",
               "minimum": 0.01,
-              "maximum": 4
+              "maximum": 4,
+              "description": "Size of a minecraft:dust particle."
             },
             "count": {
               "type": "integer",
@@ -249,6 +251,30 @@
                 0
               ],
               "description": "Random particle offsets along the x, y and z axes."
+            },
+            "travel": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -32,
+                "maximum": 32,
+                "default": 0
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "description": "Blocks a minecraft:trail particle moves along the layer's x, y and z axes before it disappears."
+            },
+            "durationTicks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1200,
+              "default": 20,
+              "description": "Ticks a minecraft:trail particle lives."
             }
           }
         },

@@ -3470,6 +3470,7 @@ GlossRealDropSettingsDoc buildRandomRealDropShowcase(
       variant.particleLayers = showcaseParticleLayers(
         random,
         mood,
+        count: 1,
         scopes: <String>['projection', 'model', 'label', 'local'],
       );
       doc.variants.add(

@@ -88,6 +88,69 @@ void main() {
     expect(layer.emission.seed, 0);
   });
 
+  test('trail particles keep color, travel and duration', () {
+    final GlossParticleSpec defaults = GlossParticleSpec.fromJson(
+      <String, dynamic>{'key': 'minecraft:trail'},
+      'particle',
+    );
+    expect(defaults.color, '#ffffff');
+    expect(defaults.size, isNull);
+    expect(defaults.travel, Vec3.zero());
+    expect(defaults.durationTicks, 20);
+
+    final Map<String, dynamic> json = <String, dynamic>{
+      'key': 'minecraft:trail',
+      'color': '#ff3b30',
+      'travel': <num>[0, -2, 0],
+      'durationTicks': 40,
+    };
+    final GlossParticleSpec trail = GlossParticleSpec.fromJson(
+      json,
+      'particle',
+    );
+    expect(trail.toJson(), json);
+    final GlossParticleSpec copied = trail.copy();
+    copied.travel!.y = 9;
+    expect(trail.travel!.y, -2);
+    expect(
+      validateParticleLayers(<GlossParticleLayer>[_layer()..particle = trail]),
+      isEmpty,
+    );
+  });
+
+  test('validation limits travel and duration to trail particles', () {
+    Set<String> paths(GlossParticleSpec particle) => <String>{
+      for (final HuiIssue issue in validateParticleLayers(<GlossParticleLayer>[
+        _layer()..particle = particle,
+      ]))
+        issue.path,
+    };
+
+    expect(
+      paths(
+        GlossParticleSpec(travel: Vec3(0, -1, 0), durationTicks: 10),
+      ),
+      <String>{
+        'particleLayers[0].particle.travel',
+        'particleLayers[0].particle.durationTicks',
+      },
+    );
+    expect(
+      paths(
+        GlossParticleSpec(
+          key: 'minecraft:trail',
+          travel: Vec3(0, -33, 0),
+          durationTicks: 0,
+        ),
+      ),
+      <String>{
+        'particleLayers[0].particle.size',
+        'particleLayers[0].particle.travel[1]',
+        'particleLayers[0].particle.durationTicks',
+      },
+    );
+  });
+
   test('all requested in-world document roots own particle layers', () {
     final List<GlossParticleLayer> layers = <GlossParticleLayer>[_layer()];
     final GlossDamageIndicatorPresentation damage =

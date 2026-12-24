@@ -31,6 +31,8 @@ void main() {
       'layer.particle.key',
       'layer.particle.color',
       'layer.particle.size',
+      'layer.particle.travel',
+      'layer.particle.durationTicks',
       'layer.emission.pattern',
       'layer.emission.intervalTicks',
       'layer.emission.periodTicks',

@@ -47,6 +47,12 @@ public record ParticleFrame(Location origin, Vector right, Vector up, Vector bac
         return translated.toLocation(world);
     }
 
+    public Vector direction(Vector local) {
+        return right.clone().multiply(local.getX())
+            .add(up.clone().multiply(local.getY()))
+            .add(back.clone().multiply(local.getZ()));
+    }
+
     private static Vector normalize(Vector vector, String name) {
         Vector normalized = Objects.requireNonNull(vector, "particle frame requires a " + name + " axis").clone();
         if (!Double.isFinite(normalized.getX()) || !Double.isFinite(normalized.getY())

@@ -167,6 +167,50 @@ List<Vec3> glossSelectParticlePattern(
   };
 }
 
+List<Vec3> glossParticlePreviewPoints(
+  GlossParticleLayer layer,
+  List<GlossParticleRect> targets,
+  int tick, {
+  int maximum = 512,
+}) {
+  final List<Vec3> samples = glossSampleParticleGeometry(
+    layer.geometry,
+    targets,
+    maximum: maximum,
+  );
+  final GlossParticleSpec particle = layer.particle;
+  if (!particle.isTrail) {
+    return glossSelectParticlePattern(samples, layer.emission, tick);
+  }
+  final Vec3 travel = particle.travel ?? Vec3.zero();
+  final int interval = layer.emission.intervalTicks.clamp(1, 200);
+  final int duration = (particle.durationTicks ?? 20).clamp(1, 1200);
+  final List<Vec3> output = <Vec3>[];
+  for (
+    int age = _floorMod(tick, interval);
+    age < duration && output.length < maximum;
+    age += interval
+  ) {
+    final double progress = age / duration;
+    for (final Vec3 point in glossSelectParticlePattern(
+      samples,
+      layer.emission,
+      tick - age,
+    )) {
+      _add(
+        output,
+        Vec3(
+          point.x + travel.x * progress,
+          point.y + travel.y * progress,
+          point.z + travel.z * progress,
+        ),
+        maximum,
+      );
+    }
+  }
+  return List<Vec3>.unmodifiable(output);
+}
+
 _GlossParticleTextLayout _layout(String rendered, double scale) {
   final double safeScale = _safeScale(scale);
   final double characterWidth = glossParticleCharacterWidth * safeScale;

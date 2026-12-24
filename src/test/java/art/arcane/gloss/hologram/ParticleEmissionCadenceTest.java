@@ -4,6 +4,8 @@ import art.arcane.gloss.api.ParticleLayer;
 import art.arcane.gloss.entity.EntityOverlayDoc;
 import art.arcane.gloss.particle.ParticleFrame;
 import art.arcane.gloss.particle.ParticleService;
+import org.bukkit.Color;
+import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
@@ -14,6 +16,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Function;
 
@@ -138,6 +141,52 @@ class ParticleEmissionCadenceTest {
         }
     }
 
+    @Test
+    void trailParticlesTravelAlongTheFrameAxes() throws Exception {
+        try (Fixture fixture = new Fixture(dataFolder)) {
+            ParticleLayer layer = trailLayer("");
+            fixture.prime(layer, Particle.TRAIL, Color.RED);
+            ParticleFrame turned = new ParticleFrame(fixture.harness.at(fixture.world, 0D, 65D, 2D),
+                new Vector(0D, 0D, 1D), new Vector(0D, 1D, 0D), new Vector(-1D, 0D, 0D));
+            fixture.service.emit(fixture.viewer.proxy, new Object(), turned, layer, List.of(), 1L);
+
+            List<Object> call = fixture.viewer.particleCalls.getFirst();
+            Vector start = ((Location) call.get(1)).toVector();
+            Particle.Trail trail = (Particle.Trail) call.get(7);
+            assertEquals(Color.RED, trail.getColor());
+            assertEquals(40, trail.getDuration());
+            assertEquals(new Vector(0D, -2D, 1D), trail.getTarget().toVector().subtract(start));
+        }
+    }
+
+    @Test
+    void spreadTrailParticlesKeepTheirOwnTargets() throws Exception {
+        try (Fixture fixture = new Fixture(dataFolder)) {
+            ParticleLayer layer = trailLayer(",\"count\":4,\"spread\":[0.5,0.5,0.5]");
+            fixture.prime(layer, Particle.TRAIL, Color.RED);
+            fixture.emit(new Object(), layer, 1L);
+
+            assertEquals(4, fixture.viewer.particleCalls.size());
+            assertEquals(4, new HashSet<>(fixture.viewer.particleLocations).size());
+            for (List<Object> call : fixture.viewer.particleCalls) {
+                assertEquals(1, call.get(2));
+                assertEquals(0.0D, call.get(3));
+                Particle.Trail trail = (Particle.Trail) call.get(7);
+                Vector moved = trail.getTarget().toVector().subtract(((Location) call.get(1)).toVector());
+                assertEquals(0.0D, moved.distance(new Vector(1D, -2D, 0D)), 1.0E-9D);
+            }
+        }
+    }
+
+    private static ParticleLayer trailLayer(String extra) {
+        return EntityOverlayDoc.parse("particles.json", """
+            {"schemaVersion":2,"revision":1,"particleLayers":[{
+              "id":"sparks","target":{"scope":"local"},"geometry":{"type":"point"},
+              "particle":{"key":"minecraft:trail","color":"#ff0000","travel":[1,-2,0],"durationTicks":40%s},
+              "emission":{"intervalTicks":4,"pattern":"steady"}}]}
+            """.formatted(extra)).particleLayers().getFirst();
+    }
+
     private static ParticleLayer layer(String id, int intervalTicks) {
         return EntityOverlayDoc.parse("particles.json", """
             {"schemaVersion":2,"revision":1,"particleLayers":[{
@@ -161,6 +210,10 @@ class ParticleEmissionCadenceTest {
             service = harness.gloss.runtime().particles();
             frame = new ParticleFrame(harness.at(world, 0D, 65D, 2D),
                 new Vector(1D, 0D, 0D), new Vector(0D, 1D, 0D), new Vector(0D, 0D, 1D));
+            prime(layer("frame", 4), Particle.END_ROD, null);
+        }
+
+        private void prime(ParticleLayer layer, Particle particle, Object data) throws Exception {
             Class<?> resolvedClass = Class.forName("art.arcane.gloss.particle.ParticleService$ResolvedParticle");
             Constructor<?> constructor = resolvedClass.getDeclaredConstructor(Particle.class, Object.class);
             constructor.setAccessible(true);
@@ -169,9 +222,9 @@ class ParticleEmissionCadenceTest {
             Object cache = particles.get(service);
             Method get = cache.getClass().getDeclaredMethod("get", Object.class, Function.class);
             get.setAccessible(true);
-            Object resolved = constructor.newInstance(Particle.END_ROD, null);
+            Object resolved = constructor.newInstance(particle, data);
             Function<ParticleLayer.ParticleSpec, Object> factory = ignored -> resolved;
-            assertEquals(resolved, get.invoke(cache, layer("frame", 4).particle(), factory));
+            assertEquals(resolved, get.invoke(cache, layer.particle(), factory));
         }
 
         private void emit(Object source, ParticleLayer layer, long tick) {

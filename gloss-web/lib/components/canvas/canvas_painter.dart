@@ -192,14 +192,9 @@ class CanvasPainter {
       if (layer.placement.layer != placement) continue;
       final List<GlossParticleRect> targets = _particleTargets(scene, layer);
       if (layer.target.scope != 'local' && targets.isEmpty) continue;
-      List<Vec3> points = glossSampleParticleGeometry(
-        layer.geometry,
+      final List<Vec3> points = glossParticlePreviewPoints(
+        layer,
         targets,
-        maximum: 512,
-      );
-      points = glossSelectParticlePattern(
-        points,
-        layer.emission,
         options.particleTick,
       );
       brush.fill = layer.particle.color ?? '#8bd5ff';

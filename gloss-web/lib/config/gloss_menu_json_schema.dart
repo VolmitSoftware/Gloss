@@ -213,6 +213,20 @@ const GlossJsonObject glossParticleSpecNode = GlossJsonObject(
       summary: 'Size',
       defaultLiteral: '1',
     ),
+    GlossJsonField(
+      key: 'travel',
+      type: GlossJsonType.array,
+      title: 'Travel',
+      summary: 'Travel',
+      defaultLiteral: '[0, 0, 0]',
+    ),
+    GlossJsonField(
+      key: 'durationTicks',
+      type: GlossJsonType.integer,
+      title: 'Duration',
+      summary: 'Duration',
+      defaultLiteral: '20',
+    ),
   ],
 );
 

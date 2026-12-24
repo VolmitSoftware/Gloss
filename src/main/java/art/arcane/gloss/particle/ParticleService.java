@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class ParticleService {
     private static final long TICK_MILLIS = 50L;
@@ -102,11 +103,11 @@ public final class ParticleService {
             return;
         }
         ResolvedParticle resolved = particles.get(layer.particle(), this::resolve);
-        Vector spread = layer.particle().spread();
+        Vector travel = layer.particle().travel();
+        Vector worldTravel = travel == null ? null : frame.direction(travel);
         for (int index = 0; index * count < admitted; index++) {
             Location point = frame.world(selected.get(index), layer.placement());
-            viewer.spawnParticle(resolved.particle(), point, Math.min(count, admitted - index * count),
-                spread.getX(), spread.getY(), spread.getZ(), layer.particle().speed(), resolved.data());
+            spawn(viewer, resolved, layer.particle(), point, Math.min(count, admitted - index * count), worldTravel);
         }
         cadence.emitted(layer, tick);
     }
@@ -135,15 +136,14 @@ public final class ParticleService {
         ResolvedParticle resolved = particles.get(layer.particle(), this::resolve);
         Location viewerLocation = viewer.getLocation();
         double rangeSquared = square(layer.viewDistance());
-        Vector spread = layer.particle().spread();
+        Vector travel = layer.particle().travel();
         for (int index = 0; index * count < admitted; index++) {
             Vector point = selected.get(index);
             Location at = new Location(viewerLocation.getWorld(), point.getX(), point.getY(), point.getZ());
             if (at.distanceSquared(viewerLocation) > rangeSquared) {
                 continue;
             }
-            viewer.spawnParticle(resolved.particle(), at, Math.min(count, admitted - index * count),
-                spread.getX(), spread.getY(), spread.getZ(), layer.particle().speed(), resolved.data());
+            spawn(viewer, resolved, layer.particle(), at, Math.min(count, admitted - index * count), travel);
         }
     }
 
@@ -187,17 +187,42 @@ public final class ParticleService {
         return admitted;
     }
 
+    private static void spawn(Player viewer, ResolvedParticle resolved, ParticleLayer.ParticleSpec spec,
+                              Location point, int count, Vector travel) {
+        Vector spread = spec.spread();
+        if (!(resolved.data() instanceof Color color)) {
+            viewer.spawnParticle(resolved.particle(), point, count, spread.getX(), spread.getY(), spread.getZ(),
+                spec.speed(), resolved.data());
+            return;
+        }
+        if (spread.isZero()) {
+            spawnTrail(viewer, resolved.particle(), spec, point, count, travel, color);
+            return;
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int index = 0; index < count; index++) {
+            Location start = point.clone().add(random.nextGaussian() * spread.getX(),
+                random.nextGaussian() * spread.getY(), random.nextGaussian() * spread.getZ());
+            spawnTrail(viewer, resolved.particle(), spec, start, 1, travel, color);
+        }
+    }
+
+    private static void spawnTrail(Player viewer, Particle particle, ParticleLayer.ParticleSpec spec,
+                                   Location start, int count, Vector travel, Color color) {
+        viewer.spawnParticle(particle, start, count, 0.0D, 0.0D, 0.0D, spec.speed(),
+            new Particle.Trail(start.clone().add(travel), color, spec.durationTicks()));
+    }
+
     private ResolvedParticle resolve(ParticleLayer.ParticleSpec spec) {
         NamespacedKey key = NamespacedKey.fromString(spec.key());
         Particle particle = RegistryUtil.find(Particle.class, key);
         if (particle == null) {
             throw new IllegalArgumentException("unknown particle key: " + spec.key());
         }
-        if (spec.key().equals("minecraft:dust")) {
-            String color = spec.color();
-            int rgb = Integer.parseInt(color.substring(1), 16);
-            return new ResolvedParticle(particle,
-                new Particle.DustOptions(Color.fromRGB(rgb), spec.size().floatValue()));
+        if (spec.color() != null) {
+            Color color = Color.fromRGB(Integer.parseInt(spec.color().substring(1), 16));
+            return new ResolvedParticle(particle, spec.size() == null ? color
+                : new Particle.DustOptions(color, spec.size().floatValue()));
         }
         if (particle.getDataType() != Void.class) {
             throw new IllegalArgumentException("particle " + spec.key() + " requires unsupported data type "

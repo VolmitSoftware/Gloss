@@ -480,8 +480,8 @@ class _ParticleLayerSection extends StatelessWidget {
   );
 
   List<Widget> _particleFields(ComponentSize size) {
-    final bool dust =
-        layer.particle.key.trim().toLowerCase() == 'minecraft:dust';
+    final bool dust = layer.particle.isDust;
+    final bool trail = layer.particle.isTrail;
     return <Widget>[
       Field(
         label: huiText('Particle'),
@@ -492,11 +492,14 @@ class _ParticleLayerSection extends StatelessWidget {
             label: huiText('Particle'),
             value: dust
                 ? 'minecraft:dust'
+                : trail
+                ? 'minecraft:trail'
                 : layer.particle.key == 'minecraft:soul'
                 ? 'minecraft:soul'
                 : 'custom',
             options: <ChoiceOption<String>>[
               const ChoiceOption<String>('minecraft:dust', 'dust'),
+              const ChoiceOption<String>('minecraft:trail', 'trail'),
               const ChoiceOption<String>('minecraft:soul', 'soul'),
               ChoiceOption<String>('custom', huiText('Custom')),
             ],
@@ -517,7 +520,7 @@ class _ParticleLayerSection extends StatelessWidget {
           ),
         ]),
       ),
-      if (dust) ...<Widget>[
+      if (dust || trail)
         Field(
           label: huiText('Color'),
           forId: '$idBase-color',
@@ -528,11 +531,12 @@ class _ParticleLayerSection extends StatelessWidget {
             format: HuiColorFormat.rgb,
             label: huiText('Color'),
             onChanged: (String value) =>
-                _edit('particle dust color', (GlossParticleLayer edited) {
+                _edit('particle color', (GlossParticleLayer edited) {
                   edited.particle.color = value;
                 }),
           ),
         ),
+      if (dust)
         _numberField(
           label: huiText('Size'),
           id: '$idBase-size',
@@ -544,6 +548,29 @@ class _ParticleLayerSection extends StatelessWidget {
           onChanged: (double value) =>
               _edit('particle dust size', (GlossParticleLayer edited) {
                 edited.particle.size = value;
+              }),
+        ),
+      if (trail) ...<Widget>[
+        _vectorField(
+          label: huiText('Travel'),
+          id: '$idBase-travel',
+          value: layer.particle.travel ?? Vec3.zero(),
+          onChanged: (Vec3 value) =>
+              _edit('particle travel', (GlossParticleLayer edited) {
+                edited.particle.travel = value;
+              }),
+        ),
+        _numberField(
+          label: huiText('Duration'),
+          id: '$idBase-duration',
+          value: (layer.particle.durationTicks ?? 20).toDouble(),
+          integer: true,
+          min: 1,
+          max: 1200,
+          suffix: huiText('ticks'),
+          onChanged: (double value) =>
+              _edit('particle duration', (GlossParticleLayer edited) {
+                edited.particle.durationTicks = value.round();
               }),
         ),
       ],
@@ -565,13 +592,18 @@ class _ParticleLayerSection extends StatelessWidget {
   void _setParticleKey(String value) =>
       _edit('particle type', (GlossParticleLayer edited) {
         edited.particle.key = value;
-        if (value.trim().toLowerCase() == 'minecraft:dust') {
-          edited.particle.color ??= '#ffffff';
-          edited.particle.size ??= 1;
-        } else {
-          edited.particle.color = null;
-          edited.particle.size = null;
-        }
+        final bool dust = edited.particle.isDust;
+        final bool trail = edited.particle.isTrail;
+        edited.particle.color = dust || trail
+            ? edited.particle.color ?? '#ffffff'
+            : null;
+        edited.particle.size = dust ? edited.particle.size ?? 1 : null;
+        edited.particle.travel = trail
+            ? edited.particle.travel ?? Vec3.zero()
+            : null;
+        edited.particle.durationTicks = trail
+            ? edited.particle.durationTicks ?? 20
+            : null;
       });
 
   List<Widget> _emissionFields(ComponentSize size) => <Widget>[

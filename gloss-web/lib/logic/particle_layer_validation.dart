@@ -173,34 +173,63 @@ void _particle(List<HuiIssue> issues, String path, GlossParticleSpec particle) {
       'Particle keys must be canonical namespaced keys such as minecraft:dust.',
     );
   }
-  final bool dust = key == 'minecraft:dust';
-  if (dust) {
+  if (particle.isDust || particle.isTrail) {
     final String? color = particle.color;
     if (color == null || !_colorPattern.hasMatch(color.trim().toLowerCase())) {
       _error(
         issues,
         '$path.color',
-        'Dust particle colors must be six-digit RGB values such as #00ff00.',
+        'Particle colors must be six-digit RGB values such as #00ff00.',
       );
     }
+  } else if (particle.color != null) {
+    _error(
+      issues,
+      '$path.color',
+      'Particle color is only valid for minecraft:dust and minecraft:trail.',
+    );
+  }
+  if (particle.isDust) {
     _optionalRange(issues, '$path.size', particle.size, 0.01, 4);
     if (particle.size == null) {
       _error(issues, '$path.size', 'A dust particle requires a size.');
     }
-    return;
-  }
-  if (particle.color != null) {
-    _error(
-      issues,
-      '$path.color',
-      'Particle color is only valid for minecraft:dust.',
-    );
-  }
-  if (particle.size != null) {
+  } else if (particle.size != null) {
     _error(
       issues,
       '$path.size',
       'Particle size is only valid for minecraft:dust.',
+    );
+  }
+  final Vec3? travel = particle.travel;
+  final int? durationTicks = particle.durationTicks;
+  if (particle.isTrail) {
+    if (travel != null) {
+      _range(issues, '$path.travel[0]', travel.x, -32, 32);
+      _range(issues, '$path.travel[1]', travel.y, -32, 32);
+      _range(issues, '$path.travel[2]', travel.z, -32, 32);
+    }
+    _optionalRange(
+      issues,
+      '$path.durationTicks',
+      durationTicks?.toDouble(),
+      1,
+      1200,
+    );
+    return;
+  }
+  if (travel != null) {
+    _error(
+      issues,
+      '$path.travel',
+      'Particle travel is only valid for minecraft:trail.',
+    );
+  }
+  if (durationTicks != null) {
+    _error(
+      issues,
+      '$path.durationTicks',
+      'Particle durationTicks is only valid for minecraft:trail.',
     );
   }
 }
