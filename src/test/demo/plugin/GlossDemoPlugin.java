@@ -27,14 +27,14 @@ public final class GlossDemoPlugin extends JavaPlugin {
   public boolean onCommand(CommandSender sender, Command command, String label, String[] arguments) {
     if (arguments.length == 3 && arguments[0].equals("loaded")) {
       if (arguments[1].equals("nameplates")) {
-        for (NameplateRuntime document : Gloss.instance.service(NameplateService.class).documents()) {
+        for (NameplateRuntime document : Gloss.instance.runtime().service(NameplateService.class).documents()) {
           if (document.id().equals(arguments[2])) {
             sender.sendMessage("loaded=" + document.doc().revision() + " show=" + document.doc().show().expression());
             return true;
           }
         }
       } else if (arguments[1].equals("nametags")) {
-        for (NametagRuntime document : Gloss.instance.service(NametagService.class).runtimes()) {
+        for (NametagRuntime document : Gloss.instance.runtime().service(NametagService.class).runtimes()) {
           if (document.id().equals(arguments[2])) {
             sender.sendMessage("loaded=" + document.doc().revision() + " show=" + document.doc().show().expression());
             return true;
@@ -59,7 +59,7 @@ public final class GlossDemoPlugin extends JavaPlugin {
       sender.sendMessage("/glossdemo beam|identity");
       return true;
     }
-    BeamService beams = Gloss.instance.service(BeamService.class);
+    BeamService beams = Gloss.instance.runtime().service(BeamService.class);
     Location from = player.getLocation().clone().add(-2D, 1D, 4D);
     Location to = player.getLocation().clone().add(2D, 3D, 8D);
     Set<UUID> viewers = new HashSet<>();

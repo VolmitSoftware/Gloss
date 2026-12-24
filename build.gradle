@@ -21,13 +21,13 @@ plugins {
 apply plugin: 'art.arcane.volmit-packaging'
 
 group = 'art.arcane'
-version = '3.3.0'
+version = '3.3.1'
 Configuration nativeShrinkLibraryClasspath = configurations.create('nativeShrinkLibraries') {
     canBeConsumed = false
     canBeResolved = true
     attributes.attribute(Attribute.of('art.arcane.volmlib.native.linkage', String), 'mapped-server')
 }
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4.1')
 def apiVersion = '26.1'
 def main = 'art.arcane.gloss.Gloss'
 def lib = 'art.arcane.gloss.libs'

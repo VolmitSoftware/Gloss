@@ -1,6 +1,6 @@
 name: gloss_editor
 description: "Visual web editor for Gloss menu configurations."
-version: 4.0.1
+version: 4.0.2
 publish_to: 'none'
 
 environment:

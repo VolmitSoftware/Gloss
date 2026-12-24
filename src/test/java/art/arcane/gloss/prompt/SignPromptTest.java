@@ -27,10 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  */
 class SignPromptTest {
     @Test
-    void fakeBlockPacketsContainNativeSignStatesOnBothSupportedProtocols() {
+    void fakeBlockPacketsContainNativeSignStatesOnSupportedProtocols() {
         PacketEventsStub.install();
         try {
-            for (ServerVersion version : new ServerVersion[]{ServerVersion.V_26_2, ServerVersion.V_26_3, ServerVersion.V_26_4}) {
+            for (ServerVersion version : new ServerVersion[]{ServerVersion.V_26_2, ServerVersion.V_26_3, ServerVersion.V_26_4, ServerVersion.V_26_4_1}) {
                 WrappedBlockState state = SignPrompt.signState(version.toClientVersion());
                 WrapperPlayServerBlockChange packet = new WrapperPlayServerBlockChange(new Vector3i(1, 68, 2), state);
                 assertEquals(StateTypes.OAK_SIGN, state.getType());

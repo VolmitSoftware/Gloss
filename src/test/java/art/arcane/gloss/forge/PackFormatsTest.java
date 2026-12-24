@@ -21,6 +21,7 @@ class PackFormatsTest {
         assertEquals(88, formats.forServer("26.2", 0));
         assertEquals(97, formats.forServer("26.3-R0.1-SNAPSHOT", 0));
         assertEquals(104, formats.forServer("26.4-R0.1-SNAPSHOT", 0));
+        assertEquals(104, formats.forServer("26.4.1-R0.1-SNAPSHOT", 0));
     }
 
     @Test
