@@ -552,6 +552,11 @@ final class TemporaryHologramDisplay implements TemporaryHologram {
         }
 
         moveIfNeeded(active, anchor);
+        if (!RegionVisibility.owned(active)) {
+            // The move took the display into another region; the next drive runs there and catches up.
+            updateDecoration(anchor, presentation);
+            return;
+        }
         applyStyle(active);
         applyPresentation(active, presentation);
         long updateTick = System.nanoTime() / 50_000_000L;

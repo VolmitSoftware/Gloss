@@ -220,4 +220,65 @@ class ViewerDisplayBudgetTest {
         }
     }
 
+    @Test
+    void aRemovedDisplayInAnotherRegionRetiresWithoutTouchingTheEntity() {
+        try (CharacterizationHarness harness = new CharacterizationHarness(directory)) {
+            CharacterizationHarness.WorldState world = harness.world("world");
+            CharacterizationHarness.PlayerHandle viewer = harness.join("Viewer", world, 0, 64, 3);
+            TextDisplay display = world.proxy.spawn(harness.at(world, 0, 64, 0), TextDisplay.class);
+            ViewerDisplayBudget group = new ViewerDisplayBudget(harness.gloss, () -> VisibilityGovernor.Surface.HOLOGRAM);
+            assertTrue(group.show(viewer.proxy, List.of(display)));
+            int pending = DisplayEntityManager.pendingRetirements();
+
+            display.remove();
+            harness.ownsThread = false;
+            group.clear();
+
+            assertEquals(pending, DisplayEntityManager.pendingRetirements());
+            assertFalse(viewer.hideCalls.containsKey(display.getUniqueId()));
+            assertTrue(harness.delayedTasks.isEmpty());
+        }
+    }
+
+    @Test
+    void aLiveDisplayInAnotherRegionIsHiddenOnceTheViewerSharesItsRegion() {
+        try (CharacterizationHarness harness = new CharacterizationHarness(directory)) {
+            CharacterizationHarness.WorldState world = harness.world("world");
+            CharacterizationHarness.PlayerHandle viewer = harness.join("Viewer", world, 0, 64, 3);
+            TextDisplay display = world.proxy.spawn(harness.at(world, 0, 64, 0), TextDisplay.class);
+            ViewerDisplayBudget group = new ViewerDisplayBudget(harness.gloss, () -> VisibilityGovernor.Surface.HOLOGRAM);
+            assertTrue(group.show(viewer.proxy, List.of(display)));
+
+            harness.ownsThread = false;
+            group.hide(viewer.proxy);
+            assertFalse(group.isShown(viewer.uuid));
+            assertFalse(viewer.hideCalls.containsKey(display.getUniqueId()));
+            assertFalse(group.show(viewer.proxy, List.of(display)));
+            assertEquals(1, harness.delayedTasks.size());
+
+            harness.ownsThread = true;
+            harness.delayedTasks.removeFirst().task().run();
+            assertEquals(1, viewer.hideCalls.get(display.getUniqueId()));
+            assertTrue(harness.delayedTasks.isEmpty());
+        }
+    }
+
+    @Test
+    void aDeferredHideIsDroppedWhenTheDisplayIsShownAgain() {
+        try (CharacterizationHarness harness = new CharacterizationHarness(directory)) {
+            CharacterizationHarness.WorldState world = harness.world("world");
+            CharacterizationHarness.PlayerHandle viewer = harness.join("Viewer", world, 0, 64, 3);
+            TextDisplay display = world.proxy.spawn(harness.at(world, 0, 64, 0), TextDisplay.class);
+            ViewerDisplayBudget group = new ViewerDisplayBudget(harness.gloss, () -> VisibilityGovernor.Surface.HOLOGRAM);
+            assertTrue(group.show(viewer.proxy, List.of(display)));
+            harness.ownsThread = false;
+            group.hide(viewer.proxy);
+            harness.ownsThread = true;
+            assertTrue(group.show(viewer.proxy, List.of(display)));
+
+            harness.delayedTasks.removeFirst().task().run();
+            assertFalse(viewer.hideCalls.containsKey(display.getUniqueId()));
+            assertTrue(group.isShown(viewer.uuid));
+        }
+    }
 }
