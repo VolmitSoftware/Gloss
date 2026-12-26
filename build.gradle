@@ -8,7 +8,7 @@ buildscript {
         maven { url = uri('https://jitpack.io') }
     }
     dependencies {
-        classpath('com.github.VolmitSoftware.VolmLib:packaging:master-SNAPSHOT')
+        classpath("com.github.VolmitSoftware.VolmLib:packaging:${gradle.ext.volmLibVersion}")
     }
 }
 
@@ -32,9 +32,6 @@ def apiVersion = '26.1'
 def main = 'art.arcane.gloss.Gloss'
 def lib = 'art.arcane.gloss.libs'
 def spigotApiVersion = '26.2-R0.1-SNAPSHOT'
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
 String authTokenProperty = providers.gradleProperty('authToken').orNull
 String jitpackAuthToken = authTokenProperty ?: providers.gradleProperty('jitpackAuthToken').orNull
 String languageSourceRepository = 'VolmitSoftware/Gloss'
@@ -131,7 +128,8 @@ shadowJarTask.configure {
     archiveClassifier.set('bukkit')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     minimize {
-        exclude(dependency('com.github.VolmitSoftware.VolmLib:.*:.*'))
+        // A checkout names the natives v26_2_R1, the published modules native-v26_2_R1.
+        exclude(dependency('com.github.VolmitSoftware.VolmLib:(native-.*|v\\d+_.*):.*'))
         exclude(dependency('com.github.retrooper:packetevents-.*:.*'))
     }
     relocate('io.github.slimjar', "${lib}.slimjar")
@@ -213,7 +211,6 @@ tasks.named('check').configure {
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven {
         url = uri('https://libraries.minecraft.net/')
@@ -280,22 +277,16 @@ dependencies {
     compileOnly(libs.paper)
     spigotCompatibility("org.spigotmc:spigot-api:${spigotApiVersion}")
     slim(libs.bstats)
-    implementation("com.github.VolmitSoftware.VolmLib:native-api:${volmLibCoordinate.tokenize(':').last()}")
-    implementation("com.github.VolmitSoftware.VolmLib:native-common:${volmLibCoordinate.tokenize(':').last()}")
-    implementation("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${volmLibCoordinate.tokenize(':').last()}")
-    implementation("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${volmLibCoordinate.tokenize(':').last()}")
-    implementation("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${volmLibCoordinate.tokenize(':').last()}")
-    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${volmLibCoordinate.tokenize(':').last()}")
-    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${volmLibCoordinate.tokenize(':').last()}")
-    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${volmLibCoordinate.tokenize(':').last()}")
-    implementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
-    implementation("com.github.VolmitSoftware.VolmLib:volmlib-editor-link:${volmLibCoordinate.tokenize(':').last()}") {
-        changing = true
-        transitive = false
-    }
+    implementation("com.github.VolmitSoftware.VolmLib:native-api:${gradle.ext.volmLibVersion}")
+    implementation("com.github.VolmitSoftware.VolmLib:native-common:${gradle.ext.volmLibVersion}")
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${gradle.ext.volmLibVersion}")
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${gradle.ext.volmLibVersion}")
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${gradle.ext.volmLibVersion}")
+    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${gradle.ext.volmLibVersion}")
+    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${gradle.ext.volmLibVersion}")
+    nativeShrinkLibraries("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${gradle.ext.volmLibVersion}")
+    implementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
+    implementation("com.github.VolmitSoftware.VolmLib:volmlib-editor-link:${gradle.ext.volmLibVersion}") { transitive = false }
 
     compileOnly(libs.craftengine.core) { transitive = false }
     compileOnly(libs.craftengine.bukkit) { transitive = false }
@@ -361,7 +352,6 @@ allprojects {
 
 configurations.configureEach {
     resolutionStrategy.cacheChangingModulesFor(0, 'seconds')
-    resolutionStrategy.cacheDynamicVersionsFor(0, 'seconds')
 }
 
 if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
@@ -460,7 +450,12 @@ pluginPackaging {
             prunePrefixes = ['art/arcane/volmlib/']
             keepPrefixes = ['art/arcane/volmlib/util/matter/slices/', 'art/arcane/volmlib/nativelib/']
             shrinkRules = [file('packaging/shrink.pro')]
-            shrinkLibraries.from(nativeShrinkLibraryClasspath)
+            // Only a VolmLib checkout has the mapped server jars; VolmLib does not publish them.
+            if (gradle.ext.volmLibDirectory == null) {
+                shrinkDontwarn = shrinkDontwarn + ['net.minecraft.**', 'org.bukkit.craftbukkit.**', 'com.mojang.**']
+            } else {
+                shrinkLibraries.from(nativeShrinkLibraryClasspath)
+            }
             shrinkLibraries.from(provider {
                 project(':velocity').configurations.compileClasspath.filter { File library ->
                     !library.name.startsWith('packetevents-')

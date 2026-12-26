@@ -10,8 +10,6 @@ afterEvaluate {
             tasks: ['build'],
             arguments: [],
             java: 25,
-            memoryMiB: 6144,
-            workers: 2,
             dependsOn: [],
             artifacts: [[
                 path: relativePath(packedArchive),
@@ -25,8 +23,6 @@ afterEvaluate {
             tasks: ['apiJar'],
             arguments: [],
             java: 25,
-            memoryMiB: 6144,
-            workers: 2,
             dependsOn: [],
             artifacts: [[
                 path: relativePath(tasks.named('apiJar', Jar).get().archiveFile.get().asFile),

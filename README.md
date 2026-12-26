@@ -38,11 +38,13 @@ Container-preview discovery uses a fair, deduplicated queue capped at ten player
 ## Building
 
 ```
+git clone https://github.com/VolmitSoftware/Gloss.git
+cd Gloss
 ./gradlew build       # full gate: tests + spigot-compatibility compile + shaded jar
 ./gradlew shadowJar   # just the plugin jar
 ```
 
-Java 25 is required. The local `VolmLib` sibling checkout is resolved automatically as a composite build; pass `-PuseLocalVolmLib=false` to resolve it remotely instead.
+Java 25 is required. A `VolmLib` checkout beside this folder is used when its `volmLibVersion` is the same as in `gradle.properties` here; another version stops the build. `-PuseLocalVolmLib=false` takes the published VolmLib.
 
 ## Web editor
 
