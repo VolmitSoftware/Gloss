@@ -1,9 +1,8 @@
-# Dart / Jaspr
+# Dart
 .dart_tool/
 build/
-pubspec.lock
-!/pubspec.lock
-.deps/
+pubspec_overrides.yaml
+
 .codegraph/
 .qa/
 
@@ -12,7 +11,6 @@ pubspec.lock
 .idea/
 
 # Packaging output
-builder_static.zip
 /vaquita-macos-arm64.dmg
 
 # Firebase tooling
@@ -26,8 +24,9 @@ service-account.json
 .env.*
 gha-creds-*.json
 
-# Optional browser/demo test dependencies
+# Browser checks
 node_modules/
+__pycache__/
 
-# Agent tooling scratch
+# Local notes
 .superpowers/

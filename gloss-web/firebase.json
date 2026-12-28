@@ -9,11 +9,36 @@
     ],
     "headers": [
       {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'none'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), geolocation=(), microphone=()"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          }
+        ]
+      },
+      {
         "source": "/",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate, max-age=0"
+            "value": "no-cache, must-revalidate, max-age=0"
           }
         ]
       },
@@ -22,7 +47,7 @@
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate, max-age=0"
+            "value": "no-cache, must-revalidate, max-age=0"
           }
         ]
       },
@@ -31,12 +56,93 @@
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate, max-age=0"
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/boot.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/app_files.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/page.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/gloss-mcp.mjs",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/channel-filters.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
           }
         ]
       },
       {
         "source": "/languages/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/manifests/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/packages/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/vendor/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/assets/catalog/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -54,16 +160,7 @@
         ]
       },
       {
-        "source": "/manifests/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate, max-age=0"
-          }
-        ]
-      },
-      {
-        "source": "**/*.@(woff|woff2|ttf)",
+        "source": "/assets/fonts/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -72,7 +169,16 @@
         ]
       },
       {
-        "source": "**/*.@(jpg|jpeg|png|webp|svg|ico)",
+        "source": "/assets/brand/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400, stale-while-revalidate=604800"
+          }
+        ]
+      },
+      {
+        "source": "/favicon.ico",
         "headers": [
           {
             "key": "Cache-Control",

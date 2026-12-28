@@ -1,0 +1,22 @@
+name: gloss_editor
+description: Visual editor for the menus, holograms, HUDs and chat of Gloss.
+version: 4.0.2
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dependencies:
+  arcane_ui: ^0.7.0
+  arcane_ui_test: ^0.7.0
+  block_stage:
+    path: ../block_stage
+  archive: ^4.0.2
+  crypto: ^3.0.7
+  cryptography: 2.9.0
+  http: ^1.6.0
+  image: ^4.9.1
+  mcp_link:
+    path: ../mcp_link
+  timezone: ^0.11.1
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.0

@@ -25,12 +25,12 @@ permissions:
   contents: read
 
 env:
-  ARCANE_JASPR_REF: 3ead0982285a4514279c4fab931a3ea40eb08b8d
   DART_VERSION: 3.13.5
   FIREBASE_PROJECT_ID: gloss-editor
   FIREBASE_TOOLS_VERSION: 15.25.1
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   NODE_VERSION: 22.23.1
+  PLAYWRIGHT_VERSION: 1.66.1
 
 concurrency:
   group: gloss-web-firebase-hosting-${{ github.ref }}
@@ -49,21 +49,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Cache pinned Arcane Jaspr
-        id: cache-arcane-jaspr
-        uses: actions/cache@v5
-        with:
-          path: gloss-web/.deps/arcane_jaspr
-          key: gloss-web-arcane-jaspr-${{ env.ARCANE_JASPR_REF }}
-
-      - name: Checkout pinned Arcane Jaspr
-        if: steps.cache-arcane-jaspr.outputs.cache-hit != 'true'
-        uses: actions/checkout@v6
-        with:
-          repository: ArcaneArts/arcane_jaspr
-          ref: ${{ env.ARCANE_JASPR_REF }}
-          path: gloss-web/.deps/arcane_jaspr
-
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
         with:
@@ -74,36 +59,73 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Get editor dependencies
+      - name: Get MCP dependencies
+        working-directory: gloss-web/mcp_link
         run: dart pub get --enforce-lockfile
 
+      - name: Get stage dependencies
+        working-directory: gloss-web/block_stage
+        run: dart pub get --enforce-lockfile
+
+      - name: Analyze stage
+        working-directory: gloss-web/block_stage
+        run: dart analyze
+
+      - name: Test stage
+        working-directory: gloss-web/block_stage
+        run: dart test
+
+      - name: Get editor dependencies
+        working-directory: gloss-web/app
+        run: dart pub get --enforce-lockfile
+
+      - name: Get page dependencies
+        working-directory: gloss-web/web
+        run: dart pub get --enforce-lockfile
+
+      - name: Analyze MCP
+        working-directory: gloss-web/mcp_link
+        run: dart analyze
+
       - name: Analyze editor
+        working-directory: gloss-web/app
+        run: dart analyze
+
+      - name: Analyze page
+        working-directory: gloss-web/web
         run: dart analyze
 
       - name: Test editor and plugin contracts
+        working-directory: gloss-web/app
         run: dart test
+
+      - name: Test MCP
+        working-directory: gloss-web/mcp_link
+        run: |
+          dart test
+          node --test program/test/*.test.mjs
 
       - name: Test channel filter engine
-        run: node --test test/channel_filters_engine_test.cjs
-
-      - name: Get relay dependencies
-        working-directory: gloss-web/sync-relay
-        run: dart pub get --enforce-lockfile
-
-      - name: Analyze relay
-        working-directory: gloss-web/sync-relay
-        run: dart analyze
-
-      - name: Test relay
-        working-directory: gloss-web/sync-relay
-        run: dart test
+        run: node --test web/test/channel_filters_engine_test.cjs
 
       - name: Build editor
         run: |
-          GLOSS_VERSION="$(sed -n 's/^version: //p' pubspec.yaml)"
-          dart run jaspr_cli:jaspr build \
-            --dart-define=GLOSS_VERSION="$GLOSS_VERSION" \
-            --dart-define=GLOSS_COMMIT="${GITHUB_SHA:0:7}"
+          GLOSS_COMMIT="${GITHUB_SHA:0:7}" tool/web.sh
+          node --check build/jaspr/gloss-mcp.mjs
+
+      - name: Get browser
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/playwright" "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Check editor in the browser
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright
+        run: |
+          for check in tool/checks/*.cjs; do
+            node "$check"
+          done
+          node tool/walk.cjs --short
 
       - name: Retain verified Hosting build
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'

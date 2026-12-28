@@ -1,0 +1,3 @@
+tags:
+  # Opens the pretend server of tool/fake_server on loopback.
+  socket:

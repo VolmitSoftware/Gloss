@@ -1,0 +1,23 @@
+{
+  "name": "Gloss redaktorius",
+  "short_name": "Gloss",
+  "description": "Vaizdinė žiniatinklio rengyklė, skirta kurti ir peržiūrėti Gloss meniu konfigūracijas.",
+  "lang": "lt-LT",
+  "dir": "ltr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1b1c1f",
+  "theme_color": "#1b1c1f",
+  "icons": [
+    {
+      "src": "../assets/brand/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../assets/brand/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

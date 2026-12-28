@@ -1,0 +1,10 @@
+/* Only what the page itself needs. Everything else is drawn by Arcane UI. */
+*, ::before, ::after { box-sizing: border-box }
+html, body { height: 100%; margin: 0; overflow: hidden }
+html { --ground: #ffffff; background: var(--ground); color: #1d1f24; color-scheme: light }
+/* Arcane UI measures in rem, so the root keeps the size the reader has set. */
+body { font: 13px system-ui, sans-serif }
+html.dark { --ground: #1b1c1f; color: #e2e5eb; color-scheme: dark }
+noscript { display: grid; height: 100%; place-items: center }
+/* The text of the game on stages. Another face would move every line. */
+@font-face { font-family: Minecraftia; src: url(assets/fonts/minecraft/Minecraft-Regular.ttf) format('truetype'); font-display: block }
