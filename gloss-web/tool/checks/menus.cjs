@@ -104,6 +104,18 @@ const words = ['LEFT', 'MIDDLE', 'RIGHT'];
 const shown = page => page.evaluate(words => words.map(word => document.querySelector(`#stage button[aria-label="${word}"]`))
   .filter(one => one && one.style.visibility === 'visible').map(one => one.getBoundingClientRect())
   .map(box => ({x: box.x + box.width / 2, y: box.y + box.height / 2})), words);
+// Waits until the world stands still: LEFT keeps its place for 30 pictures.
+const settled = page => page.evaluate(() => new Promise(done => {
+  let before = '', same = 0;
+  const next = () => {
+    const box = document.querySelector('#stage button[aria-label="LEFT"]')?.getBoundingClientRect();
+    const now = box ? `${Math.round(box.x)} ${Math.round(box.y)}` : '';
+    same = now === before ? same + 1 : 0;
+    before = now;
+    same < 30 ? requestAnimationFrame(next) : done();
+  };
+  next();
+}));
 const log = page => page.evaluate(() => document.querySelector('#menu-action-log')?.textContent ?? '');
 
 const ready = (page, where) => until(page, `${where} world`, words => words.every(word =>
@@ -113,6 +125,7 @@ async function play(page, where) {
   await page.keyboard.press('p');
   if (!await ready(page, where)) return;
   await page.waitForTimeout(1200);
+  await settled(page);
   const [first] = await shown(page);
   await page.mouse.click(first.x, first.y);
   await until(page, `${where} press`, () => document.querySelector('#menu-action-log')?.textContent.includes('/left'));
@@ -120,6 +133,7 @@ async function play(page, where) {
   const lines = (await log(page)).length;
   await drag(page, [first.x + 60, first.y + 160], [first.x + 200, first.y + 160]);
   await page.waitForTimeout(500);
+  await settled(page);
   const [turned] = await shown(page);
   if (!turned || same(turned.x, first.x, 3)) fault(where, 'a drag did not turn the view');
   if ((await log(page)).length !== lines) fault(where, 'a drag ran an action');
@@ -173,6 +187,7 @@ async function finger() {
     if (!await ready(page, `Play ${where}`)) return;
     await page.waitForTimeout(1200);
     await look(page, `Play ${where}`);
+    await settled(page);
     const [first] = await shown(page);
     await page.touchscreen.tap(first.x, first.y);
     await page.waitForTimeout(400);

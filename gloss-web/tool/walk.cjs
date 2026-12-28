@@ -271,15 +271,22 @@ async function servers() {
       await button(page, 'Pair').click();
       if (!await until(page, `${at} is paired`, () => location.hash.includes('/server/'))) return;
 
-      const side = async (tab, row) => {
+      // On a phone the library slides away after a publish, so a tab that is
+      // still seen may be gone before the press.
+      const side = async (tab, row, tries = 3) => {
         const name = page.getByRole('tab', {name: new RegExp(`^${tab}`)}).first();
         const show = button(page, 'Show library');
         // A page that was just paired has neither of them yet.
         await name.or(show).first().waitFor();
-        if (!await name.isVisible()) await show.click();
-        await name.click();
-        await page.waitForTimeout(300);
-        if (row) await button(page, row).click();
+        try {
+          if (!await name.isVisible()) await show.click({timeout: 5000});
+          await name.click({timeout: 5000});
+          await page.waitForTimeout(300);
+          if (row) await button(page, row).click({timeout: 5000});
+        } catch (error) {
+          if (tries === 1) throw error;
+          return side(tab, row, tries - 1);
+        }
         await page.waitForTimeout(400);
       };
       const write = async words => {

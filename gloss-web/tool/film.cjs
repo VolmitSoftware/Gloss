@@ -112,7 +112,9 @@ async function record(page, name) {
   fs.rmSync(folder, {recursive: true, force: true});
   fs.mkdirSync(folder, {recursive: true});
   const session = await page.context().newCDPSession(page);
+  let films = true;
   session.on('Page.screencastFrame', async ({data, metadata, sessionId}) => {
+    if (!films) return;
     const file = path.join(folder, `${String(frames.length).padStart(6, '0')}.jpg`);
     fs.writeFileSync(file, Buffer.from(data, 'base64'));
     frames.push({file, at: metadata.timestamp});
@@ -121,6 +123,7 @@ async function record(page, name) {
   await session.send('Page.startScreencast', {format: 'jpeg', quality: 92, maxWidth: size.width, maxHeight: size.height, everyNthFrame: 1});
   const begun = Date.now() / 1000;
   return async () => {
+    films = false;
     await session.send('Page.stopScreencast');
     const end = Date.now() / 1000;
     if (frames.length < 40) throw new Error(`only ${frames.length} pictures were taken`);

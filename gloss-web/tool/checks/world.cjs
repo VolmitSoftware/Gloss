@@ -31,15 +31,34 @@ const middle = async (page, wanted) => {
 };
 const far = (a, b) => a === null || b === null ? 0 : Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-// Presses Again and says where the thing is two pictures later. The page does
-// both, so that a slow machine does not count as flight.
-const replay = (page, wanted) => page.getByRole('button', {name: 'Again', exact: true}).evaluate(async (button, wanted) => {
+// Presses Again and says where the thing is two pictures later. With `flies`
+// it presses Pause as soon as the thing is that many pixels farther, and says
+// null when it never is. The page does all of it, so that a slow machine does
+// not count as flight.
+const replay = (page, wanted, flies = 0) => page.getByRole('button', {name: 'Again', exact: true}).evaluate(async (button, {wanted, flies}) => {
+  const place = () => {
+    const box = [...document.querySelectorAll('#stage [role=application] [aria-label]')]
+      .filter(one => one.getAttribute('aria-label').includes(wanted)).at(-1).getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const picture = () => new Promise(requestAnimationFrame);
   button.click();
-  for (let picture = 0; picture < 2; picture++) await new Promise(requestAnimationFrame);
-  const box = [...document.querySelectorAll('#stage [role=application] [aria-label]')]
-    .filter(one => one.getAttribute('aria-label').includes(wanted)).at(-1).getBoundingClientRect();
-  return [box.x + box.width / 2, box.y + box.height / 2];
-}, wanted);
+  await picture();
+  await picture();
+  const thrown = place();
+  if (flies === 0) return thrown;
+  const pause = () => [...document.querySelectorAll('#stage button, main button')]
+    .find(one => (one.getAttribute('aria-label') ?? one.textContent).trim() === 'Pause');
+  while (pause()) {
+    const now = place();
+    if (Math.hypot(now[0] - thrown[0], now[1] - thrown[1]) >= flies) {
+      pause().click();
+      return thrown;
+    }
+    await picture();
+  }
+  return null;
+}, {wanted, flies});
 
 const tab = (page, english) => page.locator('main [role=tab]').getByText(english, {exact: true}).first();
 
@@ -142,12 +161,8 @@ async function task(page, where) {
   await go(page, 'realDrops');
   await sample(page, () => write(page, 'Item', 'diamond'));
   await shows(page, `${where}, drops`, 'Diamond');
-  await page.getByRole('button', {name: 'Again', exact: true}).click();
-  await page.waitForTimeout(120);
-  const thrown = await middle(page, 'Diamond');
-  await page.waitForTimeout(900);
-  if (far(thrown, await middle(page, 'Diamond')) < 20) fault(where, 'the stack does not fly');
-  await page.getByRole('button', {name: 'Pause', exact: true}).click();
+  const thrown = await replay(page, 'Diamond', 100);
+  if (thrown === null) return fault(where, 'the stack does not fly');
   await page.waitForTimeout(100);
   const held = await middle(page, 'Diamond');
   await page.waitForTimeout(300);

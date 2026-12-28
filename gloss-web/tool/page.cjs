@@ -59,6 +59,15 @@ async function open({hosted = false, at = '/', width = 1440, height = 900, dark 
     });
   });
   const page = await context.newPage();
+  // A slow machine draws few pictures in a pause, so what moves is still on its
+  // way. A pause here lasts its time and one picture for every 50 ms of it.
+  const pause = page.waitForTimeout.bind(page);
+  page.waitForTimeout = async time => {
+    await Promise.all([pause(time), page.evaluate(count => new Promise(done => {
+      const next = () => count-- > 0 ? requestAnimationFrame(next) : done();
+      next();
+    }), Math.ceil(time / 50)).catch(() => {})]);
+  };
   const problems = [];
   // The software renderer of a headless browser talks about its speed.
   const ofTheRenderer = text => text.includes('GL Driver Message');
