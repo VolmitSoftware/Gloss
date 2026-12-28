@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import '../state/notifier.dart';
 
-int _wallClock() => DateTime.now().millisecondsSinceEpoch;
-
 /// Asks for [onFrame] before every frame of the screen until the answer is
 /// called. The page gives it; a test calls it itself.
 typedef FrameSource = void Function() Function(void Function() onFrame);
@@ -55,9 +53,8 @@ final class PlayMark {
 /// playback.refit(length: 80);                // an edit made it longer
 /// ```
 final class Playback extends ChangeNotifier {
-  Playback({bool stands = false, int Function()? clock})
-    : _clock = clock ?? _wallClock,
-      _stands = stands,
+  Playback({bool stands = false, required this._clock})
+    : _stands = stands,
       _playing = !stands {
     _start = _clock();
     _zero = _start;

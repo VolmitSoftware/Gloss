@@ -199,6 +199,18 @@ final class MemoryPage implements HostPage {
   @override
   final List<String> languages;
 
+  /// Whoever drives the page says how much time has passed on it.
+  Duration Function() passed = () => Duration.zero;
+
+  static final int _morning = DateTime.utc(
+    2026,
+    1,
+    1,
+    9,
+  ).millisecondsSinceEpoch;
+  @override
+  int get now => _morning + passed().inMilliseconds;
+
   @override
   bool get prefersDark => _prefersDark;
   @override

@@ -53,7 +53,7 @@ enum Place { waiting, failed, start, pair, opening, editor }
 /// document is told by its store, so nobody who listens here builds the whole
 /// page for a key press.
 final class EditorSession extends ChangeNotifier {
-  /// [clock] gives the milliseconds of the day, the one of the wall for null.
+  /// [clock] gives the milliseconds of the day, the one of the page for null.
   EditorSession(this.host, {int Function()? clock}) {
     servers = ServerHub(
       profiles: ServerProfileStore(local: host.local, session: host.session),
@@ -63,7 +63,10 @@ final class EditorSession extends ChangeNotifier {
       pageOrigin: () => host.page.origin,
     );
     messages = Messages(toasts);
-    playback = Playback(stands: host.page.reducesMotion, clock: clock);
+    playback = Playback(
+      stands: host.page.reducesMotion,
+      clock: clock ?? () => host.page.now,
+    );
     dialogs = EditorDialogs(this);
     documents = DocumentActions(this);
     commands = EditorCommands(this);

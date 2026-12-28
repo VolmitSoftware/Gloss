@@ -43,7 +43,9 @@ final class ScreenDriver {
     // The first visit starts with the tour, which lies over everything.
     if (!tour) memory.storage.setItem(tourSeenKey, 'seen');
     memory.routes.write(Uri.parse(address.substring(1)), replace: true);
-    final PageDriver page = PageDriver(
+    PageDriver? driven;
+    memory.page.passed = () => driven?.host.time.now ?? Duration.zero;
+    final PageDriver page = driven = PageDriver(
       app(memory),
       width: width,
       height: height,

@@ -123,6 +123,8 @@ void main() {
 
   test('the shine runs over the newest without building anything', () async {
     final ScreenDriver screen = await _open();
+    // They build the stage when they come.
+    await screen.until(() => screen.session.catalogs.loaded);
     // 400 ms after a message it sets off.
     await screen.seek(_last + 7);
     expect(screen.lit(2), isEmpty);

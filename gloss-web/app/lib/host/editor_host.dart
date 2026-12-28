@@ -72,6 +72,9 @@ abstract interface class HostPage {
 
   /// The most wanted one first.
   List<String> get languages;
+
+  /// The time of day in milliseconds, which the stages play by.
+  int get now;
   bool get prefersDark;
   bool get reducesMotion;
 

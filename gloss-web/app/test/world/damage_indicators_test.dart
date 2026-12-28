@@ -125,10 +125,8 @@ void main() {
   test('a press on the creature hits it, the second button heals it', () async {
     final ScreenDriver screen = await _open();
     await screen.see();
-    // The run goes by the clock of the machine. Two hits within two ticks
-    // would be one number.
-    Future<void> later() =>
-        Future<void>.delayed(const Duration(milliseconds: 160));
+    // Two hits within two ticks would be one number.
+    Future<void> later() => screen.wait(const Duration(milliseconds: 160));
     expect(screen.all('number-'), hasLength(1));
     await screen.pressOn('target');
     expect(screen.session.playback.playing, isTrue);

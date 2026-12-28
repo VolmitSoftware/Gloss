@@ -192,7 +192,7 @@ void main() {
       );
       String shown() => _list(screen).answer.text.plain;
       final String first = shown();
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await screen.wait(const Duration(milliseconds: 60));
       await screen.openPart(_linkAt(0));
       await screen.openPart(PartRef.document);
       expect(shown(), first);

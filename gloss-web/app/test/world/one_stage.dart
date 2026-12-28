@@ -17,14 +17,19 @@ import '../support/editor_fixture.dart';
 import '../support/memory_host.dart';
 import '../support/screen_driver.dart';
 
-/// Opens the fixture of [kind] and draws [stage] for it.
+/// Opens the fixture of [kind] and draws [stage] for it, with the catalogs,
+/// which build the stage again when they come.
 Future<ScreenDriver> openStage(
   WorkspaceDocKind kind,
   Widget Function(PropertyContext part) stage,
-) async => ScreenDriver.open(
-  host: await fixtureHost(kinds: <WorkspaceDocKind>[kind]),
-  app: (MemoryHost host) => _StageApp(host, stage),
-);
+) async {
+  final ScreenDriver screen = await ScreenDriver.open(
+    host: await fixtureHost(kinds: <WorkspaceDocKind>[kind]),
+    app: (MemoryHost host) => _StageApp(host, stage),
+  );
+  await screen.until(() => screen.session.catalogs.loaded);
+  return screen;
+}
 
 class _StageApp extends StatefulWidget {
   const _StageApp(this.host, this.stage);

@@ -63,6 +63,9 @@ final class BrowserPage implements HostPage {
   }
 
   @override
+  int get now => DateTime.now().millisecondsSinceEpoch;
+
+  @override
   bool get prefersDark => web.window.matchMedia(_darkQuery).matches;
 
   @override

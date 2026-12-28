@@ -1,3 +1,5 @@
+# Some tests open every kind, which takes a slow machine a while.
+timeout: 2m
 tags:
   # Opens the pretend server of tool/fake_server on loopback.
   socket:
