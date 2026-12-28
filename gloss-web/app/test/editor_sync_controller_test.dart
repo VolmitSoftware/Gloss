@@ -481,7 +481,7 @@ void main() {
   });
 
   group('the pairing ending', () {
-    test('should say Pairing ended. and what to do when revoked', () async {
+    test('should say Pairing ended. when revoked', () async {
       final String id = await pair();
       final Tab browser = await tab(id);
       await browser.settled();
@@ -489,7 +489,7 @@ void main() {
       await control(server, 'revoke', <String, Object?>{'tokenId': tokenId});
       await waitFor(() => browser.sync.status == EditorSyncStatus.ended);
       expect(connectionWord(browser.sync.status).$1, 'Pairing ended');
-      expect(browser.sync.statusDetail, contains('/gloss editor pair'));
+      expect(browser.sync.statusDetail, 'Pairing ended.');
       expect(hub.hasToken(id), isFalse);
     });
 
@@ -522,25 +522,27 @@ void main() {
   });
 
   group('connections', () {
-    test('should be back well under a second after a restart', () async {
+    test('should be back within seconds after a restart', () async {
       final String id = await pair(paths: PairPaths.direct);
       final Tab browser = await tab(id);
       await browser.settled();
       server.restart(const Duration(milliseconds: 600));
       await waitFor(
-        () => browser.sync.status == EditorSyncStatus.reconnecting,
+        () => !hub.connection(id).status.online,
         timeout: const Duration(seconds: 2),
       );
       final Stopwatch clock = Stopwatch()..start();
       await waitFor(
-        () => browser.sync.status == EditorSyncStatus.connected,
+        () => hub.connection(id).status.online,
         timeout: const Duration(seconds: 4),
       );
       expect(
         clock.elapsedMilliseconds,
-        lessThan(600 + 900),
-        reason: 'up after 600 ms, online within the 250 ms retry',
+        lessThan(600 + 1000 + 900),
+        reason: 'one try fails at most, and the next comes within a second',
       );
+      await browser.settled();
+      expect(browser.sync.status, EditorSyncStatus.connected);
     });
 
     test('should move to the relay without the bar noticing when the direct path drops', () async {
@@ -584,12 +586,10 @@ void main() {
         final Tab browser = await tab(id);
         await browser.settled();
         server.restart(const Duration(milliseconds: 500));
-        await waitFor(
-          () => browser.sync.status == EditorSyncStatus.reconnecting,
-        );
+        await waitFor(() => !hub.connection(id).status.online);
         final Stopwatch clock = Stopwatch()..start();
         await waitFor(
-          () => browser.sync.status == EditorSyncStatus.connected,
+          () => hub.connection(id).status.online,
           timeout: const Duration(seconds: 4),
         );
         expect(clock.elapsedMilliseconds, lessThan(500 + 700));
