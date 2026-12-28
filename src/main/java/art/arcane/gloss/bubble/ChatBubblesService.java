@@ -397,14 +397,18 @@ public final class ChatBubblesService implements Listener, RegistryOwner {
     }
 
     private BubbleFrame sampleFrame(SenderState state, BubbleRecord record) {
+        BubbleMotionContext context = motionContext(state, record, record.hologram.remainingMs());
+        return new BubbleFrame(context.stackY(), record.motion.sample(context));
+    }
+
+    static BubbleMotionContext motionContext(SenderState state, BubbleRecord record, long hologramRemainingMs) {
         int stackedLineCount = state.stackedLineCount(record);
         double stackY = BubbleStackMath.offsetY(record.stackDistance, stackedLineCount);
-        long remainingMs = Math.max(0L, record.hologram.remainingMs());
+        long remainingMs = Math.max(0L, hologramRemainingMs);
         double ageMs = Math.max(0.0D, record.durationMs - remainingMs);
         double t = Math.max(0.0D, Math.min(1.0D, ageMs / record.durationMs));
-        BubbleMotionContext context = new BubbleMotionContext(t, ageMs, record.durationMs, record.lineIndex,
+        return new BubbleMotionContext(t, ageMs, record.durationMs, record.lineIndex,
             state.live.size(), record.lineCount, stackY, record.seed);
-        return new BubbleFrame(stackY, record.motion.sample(context));
     }
 
     private static double seed(UUID senderId, long startedAtMs, long sequence) {

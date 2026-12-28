@@ -1,5 +1,5 @@
 {
-  "description": "Golden editor API 1 messages written by the Gloss plugin's EditorFixturesTest from real answers. The editor API section of gloss-web/sync-relay/README.md describes each one.",
+  "description": "Golden editor API 1 messages written by the Gloss plugin's EditorFixturesTest from real answers. schema/editor/README.md describes each one.",
   "messages": [
     {
       "name": "hello-response",

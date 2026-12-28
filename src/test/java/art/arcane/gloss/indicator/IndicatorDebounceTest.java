@@ -21,7 +21,7 @@ class IndicatorDebounceTest {
     @Test
     void theFirstSampleForAnEntityAlwaysClaims() {
         Map<UUID, Long> debounce = new ConcurrentHashMap<>();
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, UUID.randomUUID(), 0L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, UUID.randomUUID(), 0L, WINDOW_MS));
     }
 
     @Test
@@ -29,9 +29,9 @@ class IndicatorDebounceTest {
         Map<UUID, Long> debounce = new ConcurrentHashMap<>();
         UUID entity = UUID.randomUUID();
 
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, entity, 1000L, WINDOW_MS));
-        assertFalse(DamageIndicatorsService.claimDebounce(debounce, entity, 1000L, WINDOW_MS));
-        assertFalse(DamageIndicatorsService.claimDebounce(debounce, entity, 1149L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, entity, 1000L, WINDOW_MS));
+        assertFalse(IndicatorGates.claimDebounce(debounce, entity, 1000L, WINDOW_MS));
+        assertFalse(IndicatorGates.claimDebounce(debounce, entity, 1149L, WINDOW_MS));
     }
 
     @Test
@@ -39,10 +39,10 @@ class IndicatorDebounceTest {
         Map<UUID, Long> debounce = new ConcurrentHashMap<>();
         UUID entity = UUID.randomUUID();
 
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, entity, 1000L, WINDOW_MS));
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, entity, 1150L, WINDOW_MS));
-        assertFalse(DamageIndicatorsService.claimDebounce(debounce, entity, 1299L, WINDOW_MS));
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, entity, 1300L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, entity, 1000L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, entity, 1150L, WINDOW_MS));
+        assertFalse(IndicatorGates.claimDebounce(debounce, entity, 1299L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, entity, 1300L, WINDOW_MS));
     }
 
     @Test
@@ -51,10 +51,10 @@ class IndicatorDebounceTest {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
 
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, first, 0L, WINDOW_MS));
-        assertTrue(DamageIndicatorsService.claimDebounce(debounce, second, 0L, WINDOW_MS));
-        assertFalse(DamageIndicatorsService.claimDebounce(debounce, first, 10L, WINDOW_MS));
-        assertFalse(DamageIndicatorsService.claimDebounce(debounce, second, 10L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, first, 0L, WINDOW_MS));
+        assertTrue(IndicatorGates.claimDebounce(debounce, second, 0L, WINDOW_MS));
+        assertFalse(IndicatorGates.claimDebounce(debounce, first, 10L, WINDOW_MS));
+        assertFalse(IndicatorGates.claimDebounce(debounce, second, 10L, WINDOW_MS));
         assertEquals(2, debounce.size());
     }
 
@@ -72,7 +72,7 @@ class IndicatorDebounceTest {
             pool.execute(() -> {
                 try {
                     start.await();
-                    if (DamageIndicatorsService.claimDebounce(debounce, entity, 500L, WINDOW_MS)) {
+                    if (IndicatorGates.claimDebounce(debounce, entity, 500L, WINDOW_MS)) {
                         claims.incrementAndGet();
                     }
                 } catch (InterruptedException interrupted) {

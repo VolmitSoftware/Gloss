@@ -1,0 +1,10 @@
+[
+{"document":{"schemaVersion":1,"revision":1,"surface":"actionbar","presentation":{"text":"x"}},"showTicks":100},
+{"document":{"schemaVersion":1,"revision":1,"surface":"actionbar","presentation":{"text":"x","ttlTicks":35}},"showTicks":35},
+{"document":{"schemaVersion":1,"revision":1,"surface":"actionbar","presentation":{"text":"x","ttlTicks":0}},"showTicks":1},
+{"document":{"schemaVersion":1,"revision":1,"surface":"actionbar","presentation":{"text":"x","ttlTicks":90000}},"showTicks":1200},
+{"document":{"schemaVersion":1,"revision":1,"surface":"bossbar","presentation":{"title":"x"}},"showTicks":100},
+{"document":{"schemaVersion":1,"revision":1,"surface":"bossbar","presentation":{"title":"x","ttlTicks":35}},"showTicks":35},
+{"document":{"schemaVersion":1,"revision":1,"surface":"bossbar","presentation":{"title":"x","ttlTicks":0}},"showTicks":1},
+{"document":{"schemaVersion":1,"revision":1,"surface":"bossbar","presentation":{"title":"x","ttlTicks":90000}},"showTicks":1200}
+]

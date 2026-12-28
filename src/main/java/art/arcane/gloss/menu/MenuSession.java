@@ -37,8 +37,7 @@ public class MenuSession {
   private final Player player;
   private final boolean freezePlayer, followPlayer;
   private final boolean closeOnDeath, closeOnTeleport;
-  private final double maxDistance;
-  private final double offsetDistance;
+  private final MenuRange range;
   private List<MenuComponent<?>> components = List.of();
   private final MenuDefinitionData definition;
   private final List<MenuDefinitionData.Variant> variants;
@@ -84,10 +83,9 @@ public class MenuSession {
     this.scaleMultiplier = options.scaleMultiplier();
     this.freezePlayer = data.isLockPosition();
     this.followPlayer = data.isFollowPlayer();
-    this.maxDistance = data.getMaxDistance();
+    this.range = MenuRange.of(data);
     this.closeOnDeath = data.isCloseOnDeath();
     this.closeOnTeleport = data.isCloseOnTeleport();
-    this.offsetDistance = data.getOffset().lengthSquared();
     this.show = data.getShow();
 
     this.transform = options.transform();
@@ -137,7 +135,10 @@ public class MenuSession {
     if (variants.isEmpty()) {
       return null;
     }
-    SessionScope scope = new SessionScope(player, variables);
+    return selectVariant(variants, new SessionScope(player, variables));
+  }
+
+  static MenuDefinitionData.Variant selectVariant(List<MenuDefinitionData.Variant> variants, ExprScope scope) {
     for (MenuDefinitionData.Variant variant : variants) {
       if (variant.when().matches(scope)) {
         return variant;
@@ -225,14 +226,6 @@ public class MenuSession {
 
   public boolean isCloseOnTeleport() {
     return closeOnTeleport;
-  }
-
-  public double getMaxDistance() {
-    return maxDistance;
-  }
-
-  public double getOffsetDistance() {
-    return offsetDistance;
   }
 
   public List<MenuComponent<?>> getComponents() {
@@ -403,7 +396,7 @@ public class MenuSession {
     Location centerPoint = getCenterPoint();
     return centerPoint.getWorld() != null
         && Objects.equals(loc.getWorld(), centerPoint.getWorld())
-        && centerPoint.distanceSquared(loc) <= maxDistance * maxDistance + offsetDistance;
+        && range.holds(centerPoint.toVector(), loc.toVector());
   }
 
   private void updateDetailTier() {

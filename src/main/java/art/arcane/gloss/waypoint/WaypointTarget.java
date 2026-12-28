@@ -1,5 +1,7 @@
 package art.arcane.gloss.waypoint;
 
+import art.arcane.gloss.api.WaypointSpec;
+
 import java.util.Objects;
 
 /**
@@ -20,6 +22,17 @@ public record WaypointTarget(String id, int color, WaypointStyle style, double x
         color = color & 0xFFFFFF;
         style = style == null ? WaypointStyle.DEFAULT : style;
         styleKey = new WaypointStyleKey(styleKey).resourceKey();
+    }
+
+    /** The anchor as one eye sees it; a range above zero sends only the bearing beyond it. */
+    static WaypointTarget seen(WaypointSpec spec, double x, double y, double z, double eyeX, double eyeY,
+                               double eyeZ, String styleKey) {
+        double dx = x - eyeX;
+        double dy = y - eyeY;
+        double dz = z - eyeZ;
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        Float azimuth = spec.range() > 0.0D && distance > spec.range() ? (float) Math.atan2(dx, dz) : null;
+        return new WaypointTarget(spec.id(), spec.color(), WaypointStyle.DEFAULT, x, y, z, azimuth, styleKey);
     }
 
     public boolean azimuth() {

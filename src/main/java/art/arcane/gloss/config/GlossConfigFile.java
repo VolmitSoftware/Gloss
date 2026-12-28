@@ -3,6 +3,7 @@ package art.arcane.gloss.config;
 import art.arcane.gloss.Gloss;
 import art.arcane.gloss.editor.EditorSettings;
 import art.arcane.volmlib.util.editor.EditorAddresses;
+import art.arcane.volmlib.util.editor.service.EditorServiceSettings;
 import art.arcane.gloss.util.common.PacketTeamAllocator;
 import java.util.HashMap;
 import art.arcane.gloss.condition.ShowCondition;
@@ -459,7 +460,7 @@ public final class GlossConfigFile {
     }
 
     public static final class Editor {
-        @ConfigDoc("Turns the web editor API on: the pairing commands, the listener and the relay connection.")
+        @ConfigDoc("Turns the web editor on: the pairing commands, the listener and the relay connection.")
         public boolean enabled = true;
 
         @ConfigDoc("Name the editor shows for this server; empty uses the MOTD's first line, else the server folder's name. At most 64 characters.")
@@ -468,7 +469,7 @@ public final class GlossConfigFile {
         @ConfigDoc("Address of the hosted web editor that pairing links open; must be a plain http(s) link or the default is used.")
         public String editorUrl = EditorSettings.EDITOR_URL;
 
-        @ConfigDoc("Serves the editor API on this server's own HTTP listener.")
+        @ConfigDoc("Serves the editor API on this server's own HTTP listener. It opens at the first pairing.")
         public boolean listenerEnabled = true;
 
         @ConfigDoc("Address the listener binds. Plain HTTP only on loopback; any other address needs tlsCertificate and tlsPrivateKey.")
@@ -1229,7 +1230,7 @@ public final class GlossConfigFile {
             if (value == null || value.isBlank()) {
                 continue;
             }
-            Optional<String> normalized = EditorSettings.origin(value);
+            Optional<String> normalized = EditorServiceSettings.origin(value);
             boolean valid = normalized.isPresent() && (normalized.get().startsWith("https://")
                 || normalized.get().startsWith("http://") && isLoopbackHost(URI.create(normalized.get()).getHost()));
             if (!valid) {

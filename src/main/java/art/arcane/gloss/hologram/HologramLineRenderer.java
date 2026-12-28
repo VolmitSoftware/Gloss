@@ -53,24 +53,14 @@ final class HologramLineRenderer {
      */
     static List<ObjectLine> build(Gloss plugin, String hologramId, List<HologramLine> lines, Location anchor,
                                   IconDisplayStyle style) {
-        float textScaleY = style.scaleY();
         List<ObjectLine> built = new ArrayList<>();
-        int totalRows = 0;
-        for (HologramLine line : lines) {
-            totalRows += rows(line, textScaleY);
-        }
-        double rowHeight = TEXT_ROW_HEIGHT * textScaleY;
-        double offset = rowHeight * totalRows;
-        for (HologramLine line : lines) {
-            double height = rows(line, textScaleY) * rowHeight;
-            offset -= height / 2.0D;
-            if (line.drawnAsObject()) {
-                DisplayEntity display = display(plugin, hologramId, line, anchor, offset, style);
+        for (HologramRows row : HologramRows.of(lines, style.scaleY())) {
+            if (row.line().drawnAsObject()) {
+                DisplayEntity display = display(plugin, hologramId, row.line(), anchor, row.centerY(), style);
                 if (display != null) {
-                    built.add(new ObjectLine(line, display, height, offset));
+                    built.add(new ObjectLine(row.line(), display, row.height(), row.centerY()));
                 }
             }
-            offset -= height / 2.0D;
         }
         return List.copyOf(built);
     }

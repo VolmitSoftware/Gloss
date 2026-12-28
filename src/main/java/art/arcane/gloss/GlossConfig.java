@@ -20,6 +20,7 @@ import art.arcane.gloss.drop.RealDropSettingsDoc;
 import art.arcane.gloss.hologram.DisplayRefresh;
 import art.arcane.gloss.service.BudgetedVisibilityGovernor;
 import art.arcane.gloss.util.common.PacketTeamAllocator;
+import art.arcane.volmlib.util.editor.service.EditorServiceSettings;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -743,31 +744,33 @@ public record GlossConfig(
                 source.features.previews
             ),
             new EditorSettings(
-                source.editor.enabled,
-                source.editor.serverName,
-                source.editor.editorUrl,
-                source.editor.listenerEnabled,
-                source.editor.listenAddress,
-                source.editor.port,
-                source.editor.advertisedUrl,
-                List.copyOf(source.editor.trustedProxies),
-                source.editor.tlsCertificate,
-                source.editor.tlsPrivateKey,
-                List.copyOf(source.editor.allowedOrigins),
-                source.editor.tokenDays,
-                source.editor.requestBodyBytes,
-                source.editor.concurrentRequestsPerToken,
-                source.editor.requestsPerSecond,
-                source.editor.pairAttemptsPerMinute,
-                source.editor.openConnections,
-                source.editor.eventFramesPerSecond,
-                source.editor.maxProjectMiB,
-                source.editor.relayEnabled,
-                source.editor.relayUrl,
-                source.editor.relayReconnectMinSeconds,
-                source.editor.relayReconnectMaxSeconds,
-                source.editor.relayFrameBytes,
-                source.editor.relayConcurrentRequests
+                new EditorServiceSettings(
+                    source.editor.enabled,
+                    source.editor.serverName,
+                    source.editor.editorUrl,
+                    source.editor.listenerEnabled,
+                    source.editor.listenAddress,
+                    source.editor.port,
+                    source.editor.advertisedUrl,
+                    source.editor.trustedProxies,
+                    source.editor.tlsCertificate,
+                    source.editor.tlsPrivateKey,
+                    source.editor.allowedOrigins,
+                    source.editor.tokenDays,
+                    source.editor.requestBodyBytes,
+                    source.editor.concurrentRequestsPerToken,
+                    source.editor.requestsPerSecond,
+                    source.editor.pairAttemptsPerMinute,
+                    source.editor.openConnections,
+                    source.editor.eventFramesPerSecond,
+                    source.editor.relayEnabled,
+                    source.editor.relayUrl,
+                    source.editor.relayReconnectMinSeconds,
+                    source.editor.relayReconnectMaxSeconds,
+                    source.editor.relayFrameBytes,
+                    source.editor.relayConcurrentRequests
+                ),
+                source.editor.maxProjectMiB
             ),
             new Debug(
                 source.debug.hitbox,

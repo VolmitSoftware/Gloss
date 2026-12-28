@@ -1,0 +1,8 @@
+[
+{"blocks":0.0,"multiplier":0.0},
+{"blocks":16.0,"multiplier":0.25},
+{"blocks":48.0,"multiplier":0.75},
+{"blocks":64.0,"multiplier":1.0},
+{"blocks":100.0,"multiplier":1.5625},
+{"blocks":256.0,"multiplier":4.0}
+]

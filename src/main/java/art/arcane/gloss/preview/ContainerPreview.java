@@ -6,7 +6,6 @@ import art.arcane.gloss.api.HologramPresentation;
 import art.arcane.gloss.hologram.PacketTextDecoration;
 import art.arcane.gloss.hologram.TextDisplayStyle;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.api.ParticleLayer;
 import art.arcane.gloss.menu.DisplayEntityManager;
 import art.arcane.gloss.menu.DisplayEntityGroup;
@@ -47,7 +46,6 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class ContainerPreview {
 
   private static final double VANILLA_TEXT_BLOCKS_PER_PIXEL = 1.0 / 40.0;
-  private static final int LAYOUT_PIXELS_PER_BLOCK = 160;
   private static final double SPACE_BACKGROUND_WIDTH_PX = 5.0;
   private static final double SPACE_BACKGROUND_HEIGHT_PX = 10.0;
   private static final double BACKGROUND_CENTER_X_PX = 0.5;
@@ -55,8 +53,6 @@ public final class ContainerPreview {
   private static final double TEXT_CENTER_X_PX = 1.0;
   private static final double TEXT_HALF_HEIGHT_PX = 4.5;
   private static final double LABEL_LINE_PX = 9.0;
-  private static final double DEPTH_FRACTION_PER_UNIT = 0.04;
-  private static final double MIN_DEPTH_SHRINK = 0.5;
   private static final double ITEM_Z_OFFSET = 1.5;
   private static final double COUNT_Z_OFFSET = 3.0;
 
@@ -67,21 +63,7 @@ public final class ContainerPreview {
   private static final byte TEXT_OPACITY_VISIBLE = (byte) 0xFF;
   private static final byte TEXT_OPACITY_HIDDEN = 0;
 
-  private static final double COMFORT_DISTANCE = 1.5;
-  private static final double HALF_BLOCK = 0.5;
-  private static final double EDGE_MARGIN = 0.12;
-  private static final double MIN_DISTANCE = 0.12;
-  private static final double MIN_SCALE_FACTOR = 0.08;
   private static final double SCALE_EPSILON = 0.02;
-
-  /**
-   * How far the eye may drift from the pose the card was placed at before it is placed again. A
-   * card anchored to the eye moves with every mouse sample, and a sub-centimetre shift is not a
-   * pixel on screen — it is only packets.
-   */
-  private static final double POSE_TRANSLATION_DEADBAND = 0.02;
-  private static final double POSE_TRANSLATION_DEADBAND_SQUARED = POSE_TRANSLATION_DEADBAND * POSE_TRANSLATION_DEADBAND;
-  private static final float POSE_ROTATION_DEADBAND_DEGREES = 0.5F;
 
   /**
    * How long a client eases a preview element into a teleport it has just received. The card hangs
@@ -111,14 +93,7 @@ public final class ContainerPreview {
   private CompiledPreviewDocument.Visibility visibility;
   private final AtomicReference<Layout> pendingLayout = new AtomicReference<>();
 
-  private Location anchor;
-  private Location eye;
-  private Vector right = new Vector(1, 0, 0);
-  private Vector up = new Vector(0, 1, 0);
-  private double anchorDistance = COMFORT_DISTANCE;
-  private float planeYaw;
-  private float planePitch;
-  private double scaleTarget = 1.0;
+  private PreviewPose pose;
   private double appliedScale = 1.0;
   private int ticks;
   private final AtomicBoolean refreshScheduled = new AtomicBoolean();
@@ -130,13 +105,8 @@ public final class ContainerPreview {
   private float viewerScale = 1F;
   private boolean viewerHidden;
 
-  private boolean posePinned;
-  private double poseEyeX;
-  private double poseEyeY;
-  private double poseEyeZ;
-  private float poseYaw;
-  private float posePitch;
-  private double poseScale;
+  private PreviewPose placedPose;
+  private double placedScale;
 
   private ContainerPreview(Player player, Block block, Entity entity, Vector targetCenter,
                            List<PreviewElement> elements, List<ParticleLayer> particleLayers,
@@ -295,7 +265,7 @@ public final class ContainerPreview {
   private void openDisplays() {
     refreshViewerScale();
     recomputeAnchor();
-    appliedScale = scaleTarget;
+    appliedScale = pose.scale();
     if (!viewerHidden && !rendered.isEmpty()) {
       for (Rendered r : rendered) {
         spawn(r);
@@ -336,7 +306,7 @@ public final class ContainerPreview {
     boolean shouldShow = !viewerHidden && !rendered.isEmpty();
     if (shouldShow != visualsShown) {
       if (shouldShow) {
-        appliedScale = scaleTarget;
+        appliedScale = pose.scale();
         for (Rendered r : rendered) {
           spawn(r);
         }
@@ -352,9 +322,9 @@ public final class ContainerPreview {
     if (tier == VisibilityGovernor.Tier.FULL && displayGroup.visible()) {
       emitParticles();
     }
-    boolean scaleDirty = Math.abs(scaleTarget - appliedScale) > appliedScale * SCALE_EPSILON;
+    boolean scaleDirty = Math.abs(pose.scale() - appliedScale) > appliedScale * SCALE_EPSILON;
     if (scaleDirty) {
-      appliedScale = scaleTarget;
+      appliedScale = pose.scale();
     }
     boolean poseMoved = poseMoved();
     List<PacketWrapper<?>> teleports = poseMoved ? new ArrayList<>(rendered.size() * 3) : null;
@@ -374,14 +344,14 @@ public final class ContainerPreview {
   }
 
   private void emitParticles() {
-    if (particleLayers.isEmpty() || anchor == null || eye == null) {
+    if (particleLayers.isEmpty() || pose == null) {
       return;
     }
-    Vector back = anchor.toVector().subtract(eye.toVector());
+    Vector back = pose.anchor().toVector().subtract(pose.eye().toVector());
     if (back.lengthSquared() < 1.0E-12D) {
       back = new Vector(0.0D, 0.0D, 1.0D);
     }
-    ParticleFrame frame = new ParticleFrame(anchor, right, up, back);
+    ParticleFrame frame = new ParticleFrame(pose.anchor(), pose.right(), pose.up(), back);
     long tick = System.currentTimeMillis() / 50L;
     for (ParticleLayer layer : particleLayers) {
       if (!Gloss.instance.runtime().particles().isDue(player, particleSource, layer, tick)) {
@@ -527,7 +497,7 @@ public final class ContainerPreview {
       r.item = null;
       r.count = null;
     }
-    posePinned = false;
+    placedPose = null;
   }
 
   /**
@@ -545,43 +515,16 @@ public final class ContainerPreview {
    * something already decided to rescale.
    */
   private boolean poseMoved() {
-    if (posePinned && appliedScale == poseScale
-        && withinTranslationDeadband()
-        && Math.abs(yawDelta(eye.getYaw(), poseYaw)) < POSE_ROTATION_DEADBAND_DEGREES
-        && Math.abs(eye.getPitch() - posePitch) < POSE_ROTATION_DEADBAND_DEGREES) {
+    if (placedPose != null && appliedScale == placedScale && !pose.movedFrom(placedPose)) {
       return false;
     }
     pinPose();
     return true;
   }
 
-  private boolean withinTranslationDeadband() {
-    double dx = eye.getX() - poseEyeX;
-    double dy = eye.getY() - poseEyeY;
-    double dz = eye.getZ() - poseEyeZ;
-    return dx * dx + dy * dy + dz * dz < POSE_TRANSLATION_DEADBAND_SQUARED;
-  }
-
-  /** Signed shortest turn between two yaws, so 359.9 to 0.1 reads as a fifth of a degree. */
-  private static float yawDelta(float yaw, float previous) {
-    float delta = (yaw - previous) % 360F;
-    if (delta > 180F) {
-      return delta - 360F;
-    }
-    if (delta < -180F) {
-      return delta + 360F;
-    }
-    return delta;
-  }
-
   private void pinPose() {
-    posePinned = true;
-    poseEyeX = eye.getX();
-    poseEyeY = eye.getY();
-    poseEyeZ = eye.getZ();
-    poseYaw = eye.getYaw();
-    posePitch = eye.getPitch();
-    poseScale = appliedScale;
+    placedPose = pose;
+    placedScale = appliedScale;
   }
 
   /**
@@ -892,7 +835,7 @@ public final class ContainerPreview {
   }
 
   private UUID spawnBackground(double[] px, int width, int height, int color, IconDisplayStyle style) {
-    float shrink = (float) depthShrink(px[2]);
+    float shrink = (float) PreviewPose.depthShrink(px[2]);
     float scaleX = bgScaleX(width) * shrink * style.scaleX();
     float scaleY = bgScaleY(height) * shrink * style.scaleY();
     DisplayEntity displayEntity = DisplayEntity.Builder.textDisplay(
@@ -915,17 +858,17 @@ public final class ContainerPreview {
       case PreviewElement.Slot slot -> {
         retransformBackground(r.background, slot.size(), slot.size(), r.backgroundPx[2], slot.textStyle());
         if (r.item != null) {
-          float scale = itemScale() * (float) depthShrink(r.itemPx[2]);
+          float scale = itemScale() * (float) PreviewPose.depthShrink(r.itemPx[2]);
           DisplayEntityManager.changeScale(r.item, scale * slot.style().scaleX(), scale * slot.style().scaleY(), scale * slot.style().scaleZ());
         }
         if (r.count != null) {
-          float scale = baseTextScale() * (float) depthShrink(r.countPx[2]);
+          float scale = baseTextScale() * (float) PreviewPose.depthShrink(r.countPx[2]);
           DisplayEntityManager.changeTransform(r.count, scale * slot.textStyle().scaleX(), scale * slot.textStyle().scaleY(),
               slot.textStyle().scaleZ(), textCenteringTranslation(scale * slot.textStyle().scaleX(), scale * slot.textStyle().scaleY()));
         }
       }
       case PreviewElement.Label label -> {
-        float scale = baseTextScale() * (float) depthShrink(r.backgroundPx[2]);
+        float scale = baseTextScale() * (float) PreviewPose.depthShrink(r.backgroundPx[2]);
         DisplayEntityManager.changeTransform(r.background, scale * label.style().scaleX(), scale * label.style().scaleY(),
             label.style().scaleZ(), textCenteringTranslation(scale * label.style().scaleX(), scale * label.style().scaleY()));
         updateDecoration(r, label);
@@ -934,7 +877,7 @@ public final class ContainerPreview {
   }
 
   private void retransformBackground(UUID uuid, int widthPx, int heightPx, double z, IconDisplayStyle style) {
-    float shrink = (float) depthShrink(z);
+    float shrink = (float) PreviewPose.depthShrink(z);
     float scaleX = bgScaleX(widthPx) * shrink * style.scaleX();
     float scaleY = bgScaleY(heightPx) * shrink * style.scaleY();
     DisplayEntityManager.changeTransform(uuid, scaleX, scaleY, style.scaleZ(), backgroundCenteringTranslation(scaleX, scaleY));
@@ -967,7 +910,7 @@ public final class ContainerPreview {
   }
 
   private UUID spawnText(double[] px, Component text, int backgroundColor, IconDisplayStyle style) {
-    float scale = baseTextScale() * (float) depthShrink(px[2]);
+    float scale = baseTextScale() * (float) PreviewPose.depthShrink(px[2]);
     DisplayEntity displayEntity = DisplayEntity.Builder.textDisplay(
         text, at(px), scale * style.scaleX(), scale * style.scaleY(), style.scaleZ(),
         style.billboard().metadataValue(), style.textFlags(), backgroundColor, (byte) (style.textOpacity() & 0xFF));
@@ -981,7 +924,7 @@ public final class ContainerPreview {
   }
 
   private UUID spawnItem(double[] px, ItemStack stack, IconDisplayStyle style) {
-    float scale = itemScale() * (float) depthShrink(px[2]);
+    float scale = itemScale() * (float) PreviewPose.depthShrink(px[2]);
     DisplayEntity displayEntity = DisplayEntity.Builder.itemDisplay(stack, at(px), scale, BILLBOARD_FIXED, ITEM_DISPLAY_CONTEXT);
     TextDisplayStyle.apply(displayEntity, style);
     displayEntity.teleportDuration(TELEPORT_INTERPOLATION_TICKS);
@@ -1007,7 +950,7 @@ public final class ContainerPreview {
     Component text = Component.text(amount).color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD);
     if (r.count == null) {
       r.countPx = new double[]{slot.x() + slot.size() / 2.0 - 4.0, slot.y() - slot.size() / 2.0 + LABEL_LINE_PX / 2.0, slot.z() + COUNT_Z_OFFSET};
-      float scale = baseTextScale() * (float) depthShrink(r.countPx[2]);
+      float scale = baseTextScale() * (float) PreviewPose.depthShrink(r.countPx[2]);
       DisplayEntity displayEntity = DisplayEntity.Builder.textDisplay(
           text, at(r.countPx), scale, scale, 1F, BILLBOARD_FIXED, TEXT_FLAGS, 0, TEXT_OPACITY_VISIBLE);
       IconDisplayStyle style = slot.textStyle();
@@ -1029,7 +972,7 @@ public final class ContainerPreview {
     if (rendered.decoration == null) {
       rendered.decoration = new PacketTextDecoration(player, displayGroup);
     }
-    float scale = baseTextScale() * (float) depthShrink(rendered.backgroundPx[2]);
+    float scale = baseTextScale() * (float) PreviewPose.depthShrink(rendered.backgroundPx[2]);
     IconDisplayStyle style = label.style();
     rendered.decoration.update(new PacketTextDecoration.Update(at(rendered.backgroundPx),
         LegacyComponentSerializer.legacySection().serialize(rendered.appliedText), style, label.box(),
@@ -1044,7 +987,7 @@ public final class ContainerPreview {
   }
 
   private double pixel() {
-    return appliedScale / LAYOUT_PIXELS_PER_BLOCK;
+    return PreviewPose.pixel(appliedScale);
   }
 
   private float baseTextScale() {
@@ -1055,68 +998,12 @@ public final class ContainerPreview {
     return at(px[0], px[1], px[2]);
   }
 
-  /**
-   * Layout pixel to world position. Written out in components rather than through {@code Vector}
-   * temporaries — the reposition pass runs this three times per element per tick — but the
-   * arithmetic and its evaluation order are the ones the vector form produced, so the coordinates
-   * are bit-identical.
-   */
   private Location at(double pxX, double pxY, double pxZ) {
-    double unit = pixel();
-    double acrossX = pxX * unit;
-    double acrossY = pxY * unit;
-    double planeX = anchor.getX() + right.getX() * acrossX + up.getX() * acrossY;
-    double planeY = anchor.getY() + right.getY() * acrossX + up.getY() * acrossY;
-    double planeZ = anchor.getZ() + right.getZ() * acrossX + up.getZ() * acrossY;
-    double shrink = depthShrink(pxZ);
-    Location projected = eye.clone();
-    projected.setX(eye.getX() + (planeX - eye.getX()) * shrink);
-    projected.setY(eye.getY() + (planeY - eye.getY()) * shrink);
-    projected.setZ(eye.getZ() + (planeZ - eye.getZ()) * shrink);
-    projected.setYaw(planeYaw);
-    projected.setPitch(planePitch);
-    return projected;
-  }
-
-  private double depthShrink(double z) {
-    return Math.max(MIN_DEPTH_SHRINK, 1.0 - z * DEPTH_FRACTION_PER_UNIT);
+    return pose.at(pxX, pxY, pxZ, pixel());
   }
 
   private void recomputeAnchor() {
-    Location eye = player.getEyeLocation();
-    Vector look = eye.getDirection();
-    if (look.lengthSquared() <= 1.0E-6) {
-      look = new Vector(0, 0, 1);
-    }
-    look.normalize();
-    Vector worldUp = new Vector(0, 1, 0);
-    Vector computedRight = look.clone().crossProduct(worldUp);
-    if (computedRight.lengthSquared() <= 1.0E-6) {
-      double yaw = Math.toRadians(eye.getYaw());
-      computedRight = new Vector(Math.cos(yaw), 0, Math.sin(yaw));
-    }
-    computedRight.normalize();
-    Vector computedUp = computedRight.clone().crossProduct(look);
-    if (computedUp.lengthSquared() <= 1.0E-6) {
-      computedUp = worldUp;
-    }
-    computedUp.normalize();
-
-    double distanceToTarget = eye.toVector().distance(targetCenter);
-    double surfaceDistance = Math.max(0.0, distanceToTarget - HALF_BLOCK);
-    double anchorDistance = Math.max(MIN_DISTANCE, Math.min(COMFORT_DISTANCE, surfaceDistance - EDGE_MARGIN));
-    double distanceFactor = Math.max(MIN_SCALE_FACTOR, Math.min(1.0, anchorDistance / COMFORT_DISTANCE));
-
-    this.scaleTarget = documentScale * viewerScale * distanceFactor;
-    this.right = computedRight;
-    this.up = computedUp;
-    this.eye = eye;
-    this.anchorDistance = anchorDistance;
-    this.planeYaw = eye.getYaw() - 180F;
-    this.planePitch = -eye.getPitch();
-    this.anchor = eye.clone().add(look.clone().multiply(anchorDistance));
-    this.anchor.setYaw(0F);
-    this.anchor.setPitch(0F);
+    pose = PreviewPose.of(player.getEyeLocation(), targetCenter, documentScale, viewerScale);
   }
 
   private static Component safe(Component component) {

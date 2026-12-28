@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://volmit.com/gloss/panels.schema.json",
+  "title": "Gloss Panel Document",
+  "description": "A menu that hangs in the world, in plugins/Gloss/panels/<id>.json. The folders and the name of the file are its id.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "uuid",
+    "revision",
+    "rootMenuId",
+    "transform",
+    "follow",
+    "visibility"
+  ],
+  "properties": {
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Named preset from this collection in presets.json; document fields override inherited values."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the format. A file with another number is left out and reported."
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*$",
+      "description": "The path of the file below panels/ without .json. Another one rejects the file."
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identity of the panel. It stays the same for its whole life, and no second panel may have it."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Server-owned monotonic revision, bumped on every write."
+    },
+    "rootMenuId": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9][A-Za-z0-9._-]{0,63})*$",
+      "description": "Menu that the panel shows first and that its home navigation returns to."
+    },
+    "transform": {
+      "$ref": "#/$defs/transform"
+    },
+    "follow": {
+      "$ref": "#/$defs/follow"
+    },
+    "visibility": {
+      "$ref": "#/$defs/visibility"
+    },
+    "show": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "default": true,
+      "description": "Boolean or Gloss condition expression, read for each viewer beside the visibility."
+    }
+  },
+  "$defs": {
+    "transform": {
+      "description": "Where the panel hangs. While it follows a player, x, y, z and the angles count from his feet and his look.",
+      "type": "object",
+      "required": [
+        "worldKey",
+        "worldUuid",
+        "scale"
+      ],
+      "properties": {
+        "worldKey": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[a-z0-9._-]+:[a-z0-9/._-]+$",
+          "description": "Key of the world, such as minecraft:overworld."
+        },
+        "worldUuid": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Identity of the world. The panel only hangs in a world with this one and the key above."
+        },
+        "x": {
+          "type": "number",
+          "default": 0,
+          "description": "Blocks to the east."
+        },
+        "y": {
+          "type": "number",
+          "default": 0,
+          "description": "Blocks upwards."
+        },
+        "z": {
+          "type": "number",
+          "default": 0,
+          "description": "Blocks to the south."
+        },
+        "yaw": {
+          "type": "number",
+          "default": 0,
+          "description": "Turn around the upright axis in degrees, as the look of a player for whom the menu opens. Whole turns are taken off, so the number that is kept lies between -180 and 180."
+        },
+        "pitch": {
+          "type": "number",
+          "default": 0,
+          "description": "Tilt in degrees; above zero it leans as a look down does. Whole turns are taken off, so the number that is kept lies between -180 and 180."
+        },
+        "roll": {
+          "type": "number",
+          "default": 0,
+          "description": "Turn in its own plane in degrees. Whole turns are taken off, so the number that is kept lies between -180 and 180."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 16.0,
+          "description": "Size of the whole menu, multiplied with uiScale of the server."
+        }
+      }
+    },
+    "follow": {
+      "description": "Whether the panel goes with a player.",
+      "type": "object",
+      "required": [
+        "mode",
+        "rotation"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "player"
+          ],
+          "description": "none leaves the panel at its place, player ties it to targetPlayerUuid."
+        },
+        "targetPlayerUuid": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Player it goes with. Needed by player, refused by none."
+        },
+        "rotation": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "yaw",
+            "full"
+          ],
+          "description": "What turns the panel around the player: nothing, his look to the sides, or his whole look. none takes only fixed."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "none"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "targetPlayerUuid": {
+                "type": "null"
+              },
+              "rotation": {
+                "const": "fixed"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "player"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "targetPlayerUuid"
+            ],
+            "properties": {
+              "targetPlayerUuid": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visibility": {
+      "description": "Who sees the panel and who can press it, and from how far.",
+      "type": "object",
+      "required": [
+        "mode",
+        "viewRange",
+        "interactionRange"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "public",
+            "permission",
+            "hidden"
+          ],
+          "description": "public shows it to everybody, permission to those with viewPermission, hidden to nobody."
+        },
+        "viewPermission": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Permission that shows the panel. Needed by permission, refused by the other two."
+        },
+        "interactPermission": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Permission to press it. Without one, everybody who sees the panel can. Refused by hidden."
+        },
+        "viewRange": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 256.0,
+          "description": "Blocks between the feet of a player and the place of the panel up to which he sees it. A new panel has 64."
+        },
+        "interactionRange": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 32.0,
+          "description": "Blocks between his eyes and the place of the panel up to which he can press it, never above viewRange. A new panel has 8."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "permission"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "viewPermission"
+            ],
+            "properties": {
+              "viewPermission": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "public"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "viewPermission": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "hidden"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "viewPermission": {
+                "type": "null"
+              },
+              "interactPermission": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

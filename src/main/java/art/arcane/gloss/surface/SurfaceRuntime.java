@@ -13,8 +13,11 @@ import art.arcane.volmlib.util.hud.HudSlot;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public final class SurfaceRuntime {
     private final String id;
@@ -63,6 +66,27 @@ public final class SurfaceRuntime {
             }
         }
         return Optional.ofNullable(selected);
+    }
+
+    /** Boss bars show one surface per group; {@code taken} groups are held by a queued one. */
+    static Map<String, SurfaceRuntime> pickByGroup(List<SurfaceRuntime> candidates, ExprScope scope,
+                                                   BoundedConditionErrorCallback errors, Predicate<String> taken) {
+        Map<String, SurfaceRuntime> selected = new HashMap<>();
+        for (SurfaceRuntime candidate : candidates) {
+            if (!candidate.doc().automatic() || !candidate.selected(scope, errors)) {
+                continue;
+            }
+            String group = candidate.doc().group();
+            if (taken.test(group)) {
+                continue;
+            }
+            SurfaceRuntime previous = selected.get(group);
+            if (previous == null || candidate.selectionPriority() > previous.selectionPriority()
+                || candidate.selectionPriority() == previous.selectionPriority() && candidate.id().compareTo(previous.id()) < 0) {
+                selected.put(group, candidate);
+            }
+        }
+        return selected;
     }
 
     public String id() {

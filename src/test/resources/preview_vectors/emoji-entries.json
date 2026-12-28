@@ -1,0 +1,3 @@
+[
+{"entries":[{"id":"heart","trigger":"<3","emoji":"❤","enabled":true},{"id":"smile","trigger":":)","emoji":"☺","enabled":true},{"id":"lol","trigger":"lol","emoji":"😂","enabled":true},{"id":"a:b","trigger":null,"emoji":"colon","enabled":true},{"id":"off","trigger":"off","emoji":"never","enabled":false},{"id":"locked","trigger":"locked","emoji":"no","enabled":true},{"id":"chain","trigger":"❤❤","emoji":"❦","enabled":true},{"id":"accent","trigger":"été","emoji":"☀","enabled":true},{"id":"under","trigger":"_x_","emoji":"cross","enabled":true}],"locked":["locked"]}
+]

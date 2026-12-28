@@ -2,6 +2,9 @@ package art.arcane.gloss.editor;
 
 import art.arcane.gloss.editor.sync.EditorWorkspace;
 import art.arcane.volmlib.util.editor.EditorTokens;
+import art.arcane.volmlib.util.editor.service.EditorContext;
+import art.arcane.volmlib.util.editor.service.EditorError;
+import art.arcane.volmlib.util.editor.service.EditorReplies;
 import art.arcane.volmlib.util.editor.transport.EditorRequest;
 import art.arcane.volmlib.util.editor.transport.EditorResponse;
 import com.google.gson.JsonArray;
@@ -9,6 +12,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 
+import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -17,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -43,11 +48,13 @@ final class EditorDocumentRoutes {
   private record VisibleImages(EditorWorkspace.View view, Set<String> hashes) {
   }
 
-  private final EditorApi api;
+  private final EditorContext<EditorScope> context;
+  private final EditorWorkspace workspace;
   private final Map<List<String>, VisibleImages> visibleImages = new ConcurrentHashMap<>();
 
-  EditorDocumentRoutes(EditorApi api) {
-    this.api = api;
+  EditorDocumentRoutes(EditorContext<EditorScope> context, EditorWorkspace workspace) {
+    this.context = context;
+    this.workspace = workspace;
   }
 
   /** The most entry bytes one answer carries on this request's path. */
@@ -55,29 +62,30 @@ final class EditorDocumentRoutes {
     if (request.transport() != EditorRequest.Transport.RELAY) {
       return wanted;
     }
-    return Math.max(RELAY_MARGIN, Math.min(wanted, api.parts().settings().relayFrameBytes() - RELAY_MARGIN));
+    return Math.max(RELAY_MARGIN, Math.min(wanted, context.settings().relayFrameBytes() - RELAY_MARGIN));
   }
 
   /** Runs {@code work} at once once the workspace was read, else after the first read on the file lane. */
-  private CompletionStage<EditorResponse> read(EditorTokens.Token<EditorScope> token, EditorApi.FileWork work) throws EditorError {
-    if (api.parts().workspace().read()) {
+  private CompletionStage<EditorResponse> read(EditorTokens.Token<EditorScope> token, EditorContext.Work<EditorScope> work)
+      throws EditorError {
+    if (workspace.read()) {
       try {
-        return EditorApi.done(work.run());
-      } catch (java.io.IOException failure) {
-        return EditorApi.done(api.internal(failure));
+        return CompletableFuture.completedFuture(work.run(token));
+      } catch (IOException failure) {
+        return CompletableFuture.completedFuture(context.internal(failure));
       }
     }
-    return api.files(token, work);
+    return context.files(token, work);
   }
 
-  CompletionStage<EditorResponse> catalog(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> catalog(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
     Map<String, String> query = EditorReplies.query(request);
     unknown(query, Set.of("after"));
     Optional<String> after = cursor(query.get("after"));
     int budget = budget(request, CATALOG_BYTES);
-    return read(token, () -> {
-      EditorWorkspace.View view = api.parts().workspace().view();
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      EditorWorkspace.View view = workspace.view();
       JsonArray documents = new JsonArray();
       JsonArray images = new JsonArray();
       int bytes = 0;
@@ -134,7 +142,7 @@ final class EditorDocumentRoutes {
     });
   }
 
-  CompletionStage<EditorResponse> page(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> page(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
     Map<String, String> query = EditorReplies.query(request);
     unknown(query, Set.of("after", "maxBytes"));
@@ -152,8 +160,8 @@ final class EditorDocumentRoutes {
     }
     int budget = budget(request, wanted);
     boolean relay = request.transport() == EditorRequest.Transport.RELAY;
-    return read(token, () -> {
-      EditorWorkspace.View view = api.parts().workspace().view();
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      EditorWorkspace.View view = workspace.view();
       JsonArray documents = new JsonArray();
       int bytes = 0;
       String last = null;
@@ -184,10 +192,10 @@ final class EditorDocumentRoutes {
     });
   }
 
-  CompletionStage<EditorResponse> read(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> read(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
-    JsonObject body = EditorApi.body(request);
-    EditorApi.fields(body, Set.of("refs"));
+    JsonObject body = EditorReplies.body(request);
+    EditorReplies.fields(body, Set.of("refs"));
     JsonElement value = body.get("refs");
     if (value == null || !value.isJsonArray() || value.getAsJsonArray().isEmpty()
         || value.getAsJsonArray().size() > MAXIMUM_REFS) {
@@ -204,8 +212,8 @@ final class EditorDocumentRoutes {
       }
     }
     int budget = budget(request, ANSWER_BYTES);
-    return read(token, () -> {
-      EditorWorkspace.View view = api.parts().workspace().view();
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      EditorWorkspace.View view = workspace.view();
       JsonArray documents = new JsonArray();
       JsonArray errors = new JsonArray();
       JsonArray remaining = new JsonArray();
@@ -253,6 +261,7 @@ final class EditorDocumentRoutes {
     });
   }
 
+  /** {@code segments}: {@code documents}, the kind, then the parts of the id. */
   CompletionStage<EditorResponse> document(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
       throws EditorError {
     String kind = segments[1];
@@ -264,12 +273,12 @@ final class EditorDocumentRoutes {
       id.append(decode(segments[index]));
     }
     String documentId = id.toString();
-    return read(token, () -> {
-      EditorWorkspace.View view = api.parts().workspace().view();
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      EditorWorkspace.View view = workspace.view();
       EditorWorkspace.DocumentRow row = view.row(kind, documentId).orElseThrow(() -> new EditorError(
           EditorError.Code.NOT_FOUND, "No " + kind + " " + documentId + "."));
       if (!token.reaches(row.folder())) {
-        throw EditorApi.folderDenied(token, kind + " " + documentId);
+        throw GlossEditorModule.folderDenied(token, kind + " " + documentId);
       }
       JsonObject json = body(row, view.body(kind, documentId).orElse("{}"));
       json.add("summary", row.json().get("summary"));
@@ -281,10 +290,10 @@ final class EditorDocumentRoutes {
     });
   }
 
-  CompletionStage<EditorResponse> images(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> images(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
-    JsonObject body = EditorApi.body(request);
-    EditorApi.fields(body, Set.of("hashes"));
+    JsonObject body = EditorReplies.body(request);
+    EditorReplies.fields(body, Set.of("hashes"));
     JsonElement value = body.get("hashes");
     if (value == null || !value.isJsonArray() || value.getAsJsonArray().isEmpty()
         || value.getAsJsonArray().size() > MAXIMUM_HASHES) {
@@ -300,8 +309,8 @@ final class EditorDocumentRoutes {
       }
     }
     int budget = budget(request, ANSWER_BYTES);
-    return read(token, () -> {
-      EditorWorkspace.View view = api.parts().workspace().view();
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      EditorWorkspace.View view = workspace.view();
       Set<String> visible = visibleImageHashes(view, token);
       JsonArray images = new JsonArray();
       JsonArray missing = new JsonArray();
@@ -334,14 +343,13 @@ final class EditorDocumentRoutes {
     });
   }
 
-  CompletionStage<EditorResponse> image(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> image(EditorRequest request, EditorTokens.Token<EditorScope> token, String hex)
       throws EditorError {
-    String hex = segments[1];
     if (!HEX.matcher(hex).matches()) {
       throw new EditorError(EditorError.Code.NOT_FOUND, "Images are named by 64 hex characters.");
     }
-    return read(token, () -> {
-      EditorWorkspace.View view = api.parts().workspace().view();
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      EditorWorkspace.View view = workspace.view();
       String hash = "sha256:" + hex;
       EditorWorkspace.Blob blob = visibleImageHashes(view, token).contains(hash) ? view.blobs().get(hash) : null;
       if (blob == null) {
@@ -356,19 +364,19 @@ final class EditorDocumentRoutes {
     });
   }
 
-  CompletionStage<EditorResponse> meta(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> meta(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
-    return read(token, () -> {
-      String hash = api.parts().workspace().metaHash();
-      return section(request, hash, "metaHash", "meta", api.parts().workspace().meta());
+    return read(token, (EditorTokens.Token<EditorScope> now) -> {
+      String hash = workspace.metaHash();
+      return section(request, hash, "metaHash", "meta", workspace.meta());
     });
   }
 
-  CompletionStage<EditorResponse> notes(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> notes(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
-    return api.files(token, () -> {
-      JsonObject notes = api.parts().workspace().notes();
-      String hash = api.parts().workspace().view().notesHash();
+    return context.files(token, (EditorTokens.Token<EditorScope> now) -> {
+      JsonObject notes = workspace.notes();
+      String hash = workspace.view().notesHash();
       if (!token.folders().isEmpty()) {
         notes = filterNotes(notes, token);
       }
@@ -376,7 +384,7 @@ final class EditorDocumentRoutes {
     });
   }
 
-  CompletionStage<EditorResponse> history(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> history(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
     Map<String, String> query = EditorReplies.query(request);
     unknown(query, Set.of("kind", "id", "version"));
@@ -391,11 +399,11 @@ final class EditorDocumentRoutes {
     if (!KIND.matcher(kind).matches() || id.isEmpty() || id.length() > 256) {
       throw new EditorError(EditorError.Code.INVALID_REQUEST, "kind and id name a history row.");
     }
-    if (!token.reaches(EditorEvents.folder(id))) {
-      throw EditorApi.folderDenied(token, kind + " " + id);
+    if (!token.reaches(EditorFeed.folder(id))) {
+      throw GlossEditorModule.folderDenied(token, kind + " " + id);
     }
-    return api.files(token, () -> {
-      Optional<String> json = api.parts().workspace().history(kind, id, version);
+    return context.files(token, (EditorTokens.Token<EditorScope> now) -> {
+      Optional<String> json = workspace.history(kind, id, version);
       JsonObject answer = new JsonObject();
       answer.addProperty("kind", kind);
       answer.addProperty("id", id);
@@ -427,7 +435,7 @@ final class EditorDocumentRoutes {
     JsonArray warnings = new JsonArray();
     for (JsonElement warning : notes.getAsJsonArray("warnings")) {
       String[] parts = warning.getAsString().split("\\|", -1);
-      if (parts.length >= 3 && !token.reaches(EditorEvents.folder(parts[2]))) {
+      if (parts.length >= 3 && !token.reaches(EditorFeed.folder(parts[2]))) {
         continue;
       }
       warnings.add(warning);
@@ -435,7 +443,7 @@ final class EditorDocumentRoutes {
     filtered.add("warnings", warnings);
     JsonArray history = new JsonArray();
     for (JsonElement row : notes.getAsJsonArray("history")) {
-      if (token.reaches(EditorEvents.folder(row.getAsJsonObject().get("id").getAsString()))) {
+      if (token.reaches(EditorFeed.folder(row.getAsJsonObject().get("id").getAsString()))) {
         history.add(row);
       }
     }

@@ -73,12 +73,7 @@ final class RealDropAnimationEngine {
                                             RealDropAnimationState state, RealDropAnimationInput input,
                                             GlossConfig.RealDrops config) {
         if (kind != RealDropModel.ModelKind.FLAT && "NATURAL".equals(config.landing().mode())) {
-            float scale = RealDropModel.scale(kind, config.scale());
-            RealDropModel.BlockRoll roll = RealDropModel.groundedBlockRotation(
-                state.rotation(), input.deltaX(), input.deltaZ(),
-                Math.sqrt(input.horizontalSpeedSquared()), scale,
-                config.motion().groundRollMultiplier(), config.landing().faceAttraction(),
-                config.landing().movingFaceAttraction(), alignmentRadians(config));
+            RealDropModel.BlockRoll roll = roll(kind, state.rotation(), input, config);
             if (!sameRotation(state.rotation(), roll.rotation())) {
                 state.rotation().set(roll.rotation());
                 state.markPoseDirty();
@@ -124,6 +119,15 @@ final class RealDropAnimationEngine {
         float dot = first.x() * second.x() + first.y() * second.y()
             + first.z() * second.z() + first.w() * second.w();
         return Math.abs(dot) >= 0.999999F;
+    }
+
+    static RealDropModel.BlockRoll roll(RealDropModel.ModelKind kind, Quaternionf rotation, RealDropAnimationInput input,
+                                        GlossConfig.RealDrops config) {
+        return RealDropModel.groundedBlockRotation(
+            rotation, input.deltaX(), input.deltaZ(),
+            Math.sqrt(input.horizontalSpeedSquared()), RealDropModel.scale(kind, config.scale()),
+            config.motion().groundRollMultiplier(), config.landing().faceAttraction(),
+            config.landing().movingFaceAttraction(), alignmentRadians(config));
     }
 
     private static float alignmentRadians(GlossConfig.RealDrops config) {

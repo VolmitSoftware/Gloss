@@ -41,6 +41,14 @@
         "$ref": "#/$defs/particleLayer"
       }
     },
+    "variants": {
+      "description": "Components that replace those of the menu while a condition holds. The highest priority wins, then the first id; an open menu changes with it.",
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/menuVariant"
+      }
+    },
     "components": {
       "description": "A list of menu components present in this menu.",
       "type": "array",
@@ -368,6 +376,50 @@
       "maxItems": 3,
       "items": {
         "type": "number"
+      }
+    },
+    "menuVariant": {
+      "title": "Menu Variant",
+      "description": "A set of components for the viewers that a condition holds for.",
+      "type": "object",
+      "required": [
+        "id",
+        "when",
+        "components"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Name of the variant, only once in a menu. Spaces around it are taken off."
+        },
+        "priority": {
+          "type": "integer",
+          "default": 0,
+          "description": "The highest number that holds wins."
+        },
+        "when": {
+          "description": "Boolean or expression that selects this variant. It reads the viewer and the session values of the open menu.",
+          "$ref": "#/$defs/show"
+        },
+        "components": {
+          "description": "Everything the menu shows while this variant holds; nothing is taken over from the menu.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "particleLayers": {
+          "description": "Particle effects of this variant. Without this field the ones of the menu stay.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/particleLayer"
+          }
+        }
       }
     },
     "component": {
@@ -2045,7 +2097,7 @@
       "type": "object",
       "properties": {
         "target": {
-          "description": "Exact menu id opened by push or replace navigation.",
+          "description": "Exact menu id opened by push or replace navigation, or what page navigation turns to: next, prev or a page of the list or hologram.",
           "type": "string",
           "minLength": 1,
           "pattern": "\\S"
@@ -2058,7 +2110,8 @@
             "replace",
             "back",
             "home",
-            "close"
+            "close",
+            "page"
           ]
         },
         "list": {

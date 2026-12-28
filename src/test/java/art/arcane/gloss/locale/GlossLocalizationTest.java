@@ -250,7 +250,7 @@ public class GlossLocalizationTest {
 
   @Test
   public void editorLinkTakesItsUrlFromSettingsAndNoLocaleHardcodesOne() throws Exception {
-    assertEquals("https://gloss.volmitsoftware.com", GlossConfig.current().editor().editorUrl());
+    assertEquals("https://gloss.volmitsoftware.com", GlossConfig.current().editor().service().editorUrl());
     assertTrue(GlossMessages.EDITOR_LINK_CONSOLE.english().contains("{url}"));
 
     for (String locale : VolmitLocales.nonEnglish()) {

@@ -1,0 +1,3 @@
+[
+{"policy":{"mode":"replace","preempt":"always","maxPending":32,"overflow":"reject","cooldownTicks":0,"deduplicate":"none","expireTicks":1200}}
+]

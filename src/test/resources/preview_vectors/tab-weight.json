@@ -1,0 +1,13 @@
+[
+{"weight":0.0,"order":0},
+{"weight":1.4,"order":1},
+{"weight":1.5,"order":2},
+{"weight":2.5,"order":3},
+{"weight":-0.5,"order":0},
+{"weight":-1.5,"order":-1},
+{"weight":-1.6,"order":-2},
+{"weight":"NaN","order":0},
+{"weight":1.0E12,"order":2147483647},
+{"weight":-1.0E12,"order":-2147483648},
+{"weight":"Infinity","order":2147483647}
+]

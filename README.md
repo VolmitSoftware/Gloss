@@ -48,26 +48,25 @@ Java 25 is required. A `VolmLib` checkout beside this folder is used when its `v
 
 ## Web editor
 
-The Dart/Jaspr editor lives in [`gloss-web/`](gloss-web/README.md) and is hosted at
+The editor, written in Dart with [Arcane UI](https://pub.dev/packages/arcane_ui), lives in [`gloss-web/`](gloss-web/README.md) and is hosted at
 [gloss.volmitsoftware.com](https://gloss.volmitsoftware.com/). It builds independently
 of Gradle and tests its format contracts against this repository's plugin sources.
-See its README for local development, relay tests, deployment credentials, and
-the initial Hosting cutover.
+Its README says how to build, test and open it. `gloss-web/tool/web.sh` builds the
+site and a copy that opens from disk.
 
 Pair a browser with `/gloss editor pair`. The link it prints opens once, within 10 minutes, and the
 pairing then lasts 7 days after its last use. `/gloss editor status` shows the listener, the relay and the
 server fingerprint, `/gloss editor tokens` lists paired browsers, and `/gloss editor revoke <token|all>`
 ends them. The plugin serves the editor API itself, directly on `127.0.0.1:9799` or through the relay
-(`relayUrl`), which the server connects out to so no port has to be opened. Settings live under
-`[editor]` in `gloss.toml`. Links from earlier versions stop working: Gloss deletes the old `editor-sync/`
-link folder at start. [`gloss-web/sync-relay/README.md`](gloss-web/sync-relay/README.md) covers running
-the relay and, under [Editor API protocol](gloss-web/sync-relay/README.md#editor-api-protocol), the API,
-pairing and every setting.
+(`relayUrl`), which the server connects out to so no port has to be opened. The listener opens with the
+first pairing. A link names `127.0.0.1` only for a player on the server's own computer. Settings live
+under `[editor]` in `gloss.toml`. [`schema/editor/README.md`](schema/editor/README.md) describes the API,
+pairing and every setting. The relay serves the editors of all Volmit plugins and lives in
+[VolmLib](https://github.com/VolmitSoftware/VolmLib/tree/master/editor-relay), with how to run your own.
 
 The [Hosting workflow](.github/workflows/gloss-web-firebase-hosting.yml) validates
 relevant pull requests and deploys after relevant pushes to `master`, including
-editor changes and plugin source, test-resource, or schema changes. Relay hosting
-remains separate.
+editor changes and plugin source, test-resource, or schema changes.
 
 ## Data layout
 

@@ -1,0 +1,9 @@
+[
+{"condition":"on","expected":"on","mode":"on","level":4,"state":true},
+{"condition":"ON","expected":"on","mode":"on","level":4,"state":true},
+{"condition":"{{ session.mode }}","expected":"on","mode":"on","level":4,"state":true},
+{"condition":"{{ session.mode }}","expected":"off","mode":"on","level":4,"state":false},
+{"condition":"on","expected":null,"mode":"on","level":4,"state":false},
+{"condition":"{{ session.level > 3 }}","expected":"true","mode":"on","level":4,"state":true},
+{"condition":"","expected":"","mode":"on","level":4,"state":true}
+]

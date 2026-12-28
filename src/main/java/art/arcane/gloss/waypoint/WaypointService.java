@@ -293,12 +293,8 @@ public final class WaypointService implements GlossService, Listener {
         if (position == null || position.getWorld() != world) {
             return;
         }
-        double distance = eye.distance(position);
-        Float azimuth = spec.range() > 0.0D && distance > spec.range()
-            ? (float) Math.atan2(position.getX() - eye.getX(), position.getZ() - eye.getZ())
-            : null;
-        targets.put(spec.id(), new WaypointTarget(spec.id(), spec.color(),
-            WaypointStyle.DEFAULT, position.getX(), position.getY(), position.getZ(), azimuth, style));
+        targets.put(spec.id(), WaypointTarget.seen(spec, position.getX(), position.getY(), position.getZ(),
+            eye.getX(), eye.getY(), eye.getZ(), style));
     }
 
     private String selectedStyle(Player viewer, String style, String fallback) {

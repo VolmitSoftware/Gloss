@@ -27,7 +27,7 @@ public class EditorWorkspaceLimitTest {
   public TemporaryFolder folder = new TemporaryFolder();
 
   @Test
-  public void aPublishOverTheLimitNamesTheEditorKeyAndTheSetting() throws IOException {
+  public void aPublishOverTheLimitNamesTheEditorKeyAndTheSetting() throws Exception {
     Path data = folder.newFolder("data").toPath();
     Path images = Files.createDirectories(data.resolve("images"));
     for (int index = 0; index < 5; index++) {
@@ -37,7 +37,7 @@ public class EditorWorkspaceLimitTest {
 
     EditorWorkspace.Outcome outcome = workspace.publish("chg_limit", new EditorSyncChangeset(List.of(
         new EditorSyncChangeset.DocumentChange(false, "menu", "shop", null, "{\"components\":[]}")),
-        List.of()), Map.of());
+        List.of()), Map.of(), true);
 
     assertEquals("rejected", outcome.status());
     assertTrue(outcome.message(), outcome.message().contains("[editor] maxProjectMiB"));

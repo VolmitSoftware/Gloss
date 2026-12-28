@@ -1,17 +1,23 @@
 package art.arcane.gloss.editor;
 
 import art.arcane.gloss.editor.sync.EditorWorkspaceFixtures;
+import art.arcane.volmlib.util.editor.EditorIdentity;
 import art.arcane.volmlib.util.editor.EditorTokens;
+import art.arcane.volmlib.util.editor.ListenerSettings;
 import art.arcane.volmlib.util.editor.PairingCode;
+import art.arcane.volmlib.util.editor.relay.RelaySettings;
+import art.arcane.volmlib.util.editor.service.EditorHost;
+import art.arcane.volmlib.util.editor.service.EditorService;
+import art.arcane.volmlib.util.editor.service.EditorServiceSettings;
+import art.arcane.volmlib.util.editor.service.EditorWays;
+import art.arcane.volmlib.util.editor.transport.EditorEventSink;
+import art.arcane.volmlib.util.editor.transport.EditorEventStream;
+import art.arcane.volmlib.util.editor.transport.EditorRequest;
+import art.arcane.volmlib.util.editor.transport.EditorRequestHandler;
+import art.arcane.volmlib.util.editor.transport.EditorResponse;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.net.http.WebSocket;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -19,17 +25,17 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletionStage;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/** An editor service on a temporary data folder with its listener on a free loopback port, for tests. */
+/** The editor on a temporary data folder. Its ways in open no socket: requests go straight to the handler. */
 final class EditorTestServer implements AutoCloseable {
   static final String ORIGIN = "http://127.0.0.1:8800";
 
@@ -62,7 +68,6 @@ final class EditorTestServer implements AutoCloseable {
     final List<String> logs = Collections.synchronizedList(new ArrayList<>());
     final List<String> warnings = Collections.synchronizedList(new ArrayList<>());
     final List<String> notices = Collections.synchronizedList(new ArrayList<>());
-    final Map<String, Admin> permissions = new ConcurrentHashMap<>();
 
     @Override
     public String platform() {
@@ -75,7 +80,7 @@ final class EditorTestServer implements AutoCloseable {
     }
 
     @Override
-    public String glossVersion() {
+    public String version() {
       return "3.3.0";
     }
 
@@ -101,7 +106,7 @@ final class EditorTestServer implements AutoCloseable {
 
     @Override
     public void permission(UUID player, String node, Consumer<Admin> result) {
-      result.accept(permissions.getOrDefault(node, Admin.ADMIN));
+      result.accept(Admin.ADMIN);
     }
 
     @Override
@@ -110,68 +115,89 @@ final class EditorTestServer implements AutoCloseable {
     }
   }
 
-  record Answer(int status, Map<String, List<String>> headers, JsonObject body) {
-    String code() {
-      return body.getAsJsonObject("error").get("code").getAsString();
+  /** A listener that only keeps what would answer its requests. */
+  private static final class Ways implements EditorWays {
+    private volatile EditorRequestHandler handler;
+
+    @Override
+    public Listener listen(ListenerSettings settings, EditorRequestHandler handler) {
+      this.handler = handler;
+      return new Listener() {
+        @Override
+        public int port() {
+          return settings.port();
+        }
+
+        @Override
+        public String describe() {
+          return "listener";
+        }
+
+        @Override
+        public void settings(ListenerSettings next) {
+        }
+
+        @Override
+        public void close() {
+        }
+      };
     }
 
-    Optional<String> header(String name) {
-      return headers.entrySet().stream().filter((Map.Entry<String, List<String>> entry) -> entry.getKey()
-          .equalsIgnoreCase(name)).findFirst().map((Map.Entry<String, List<String>> entry) -> entry.getValue().getFirst());
+    @Override
+    public Relay dial(RelaySettings settings, EditorIdentity identity, EditorRequestHandler handler) {
+      throw new AssertionError("the tests have no relay");
+    }
+  }
+
+  record Answer(int status, Map<String, String> headers, JsonObject body) {
+    String code() {
+      return body.getAsJsonObject("error").get("code").getAsString();
     }
   }
 
   final Path data;
   final MutableClock clock = new MutableClock();
   final FakeHost host = new FakeHost();
-  final EditorService service;
-  final HttpClient http = HttpClient.newHttpClient();
+  final EditorService<EditorScope> service;
+  private final Ways ways = new Ways();
   private long counter;
 
   EditorTestServer(Path data) throws Exception {
-    this(data, settings(true, false));
+    this(data, new EditorWorkspaceFixtures.NotesGate());
   }
 
-  EditorTestServer(Path data, EditorSettings settings) throws Exception {
-    this(data, settings, new EditorWorkspaceFixtures.NotesGate());
-  }
-
-  EditorTestServer(Path data, EditorSettings settings, EditorWorkspaceFixtures.NotesGate notes) throws Exception {
+  EditorTestServer(Path data, EditorWorkspaceFixtures.NotesGate notes) throws Exception {
     this.data = data;
-    this.service = new EditorService(data, host, settings,
-        (EditorSettings ignored) -> EditorWorkspaceFixtures.detached(data, 64 * 1024 * 1024, notes), clock);
+    this.service = GlossEditor.service(data, host, settings(),
+        () -> EditorWorkspaceFixtures.detached(data, 64 * 1024 * 1024, notes), clock, ways);
     service.start();
   }
 
-  static EditorSettings settings(boolean listener, boolean relay) {
-    return settings(listener, relay, "ws://127.0.0.1:9");
-  }
-
-  static EditorSettings settings(boolean listener, boolean relay, String relayUrl) {
-    EditorSettings defaults = EditorSettings.DEFAULT;
-    return new EditorSettings(true, "", "http://127.0.0.1:8800", listener, "127.0.0.1", 0, "", List.of(), "", "",
+  private static EditorServiceSettings settings() {
+    EditorServiceSettings defaults = EditorSettings.DEFAULT.service();
+    return new EditorServiceSettings(true, "", "http://127.0.0.1:8800", true, "127.0.0.1", 9799, "", List.of(), "", "",
         List.of(ORIGIN), defaults.tokenDays(), defaults.requestBodyBytes(), defaults.concurrentRequestsPerToken(),
         defaults.requestsPerSecond(), defaults.pairAttemptsPerMinute(), defaults.openConnections(),
-        defaults.eventFramesPerSecond(), 64, relay, relayUrl, 1, 2, 1024 * 1024, 64);
-  }
-
-  String base() {
-    return "http://127.0.0.1:" + service.listenerPort() + "/gloss";
-  }
-
-  /** A pairing link's code for the grant. */
-  PairingCode link(EditorTokens.Grant<EditorScope> grant) throws Exception {
-    String link = service.pair(grant).link();
-    return PairingCode.decode(EditorLink.PRODUCT, link.substring(link.indexOf("#/pair/") + "#/pair/".length()));
+        defaults.eventFramesPerSecond(), false, "", 1, 2, 1024 * 1024, 64);
   }
 
   static EditorTokens.Grant<EditorScope> grant(List<EditorScope> scopes, List<String> folders) {
     return new EditorTokens.Grant<>("laptop", Optional.empty(), scopes, folders, Duration.ofDays(7));
   }
 
+  static EditorTokens.Grant<EditorScope> grant() {
+    return grant(GlossEditor.SPEC.scopes().defaults(), List.of());
+  }
+
+  /** A pairing link's code for the grant. */
+  PairingCode link(EditorTokens.Grant<EditorScope> grant) throws Exception {
+    String link = service.pair(grant, true).url();
+    return PairingCode.decode(GlossEditor.SPEC.product(), link.substring(link.indexOf("#/pair/") + "#/pair/".length()));
+  }
+
   /** Pairs with every default scope and returns the token. */
   String pair() throws Exception {
-    return pair(grant(EditorScope.DEFAULT_PAIRING, List.of()));
+    return pair(grant());
   }
 
   String pair(EditorTokens.Grant<EditorScope> grant) throws Exception {
@@ -193,71 +219,62 @@ final class EditorTestServer implements AutoCloseable {
   }
 
   Answer get(String path, String token, Map<String, String> headers) throws Exception {
-    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base() + path)).GET()
-        .header("Origin", ORIGIN).timeout(Duration.ofSeconds(20));
-    if (token != null) {
-      request.header("Authorization", "Bearer " + token);
-    }
-    headers.forEach(request::header);
-    return send(request.build());
+    return send("GET", path, headers(token, headers), Optional.empty());
   }
 
   Answer post(String path, String token, JsonObject body, boolean counted) throws Exception {
-    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base() + path))
-        .POST(HttpRequest.BodyPublishers.ofString(body.toString())).header("Origin", ORIGIN)
-        .header("Content-Type", "application/json").timeout(Duration.ofSeconds(30));
+    return send("POST", path, headers(token, counted ? Map.of("X-Gloss-Counter", Long.toString(++counter)) : Map.of()),
+        Optional.of(body.deepCopy()));
+  }
+
+  /** A counted post whose answer is still open. */
+  CompletableFuture<Answer> posted(String path, String token, JsonObject body) {
+    return sent("POST", path, headers(token, Map.of("X-Gloss-Counter", Long.toString(++counter))),
+        Optional.of(body.deepCopy()));
+  }
+
+  private static Map<String, String> headers(String token, Map<String, String> more) {
+    Map<String, String> headers = new HashMap<>(more);
+    headers.put("Origin", ORIGIN);
+    headers.put(GlossEditor.SPEC.product().peerHeader(), "127.0.0.1");
     if (token != null) {
-      request.header("Authorization", "Bearer " + token);
+      headers.put("Authorization", "Bearer " + token);
     }
-    if (counted) {
-      request.header("X-Gloss-Counter", Long.toString(++counter));
-    }
-    return send(request.build());
+    return headers;
   }
 
-  Answer send(HttpRequest request) throws Exception {
-    HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
-    JsonElement parsed = response.body().isEmpty() ? new JsonObject() : JsonParser.parseString(response.body());
-    return new Answer(response.statusCode(), response.headers().map(), parsed.getAsJsonObject());
+  private Answer send(String method, String path, Map<String, String> headers, Optional<JsonElement> body)
+      throws Exception {
+    return sent(method, path, headers, body).get(20, TimeUnit.SECONDS);
   }
 
-  /** An event stream on the direct path, collecting its frames. */
+  private CompletableFuture<Answer> sent(String method, String path, Map<String, String> headers,
+                                         Optional<JsonElement> body) {
+    return ways.handler.handle(new EditorRequest(EditorRequest.Transport.DIRECT, method, path, headers, body))
+        .thenApply((EditorResponse response) -> new Answer(response.status(), response.headers(),
+            response.body().map(JsonElement::getAsJsonObject).orElseGet(JsonObject::new))).toCompletableFuture();
+  }
+
+  /** An event stream collecting its frames. */
   Events events(String token) throws Exception {
     Events events = new Events();
-    WebSocket socket = http.newWebSocketBuilder().header("Origin", ORIGIN)
-        .buildAsync(URI.create("ws://127.0.0.1:" + service.listenerPort() + "/gloss/v1/events"), events)
-        .get(10, TimeUnit.SECONDS);
-    JsonObject auth = new JsonObject();
-    auth.addProperty("type", "auth");
-    auth.addProperty("token", token);
-    socket.sendText(auth.toString(), true).get(5, TimeUnit.SECONDS);
-    events.socket = socket;
+    EditorEventStream stream = ways.handler.openEvents(new EditorRequest(EditorRequest.Transport.DIRECT, "GET",
+        "/v1/events", headers(token, Map.of()), Optional.empty()), events).toCompletableFuture().get(10, TimeUnit.SECONDS);
+    if (stream.response().status() != 200) {
+      throw new IllegalStateException("stream refused: " + stream.response().body());
+    }
+    events.closed = stream.onClose();
     return events;
   }
 
-  static final class Events implements WebSocket.Listener {
+  static final class Events implements EditorEventSink {
     final LinkedBlockingQueue<JsonObject> frames = new LinkedBlockingQueue<>();
-    volatile int closeCode = -1;
-    volatile String closeReason;
-    WebSocket socket;
-    private final StringBuilder text = new StringBuilder();
+    private volatile Runnable closed = () -> {
+    };
 
     @Override
-    public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
-      text.append(data);
-      if (last) {
-        frames.add(JsonParser.parseString(text.toString()).getAsJsonObject());
-        text.setLength(0);
-      }
-      webSocket.request(1);
-      return null;
-    }
-
-    @Override
-    public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
-      closeCode = statusCode;
-      closeReason = reason;
-      return null;
+    public boolean send(JsonObject event) {
+      return frames.add(event);
     }
 
     /** The next frame of this type within the timeout, skipping others; null when none came. */
@@ -278,10 +295,9 @@ final class EditorTestServer implements AutoCloseable {
       }
     }
 
-    void close() {
-      if (socket != null) {
-        socket.abort();
-      }
+    @Override
+    public void close() {
+      closed.run();
     }
   }
 

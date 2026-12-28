@@ -6,6 +6,7 @@ import art.arcane.gloss.menu.MenuTransform;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.util.Vector;
 
 import java.util.Objects;
 
@@ -31,6 +32,11 @@ public final class PanelPlacement {
     if (world == null || !world.getKey().toString().equals(transform.worldKey())) {
       return null;
     }
+    return menuTransform(transform, world, Objects.requireNonNull(menu, "menu").getOffset(),
+        GlossConfig.current().menus().uiScale());
+  }
+
+  static MenuTransform menuTransform(PanelTransform transform, World world, Vector menuOffset, double uiScale) {
     Location anchor = new Location(
         world,
         transform.x(),
@@ -41,11 +47,11 @@ public final class PanelPlacement {
     );
     return new MenuTransform(
         anchor,
-        Objects.requireNonNull(menu, "menu").getOffset(),
+        menuOffset,
         (float) transform.yaw(),
         (float) transform.pitch(),
         (float) transform.roll(),
-        (float) (transform.scale() * GlossConfig.current().menus().uiScale())
+        (float) (transform.scale() * uiScale)
     );
   }
 

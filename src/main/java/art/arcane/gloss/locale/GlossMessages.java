@@ -338,6 +338,7 @@ public final class GlossMessages {
     public static final TextKey EDITOR_NOTICE = text("gloss.message.editor.notice", COLON_PREFIX + "&7{line}");
     public static final TextKey EDITOR_FAILED = text("gloss.message.editor.failed", COLON_PREFIX + "&c{reason}");
     public static final TextKey EDITOR_NOT_RUNNING = text("gloss.message.editor.not_running", COLON_PREFIX + "&cEditor not running; set [editor] enabled = true in gloss.toml");
+    public static final TextKey EDITOR_CONSOLE_OR_PLAYER = text("gloss.message.editor.console_or_player", COLON_PREFIX + "&cUse the local console or a player.");
     public static final TextKey EDITOR_TOKENS_EMPTY = text("gloss.message.editor.tokens_empty", COLON_PREFIX + "&7No editor tokens.");
     public static final TextKey EDITOR_UNKNOWN_TOKEN = text("gloss.message.editor.unknown_token", COLON_PREFIX + "&cNo token &f{token}&c.");
     public static final TextKey EDITOR_REVOKED_ONE = text("gloss.message.editor.revoked_one", COLON_PREFIX + "&aRevoked 1 token; its connections closed.");

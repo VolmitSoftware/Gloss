@@ -534,7 +534,7 @@ public final class ChannelService implements GlossService, Listener {
     }
 
     /** The channel marked {@code default}, lowest priority first; otherwise the lowest priority. */
-    private static ChannelRuntime selectDefault(Iterable<ChannelRuntime> channels) {
+    static ChannelRuntime selectDefault(Iterable<ChannelRuntime> channels) {
         ChannelRuntime marked = null;
         ChannelRuntime fallback = null;
         for (ChannelRuntime channel : channels) {

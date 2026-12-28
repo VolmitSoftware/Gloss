@@ -1,0 +1,6 @@
+[
+{"given":[1.0,1.0,1.0,0.0,0.0,0.0,1.0],"shown":{"scaleX":1.0,"scaleY":1.0,"scaleZ":1.0,"rotationXDegrees":0.0,"rotationYDegrees":0.0,"rotationZDegrees":0.0,"opacity":1.0}},
+{"given":[-1.0,20.0,0.5,370.0,-30.0,720.0,1.5],"shown":{"scaleX":0.0,"scaleY":16.0,"scaleZ":0.5,"rotationXDegrees":10.0,"rotationYDegrees":330.0,"rotationZDegrees":0.0,"opacity":1.0}},
+{"given":["NaN","Infinity",16.0,"NaN",-360.0,359.5,"NaN"],"shown":{"scaleX":1.0,"scaleY":1.0,"scaleZ":16.0,"rotationXDegrees":0.0,"rotationYDegrees":-0.0,"rotationZDegrees":359.5,"opacity":1.0}},
+{"given":[0.0,0.0,0.0,-725.0,1.0,2.0,-0.2],"shown":{"scaleX":0.0,"scaleY":0.0,"scaleZ":0.0,"rotationXDegrees":355.0,"rotationYDegrees":1.0,"rotationZDegrees":2.0,"opacity":0.0}}
+]

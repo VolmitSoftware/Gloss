@@ -25,9 +25,9 @@ class IndicatorAdmissionTest {
 
     @Test
     void configuredCeilingCanGrowAndShrinkWithoutArithmeticOverflow() {
-        assertEquals(30000, DamageIndicatorsService.liveLimit(1000, 30000, 40000));
-        assertEquals(10, DamageIndicatorsService.liveLimit(1000, 30000, 10));
-        assertEquals(1048576, DamageIndicatorsService.liveLimit(Integer.MAX_VALUE, Long.MAX_VALUE, 1048576));
+        assertEquals(30000, IndicatorGates.liveLimit(1000, 30000, 40000));
+        assertEquals(10, IndicatorGates.liveLimit(1000, 30000, 10));
+        assertEquals(1048576, IndicatorGates.liveLimit(Integer.MAX_VALUE, Long.MAX_VALUE, 1048576));
     }
 
     @Test
@@ -59,7 +59,7 @@ class IndicatorAdmissionTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("limits")
     void liveLimitBoundsTheFleet(String label, int rate, long lifetime, int expected) {
-        assertEquals(expected, DamageIndicatorsService.liveLimit(rate, lifetime, 2048), label);
+        assertEquals(expected, IndicatorGates.liveLimit(rate, lifetime, 2048), label);
     }
 
     @Test

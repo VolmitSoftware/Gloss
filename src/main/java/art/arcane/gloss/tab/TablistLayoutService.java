@@ -2,12 +2,10 @@ package art.arcane.gloss.tab;
 
 import art.arcane.gloss.condition.BoundedConditionErrorCallback;
 import art.arcane.gloss.expr.ExprScope;
-import art.arcane.gloss.expr.ExprEvaluator;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -170,59 +168,38 @@ public final class TablistLayoutService {
                                  List<Player> players, ScopeFactory scopes, BoundedConditionErrorCallback errors,
                                  List<SlotEntry> entries) {
         List<TablistLayoutRuntime.Cell> cells = section.cells();
-        List<ListedPlayer> listed = new ArrayList<>(players.size());
+        List<TablistSectionFill.Listed<ListedPlayer>> listed = new ArrayList<>(players.size());
         for (Player subject : players) {
             Subject captured = renderers.subjects().apply(viewer, subject);
             if (captured == null || !captured.visible() || (captured.npc() && !section.source().includeNpcs())) {
                 continue;
             }
             ExprScope scope = scopes.scope(viewer, subject);
-            if (!section.filter().matches(scope, errors)) {
+            List<Object> keys = section.sortKeys(scope, errors);
+            if (keys == null) {
                 continue;
             }
-            List<Object> keys = new ArrayList<>(section.sort().size());
-            for (TablistLayoutRuntime.SortKey key : section.sort()) {
-                keys.add(key.number() ? ExprEvaluator.number(key.expression(), scope)
-                    : ExprEvaluator.string(key.expression(), scope));
-            }
-            listed.add(new ListedPlayer(subject, captured, renderers.order().applyAsInt(viewer, subject), keys));
+            listed.add(new TablistSectionFill.Listed<>(new ListedPlayer(subject, captured), captured.name(),
+                subject.getUniqueId(), renderers.order().applyAsInt(viewer, subject), keys));
         }
-        listed.sort((left, right) -> compare(left, right, section.sort()));
-        boolean counts = section.source().countsOverflow();
         int capacity = cells.size();
-        int shown = counts && listed.size() > capacity ? capacity - 1 : Math.min(capacity, listed.size());
+        TablistSectionFill<ListedPlayer> fill = TablistSectionFill.of(listed, section.sort(), capacity,
+            section.source().countsOverflow());
+        int shown = fill.shown().size();
         for (int cell = 0; cell < capacity; cell++) {
             TablistLayoutRuntime.Cell target = cells.get(cell);
             if (cell < shown) {
-                ListedPlayer listedPlayer = listed.get(cell);
+                ListedPlayer listedPlayer = fill.shown().get(cell).value();
                 String skin = section.source().skin() == null ? listedPlayer.subject().name() : section.source().skin();
                 entries.set(target.index(), entry(target,
                     renderers.names().render(viewer, listedPlayer.player(), section.source().format()), skin,
                     listedPlayer.subject().ping(), section.source().hat(), skin(runtime, skin)));
-            } else if (counts && listed.size() > capacity && cell == capacity - 1) {
-                entries.set(target.index(), entry(target, render(viewer, section.source().overflowFormat()
-                    .replace("{count}", Integer.toString(listed.size() - shown))), null, 0, false, null));
+            } else if (fill.hidden() > 0 && cell == capacity - 1) {
+                entries.set(target.index(), entry(target, render(viewer, section.source().overflowText(fill.hidden())), null, 0, false, null));
             } else {
                 entries.set(target.index(), entry(target, "", null, 0, false, null));
             }
         }
-    }
-
-    private static int compare(ListedPlayer left, ListedPlayer right, List<TablistLayoutRuntime.SortKey> keys) {
-        for (int index = 0; index < keys.size(); index++) {
-            TablistLayoutRuntime.SortKey key = keys.get(index);
-            int compared = key.number() ? Double.compare((Double) left.keys().get(index), (Double) right.keys().get(index))
-                : ((String) left.keys().get(index)).compareTo((String) right.keys().get(index));
-            if (compared != 0) {
-                return key.descending() ? -compared : compared;
-            }
-        }
-        int order = keys.isEmpty() ? Integer.compare(right.order(), left.order()) : 0;
-        if (order != 0) {
-            return order;
-        }
-        int name = String.CASE_INSENSITIVE_ORDER.compare(left.subject().name(), right.subject().name());
-        return name == 0 ? left.player().getUniqueId().compareTo(right.player().getUniqueId()) : name;
     }
 
     private TablistLayoutDefinition.Skin skin(TablistLayoutRuntime runtime, String name) {
@@ -274,7 +251,7 @@ public final class TablistLayoutService {
     public record Subject(String name, int ping, boolean visible, boolean npc) {
     }
 
-    private record ListedPlayer(Player player, Subject subject, int order, List<Object> keys) {
+    private record ListedPlayer(Player player, Subject subject) {
     }
 
     private static final class ViewerLayout {

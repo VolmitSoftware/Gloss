@@ -1,14 +1,12 @@
 package art.arcane.gloss.editor;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 /**
  * Editor token scopes, in the order they are shown. Publishing is split by the editor's six library groups
  * plus images; {@link #PUBLISH_COMMANDS} is never a default.
  */
-public enum EditorScope {
+public enum EditorScope implements art.arcane.volmlib.util.editor.service.EditorScope {
   READ("read", "See documents and images"),
   HISTORY("history", "See stored versions"),
   PUBLISH_SCREENS("publish:screens", "Publish menus and screens"),
@@ -21,11 +19,6 @@ public enum EditorScope {
   /** Documents that run console commands, which amounts to console access. Pairing it needs gloss.editor.commands. */
   PUBLISH_COMMANDS("publish:commands", "Publish documents that run console commands");
 
-  /** What {@code /gloss editor pair} grants unless {@code scopes=} narrows it. */
-  public static final List<EditorScope> DEFAULT_PAIRING = Arrays.stream(values())
-      .filter((EditorScope scope) -> scope != PUBLISH_COMMANDS)
-      .toList();
-
   private final String wireName;
   private final String words;
 
@@ -34,32 +27,19 @@ public enum EditorScope {
     this.words = words;
   }
 
+  @Override
   public String wireName() {
     return wireName;
   }
 
-  /** The scope in plain words, as the pairing card shows it. */
+  @Override
   public String words() {
     return words;
   }
 
-  public static Optional<EditorScope> parse(String wireName) {
-    for (EditorScope scope : values()) {
-      if (scope.wireName.equals(wireName)) {
-        return Optional.of(scope);
-      }
-    }
-    return Optional.empty();
-  }
-
-  /** Every scope name, for refusals and completion. */
-  public static List<String> names() {
-    return Arrays.stream(values()).map(EditorScope::wireName).toList();
-  }
-
   /**
    * The scope that publishes a document kind, grouped as the editor's library groups them
-   * ({@code gloss-web/lib/config/kind_groups.dart}). Empty for a kind this build does not know.
+   * ({@code gloss-web/app/lib/config/kind_groups.dart}). Empty for a kind this build does not know.
    */
   public static Optional<EditorScope> forKind(String kind) {
     EditorScope scope = switch (kind) {

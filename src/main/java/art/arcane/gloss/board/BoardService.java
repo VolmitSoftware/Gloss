@@ -54,7 +54,7 @@ import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 
 public final class BoardService implements Listener, Explainable, RegistryOwner {
-    private static final int MAX_LINES = 15;
+    static final int MAX_LINES = 15;
     private static final int ANIMATION_REFRESH_INTERVAL_TICKS = 1;
     private static final int SELECTION_STRIPE_PERIOD_TICKS = 1;
     private static final long TICK_NANOS = 50_000_000L;

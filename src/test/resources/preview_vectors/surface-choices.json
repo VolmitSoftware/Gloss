@@ -1,0 +1,3 @@
+[
+{"colors":["pink","blue","red","green","yellow","purple","white"],"styles":["solid","segmented_6","segmented_10","segmented_12","segmented_20"],"triggers":["select","once","repeat"],"fadeInTicks":10,"stayTicks":40,"fadeOutTicks":10}
+]

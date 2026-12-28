@@ -365,9 +365,12 @@ public final class PreviewDocumentRegistry implements RegistryOwner {
     if (type != null && current.entityTypes().contains(type)) {
       return true;
     }
-    return current.inventoryHolderFallback()
-        && entity instanceof InventoryHolder
-        && (entity instanceof Minecart || entity instanceof ChestBoat);
+    return current.inventoryHolderFallback() && isBoundedHolder(entity);
+  }
+
+  /** The entities a document for any inventory holder takes: carts and boats, never a player or a villager. */
+  static boolean isBoundedHolder(Entity entity) {
+    return entity instanceof InventoryHolder && (entity instanceof Minecart || entity instanceof ChestBoat);
   }
 
   /** The base names of every loaded document, i.e. the file names without {@code .json}. */
@@ -433,9 +436,7 @@ public final class PreviewDocumentRegistry implements RegistryOwner {
         return grade;
       }
     }
-    boolean fallback = SPECIAL_ANY_INVENTORY_HOLDER.equals(document.special())
-        && entity instanceof InventoryHolder
-        && (entity instanceof Minecart || entity instanceof ChestBoat);
+    boolean fallback = SPECIAL_ANY_INVENTORY_HOLDER.equals(document.special()) && isBoundedHolder(entity);
     return fallback ? GRADE_FALLBACK : GRADE_NONE;
   }
 

@@ -1,7 +1,6 @@
 package art.arcane.gloss.editor.sync;
 
 import art.arcane.gloss.Gloss;
-import art.arcane.gloss.config.action.CommandActions;
 import art.arcane.gloss.editor.EditorScope;
 import art.arcane.gloss.history.HistoryEntry;
 import art.arcane.gloss.history.HistoryService;
@@ -27,6 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.IntSupplier;
@@ -60,12 +60,16 @@ public final class EditorWorkspace {
     }
   }
 
-  /** One document's catalog row. {@code revision} is null for kinds without one. */
+  /** One document's catalog row. {@code revision} is null for kinds without one; {@code commands}: publishing it needs {@code publish:commands}. */
   public record DocumentRow(String kind, String id, String path, String hash, int size, Long revision, String name,
                             boolean commands) {
     public String folder() {
       int slash = id.lastIndexOf('/');
       return slash < 0 ? "" : id.substring(0, slash);
+    }
+
+    DocumentRow marked(boolean needed) {
+      return needed == commands ? this : new DocumentRow(kind, id, path, hash, size, revision, name, needed);
     }
 
     public JsonObject json() {
@@ -188,6 +192,26 @@ public final class EditorWorkspace {
     }
   }
 
+  /** A publish nobody without {@code publish:commands} may make; nothing was written. */
+  public static final class CommandsRefused extends Exception {
+    private final EditorCommandDocuments.Needed needed;
+
+    CommandsRefused(EditorCommandDocuments.Needed needed) {
+      super(String.join(", ", needed.documents()));
+      this.needed = needed;
+    }
+
+    /** The documents that need the scope, by kind and id. */
+    public List<String> documents() {
+      return List.copyOf(needed.documents());
+    }
+
+    /** Those of them that only give a value to a console command, with the document of that command. */
+    public SortedMap<String, String> readBy() {
+      return needed.readBy();
+    }
+  }
+
   /** The workspace as a publish judges it: the readable files as one project, and the files it could not read. */
   private record Current(EditorSyncProject project, Set<String> unreadable, Set<String> unreadableImages) {
   }
@@ -203,6 +227,7 @@ public final class EditorWorkspace {
   private final HistoryReader history;
   private final IntSupplier maximumBytes;
   private final EditorSyncPublicationValidator validator = new EditorSyncPublicationValidator();
+  private final EditorCommandDocuments commandDocuments = new EditorCommandDocuments();
   private volatile View view = new View(List.of(), Map.of(), List.of(), Map.of(), "", "");
   private volatile JsonObject meta;
   private volatile JsonObject notes = new JsonObject();
@@ -270,6 +295,11 @@ public final class EditorWorkspace {
     }
   }
 
+  /** The most bytes the workspace's images may take. */
+  public int maximumBytes() {
+    return maximumBytes.getAsInt();
+  }
+
   /** The catalog as last read. */
   public View view() {
     return view;
@@ -333,13 +363,15 @@ public final class EditorWorkspace {
     List<DocumentRow> rows = new ArrayList<>();
     Map<String, String> bodies = new TreeMap<>();
     List<DocumentRow> changed = new ArrayList<>();
+    EditorCommandDocuments.Needed needed = commandDocuments.needed(listing.documents());
     for (EditorSyncDocuments.Entry entry : listing.documents()) {
       String key = EditorSyncChangesetMerger.key(entry.kind(), entry.id());
       DocumentRow old = previous.remove(key);
-      DocumentRow row = old != null && old.hash().equals(entry.baseRevision()) ? old : row(entry, listing.paths().get(key));
+      DocumentRow row = (old != null && old.hash().equals(entry.baseRevision()) ? old : row(entry, listing.paths().get(key)))
+          .marked(needed.contains(entry.kind(), entry.id()));
       rows.add(row);
       bodies.put(key, entry.json());
-      if (old == null || !old.hash().equals(row.hash())) {
+      if (old == null || !old.hash().equals(row.hash()) || old.commands() != row.commands()) {
         changed.add(row);
       }
     }
@@ -470,9 +502,11 @@ public final class EditorWorkspace {
 
   /**
    * Merges, validates and writes a publish, then reads the files again. {@code blobs} holds the bytes of the image
-   * puts by hash. Never throws for a refused or failed publish; the outcome says {@code rejected} with why.
+   * puts by hash; {@code commands} allows documents that run commands. For any other refusal or failure the outcome
+   * says {@code rejected} with why.
    */
-  public synchronized Outcome publish(String changeId, EditorSyncChangeset changeset, Map<String, byte[]> blobs) {
+  public synchronized Outcome publish(String changeId, EditorSyncChangeset changeset, Map<String, byte[]> blobs,
+                                      boolean commands) throws CommandsRefused {
     int maximum = internalBytes();
     Current current;
     EditorSyncChangesetMerger.Merged merged;
@@ -504,6 +538,12 @@ public final class EditorWorkspace {
       String status = conflicts.isEmpty() ? "applied" : "conflict";
       return settled(status, message(0, conflicts, merged.restored()), conflicts, changeset, merged.restored(),
           Delta.none());
+    }
+    if (!commands) {
+      EditorCommandDocuments.Needed needed = commandDocuments.changed(current.project(), validated);
+      if (!needed.documents().isEmpty()) {
+        throw new CommandsRefused(needed);
+      }
     }
     try {
       applier.apply(changeId, current.project(), validated, () -> current(maximum).project());
@@ -674,23 +714,8 @@ public final class EditorWorkspace {
   }
 
   private static DocumentRow row(EditorSyncDocuments.Entry entry, String path) {
-    boolean commands;
-    try {
-      commands = runsCommands(entry.kind(), JsonParser.parseString(entry.json()));
-    } catch (RuntimeException unreadable) {
-      commands = false;
-    }
     return new DocumentRow(entry.kind(), entry.id(), path == null ? "" : path, entry.baseRevision(),
-        entry.json().getBytes(StandardCharsets.UTF_8).length, entry.revision(), name(entry.id(), entry.json()), commands);
-  }
-
-  /**
-   * True when publishing this document needs {@code publish:commands}: an action runs a command as the console, or
-   * the document is a behavior with any command action, since its triggers run it as whoever fires them.
-   */
-  public static boolean runsCommands(String kind, JsonElement element) {
-    return CommandActions.any(element, EditorSyncDocumentKind.BEHAVIOR.wireName().equals(kind)
-        ? CommandActions::isCommand : CommandActions::runsAsServer);
+        entry.json().getBytes(StandardCharsets.UTF_8).length, entry.revision(), name(entry.id(), entry.json()), false);
   }
 
   private static String string(JsonObject object, String field) {

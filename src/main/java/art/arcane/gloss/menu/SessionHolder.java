@@ -328,24 +328,14 @@ class SessionHolder {
     MenuSession current = session;
     if (current == null || !current.isRendered()) return null;
 
-    ClickableComponent<?> nearest = null;
-    double nearestDistance = Double.POSITIVE_INFINITY;
-    for (MenuComponent<?> component : current.getComponents()) {
-      if (!(component instanceof ClickableComponent<?> clickable)) {
-        continue;
-      }
-      OptionalDouble distance = clickable.intersectionDistance(
-          eyeLocation.toVector(),
-          eyeLocation.getDirection()
-      );
-      if (distance.isPresent() && distance.getAsDouble() < nearestDistance) {
-        nearest = clickable;
-        nearestDistance = distance.getAsDouble();
-      }
-    }
-
+    NearestHit<MenuComponent<?>> nearest = NearestHit.of(current.getComponents(),
+        component -> component instanceof ClickableComponent<?> clickable
+            ? clickable.intersectionDistance(eyeLocation.toVector(), eyeLocation.getDirection())
+            : OptionalDouble.empty(),
+        Double.POSITIVE_INFINITY);
     if (nearest == null) return null;
-    return new ClickSnapshot(current.getId(), current.getApiHandle(), nearest, nearestDistance);
+    return new ClickSnapshot(current.getId(), current.getApiHandle(), (ClickableComponent<?>) nearest.target(),
+        nearest.distance());
   }
 
   void onPreview(Consumer<@Nullable ContainerPreview> action) {

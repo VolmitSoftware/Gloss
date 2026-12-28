@@ -27,6 +27,7 @@ public record SurfaceDoc(int schemaVersion, long revision, SurfaceKind surface, 
     public static final int DEFAULT_FADE_IN_TICKS = 10;
     public static final int DEFAULT_STAY_TICKS = 40;
     public static final int DEFAULT_FADE_OUT_TICKS = 10;
+    public static final int DEFAULT_SHOW_TICKS = 100;
     public static final String DEFAULT_TRIGGER = "select";
     public static final List<String> TRIGGERS = List.of("select", "once", "repeat");
     public static final List<String> COLORS = List.of("pink", "blue", "red", "green", "yellow", "purple", "white");
@@ -154,6 +155,23 @@ public record SurfaceDoc(int schemaVersion, long revision, SurfaceKind surface, 
             return SurfacePriorities.of(priority);
         }
 
+        private int stay() {
+            return stayTicks == null ? DEFAULT_STAY_TICKS : stayTicks;
+        }
+
+        /** A title never repeats before its stay is over. */
+        int repeatEveryTicks() {
+            return repeatTicks == null ? stay() : Math.max(stay(), repeatTicks);
+        }
+
+        /** How long one showing holds its place in the queue. */
+        int showTicks(SurfaceKind surface) {
+            if (surface == SurfaceKind.TITLE) {
+                return Math.max(1, fadeInTicks + stayTicks + fadeOutTicks);
+            }
+            return ttlTicks == null ? DEFAULT_SHOW_TICKS : ttlTicks;
+        }
+
         Presentation forKind(SurfaceKind surface, String owner) {
             if (surface != SurfaceKind.BOSSBAR && !flags.isEmpty()) {
                 throw new IllegalArgumentException(owner + " flags are only supported by bossbar surfaces");
@@ -187,14 +205,10 @@ public record SurfaceDoc(int schemaVersion, long revision, SurfaceKind surface, 
                 throw new IllegalArgumentException(owner + " requires a title for a title surface");
             }
             String resolvedTrigger = trigger == null ? DEFAULT_TRIGGER : trigger;
-            int stay = stayTicks == null ? DEFAULT_STAY_TICKS : stayTicks;
-            Integer resolvedRepeat = repeatTicks;
-            if (resolvedTrigger.equals("repeat")) {
-                resolvedRepeat = Integer.valueOf(Math.max(stay, repeatTicks == null ? stay : repeatTicks.intValue()));
-            }
+            Integer resolvedRepeat = resolvedTrigger.equals("repeat") ? Integer.valueOf(repeatEveryTicks()) : repeatTicks;
             return new Presentation(null, slots, title, subtitle == null ? "" : subtitle, null, null, null,
                 SurfacePriorities.name(priority), ttlTicks,
-                fadeInTicks == null ? DEFAULT_FADE_IN_TICKS : fadeInTicks, Integer.valueOf(stay),
+                fadeInTicks == null ? DEFAULT_FADE_IN_TICKS : fadeInTicks, Integer.valueOf(stay()),
                 fadeOutTicks == null ? DEFAULT_FADE_OUT_TICKS : fadeOutTicks, resolvedTrigger, resolvedRepeat);
         }
 

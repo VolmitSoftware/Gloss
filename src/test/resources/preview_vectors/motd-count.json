@@ -1,0 +1,14 @@
+[
+{"mode":"inherit","value":5,"original":12,"count":12},
+{"mode":"inherit","value":-20,"original":12,"count":12},
+{"mode":"inherit","value":-20,"original":-1,"count":0},
+{"mode":"inherit","value":2147483647,"original":12,"count":12},
+{"mode":"fixed","value":5,"original":12,"count":5},
+{"mode":"fixed","value":-20,"original":12,"count":0},
+{"mode":"fixed","value":-20,"original":-1,"count":0},
+{"mode":"fixed","value":2147483647,"original":12,"count":2147483647},
+{"mode":"offset","value":5,"original":12,"count":17},
+{"mode":"offset","value":-20,"original":12,"count":0},
+{"mode":"offset","value":-20,"original":-1,"count":0},
+{"mode":"offset","value":2147483647,"original":12,"count":2147483647}
+]

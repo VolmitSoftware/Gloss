@@ -1,6 +1,6 @@
 package art.arcane.gloss.command;
 
-import art.arcane.gloss.editor.EditorPermissions;
+import art.arcane.gloss.editor.GlossEditor;
 import org.bukkit.command.CommandSender;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ class GlossEditorCompletionPermissionTest {
   @Test
   void offersTheEditorTreeWithThePairPermission() {
     GlossCommandService commands = new GlossCommandService(null);
-    CommandSender sender = sender(Set.of(BASE_PERMISSION, EditorPermissions.PAIR));
+    CommandSender sender = sender(Set.of(BASE_PERMISSION, GlossEditor.PAIR));
 
     assertTrue(commands.tabComplete(sender, "gloss", new String[]{""}).contains("editor"));
     assertTrue(commands.tabComplete(sender, "gloss", new String[]{"editor", ""}).containsAll(

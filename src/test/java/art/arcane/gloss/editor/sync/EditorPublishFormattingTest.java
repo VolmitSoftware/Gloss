@@ -10,7 +10,6 @@ import com.google.gson.JsonPrimitive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -82,7 +81,7 @@ class EditorPublishFormattingTest {
   Path data;
 
   @Test
-  void aHologramEditKeepsEveryUntouchedByte() throws IOException {
+  void aHologramEditKeepsEveryUntouchedByte() throws Exception {
     Path file = write("holograms/spawn.json", HOLOGRAM);
     JsonObject edited = JsonParser.parseString(HOLOGRAM).getAsJsonObject();
     edited.getAsJsonArray("lines").set(0, new JsonPrimitive("Changed"));
@@ -94,7 +93,7 @@ class EditorPublishFormattingTest {
   }
 
   @Test
-  void aChangedNumberKeepsTheSpellingItReplaces() throws IOException {
+  void aChangedNumberKeepsTheSpellingItReplaces() throws Exception {
     Path file = write("holograms/spawn.json", HOLOGRAM);
     JsonObject edited = JsonParser.parseString(HOLOGRAM).getAsJsonObject();
     JsonObject style = edited.getAsJsonObject("style");
@@ -112,7 +111,7 @@ class EditorPublishFormattingTest {
   }
 
   @Test
-  void aMenuEditKeepsEveryUntouchedByte() throws IOException {
+  void aMenuEditKeepsEveryUntouchedByte() throws Exception {
     Path file = write("menus/shop.json", MENU);
     JsonObject edited = JsonParser.parseString(MENU).getAsJsonObject();
     edited.getAsJsonArray("components").get(0).getAsJsonObject().getAsJsonObject("data")
@@ -124,7 +123,7 @@ class EditorPublishFormattingTest {
   }
 
   @Test
-  void aPanelEditKeepsEveryUntouchedByte() throws IOException {
+  void aPanelEditKeepsEveryUntouchedByte() throws Exception {
     write("menus/shop.json", MENU);
     PanelDefinition panel = PanelDefinition.create("lobby", "shop", new PanelTransform("minecraft:overworld",
         UUID.fromString("00000000-0000-0000-0000-000000000001"), 30.0D, 1000.0D, -0.0D, 0.0D, 0.0D, 0.0D, 1.5D));
@@ -145,18 +144,18 @@ class EditorPublishFormattingTest {
         Files.readString(file));
   }
 
-  private Path write(String relative, String text) throws IOException {
+  private Path write(String relative, String text) throws Exception {
     Path file = data.resolve(relative);
     Files.createDirectories(file.getParent());
     Files.writeString(file, text, StandardCharsets.UTF_8);
     return file;
   }
 
-  private void publish(String kind, String id, String base, String json) {
+  private void publish(String kind, String id, String base, String json) throws Exception {
     EditorWorkspace workspace = EditorWorkspaceFixtures.detached(data, 8 * MIB);
     EditorWorkspace.Outcome outcome = workspace.publish("chg_format", new EditorSyncChangeset(List.of(
         new EditorSyncChangeset.DocumentChange(false, kind, id, EditorSyncDocuments.contentRevision(base), json)),
-        List.of()), Map.of());
+        List.of()), Map.of(), true);
     assertEquals("applied", outcome.status(), outcome.message());
   }
 

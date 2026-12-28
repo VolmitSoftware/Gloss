@@ -1,10 +1,8 @@
 package art.arcane.gloss.command;
 
 import art.arcane.gloss.Gloss;
-import art.arcane.gloss.editor.EditorLink;
-import art.arcane.gloss.editor.EditorPermissions;
 import art.arcane.gloss.editor.EditorScope;
-import art.arcane.gloss.editor.EditorService;
+import art.arcane.gloss.editor.GlossEditor;
 import art.arcane.gloss.locale.GlossLocalization;
 import art.arcane.gloss.locale.GlossMessages;
 import art.arcane.volmlib.util.collection.KList;
@@ -14,18 +12,21 @@ import art.arcane.volmlib.util.director.annotations.Param;
 import art.arcane.volmlib.util.director.exceptions.DirectorParsingException;
 import art.arcane.volmlib.util.director.help.DirectorMiniMenu;
 import art.arcane.volmlib.util.editor.EditorTokens;
+import art.arcane.volmlib.util.editor.service.EditorContext;
+import art.arcane.volmlib.util.editor.service.EditorGrants;
+import art.arcane.volmlib.util.editor.service.EditorScopes;
+import art.arcane.volmlib.util.editor.service.EditorService;
 import art.arcane.volmlib.util.localization.MessageArgs;
 import art.arcane.volmlib.util.localization.TextKey;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
-import java.time.Duration;
+import java.net.InetSocketAddress;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * {@code /gloss editor pair|status|tokens|revoke}: pairing links for the web editor, the same commands and keyed
@@ -34,6 +35,7 @@ import java.util.UUID;
 @Director(name = "editor", description = "Pair the web editor with this server", descriptionKey = "command.help.editor")
 public final class CommandGlossEditor {
   private static final String TOKENS_COMMAND = "/gloss editor tokens";
+  private static final EditorGrants<EditorScope> GRANTS = new EditorGrants<>(GlossEditor.SPEC);
 
   private final Gloss plugin;
 
@@ -53,47 +55,42 @@ public final class CommandGlossEditor {
       @Param(name = "expires", defaultValue = "", description = "Lifetime without use, such as 7d, 12h or 30m",
           descriptionKey = "command.help.arg.editor_expires") String expires,
       @Param(name = "sender", contextual = true) CommandSender sender) {
-    EditorService editor = running(sender);
+    EditorService<EditorScope> editor = running(sender);
     if (editor == null) {
       return;
     }
+    Optional<Player> player = sender instanceof Player online ? Optional.of(online) : Optional.empty();
     EditorTokens.Grant<EditorScope> grant;
+    EditorService.Link<EditorScope> link;
     try {
-      grant = grant(sender instanceof Player player ? Optional.of(player.getUniqueId()) : Optional.empty(),
-          sender.hasPermission(EditorPermissions.COMMANDS) || !(sender instanceof Player), label, scopes, folders,
-          expires, editor.settings().tokenDays());
-    } catch (IllegalArgumentException invalid) {
-      send(sender, GlossMessages.EDITOR_FAILED, MessageArgs.builder().untrusted("reason", invalid.getMessage()).build());
-      return;
-    }
-    EditorService.PairingLink link;
-    try {
-      link = editor.pair(grant);
-    } catch (IOException failure) {
-      send(sender, GlossMessages.EDITOR_FAILED, MessageArgs.builder().untrusted("reason", failure.getMessage()).build());
+      grant = GRANTS.grant(player.map(Player::getUniqueId), player.isEmpty() || sender.hasPermission(GlossEditor.COMMANDS),
+          GlossEditor.COMMANDS, new EditorGrants.Options(label, scopes, folders, expires), editor.settings().tokenDays());
+      link = editor.pair(grant, player.map(CommandGlossEditor::nearby).orElse(false));
+    } catch (IllegalArgumentException | IOException refused) {
+      send(sender, GlossMessages.EDITOR_FAILED, MessageArgs.builder().untrusted("reason", refused.getMessage()).build());
       return;
     }
     long minutes = EditorTokens.PAIRING_LIFETIME.toMinutes();
     String token = link.pairing().tokenId();
-    if (!(sender instanceof Player)) {
+    if (player.isEmpty()) {
       send(sender, GlossMessages.EDITOR_LINK_CONSOLE, MessageArgs.builder().untrusted("minutes", minutes)
-          .untrusted("url", link.link()).build());
+          .untrusted("url", link.url()).build());
       send(sender, GlossMessages.EDITOR_LINK_DETAILS, MessageArgs.builder()
-          .untrusted("scopes", String.join(" ", grant.scopes().stream().map(EditorScope::wireName).toList()))
+          .untrusted("scopes", String.join(", ", EditorScopes.wireNames(grant.scopes())))
           .untrusted("folders", grant.folders().isEmpty() ? text(GlossMessages.EDITOR_ALL_FOLDERS, MessageArgs.empty())
               : text(GlossMessages.EDITOR_SOME_FOLDERS, MessageArgs.builder()
-                  .untrusted("folders", String.join(",", grant.folders())).build()))
-          .untrusted("lifetime", describe(grant.lifetime()))
+                  .untrusted("folders", String.join(", ", grant.folders())).build()))
+          .untrusted("lifetime", EditorGrants.describe(grant.lifetime()))
           .untrusted("token", token).build());
       return;
     }
     DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
     String ready = text(GlossMessages.EDITOR_LINK_READY, MessageArgs.builder().untrusted("minutes", minutes).build());
     String line = "<dark_gray>[<light_purple>Gloss</light_purple>]:</dark_gray> <green>" + DirectorMiniMenu.escapeText(ready)
-        + "</green> " + button("open_url", link.link(), text(GlossMessages.EDITOR_OPEN_HOVER, MessageArgs.empty()),
+        + "</green> " + button("open_url", link.url(), text(GlossMessages.EDITOR_OPEN_HOVER, MessageArgs.empty()),
         "<gradient:" + theme.primaryLeft() + ":" + theme.primaryRight() + ">[" + escape(GlossMessages.EDITOR_OPEN_LABEL)
             + "]</gradient>")
-        + " " + button("copy_to_clipboard", link.link(), text(GlossMessages.EDITOR_COPY_HOVER, MessageArgs.empty()),
+        + " " + button("copy_to_clipboard", link.url(), text(GlossMessages.EDITOR_COPY_HOVER, MessageArgs.empty()),
         "<" + theme.muted() + ">[" + escape(GlossMessages.EDITOR_COPY_LABEL) + "]</" + theme.muted() + ">")
         + " " + button("suggest_command", "/gloss editor revoke " + token,
         text(GlossMessages.EDITOR_REVOKE_HOVER, MessageArgs.empty()),
@@ -104,7 +101,7 @@ public final class CommandGlossEditor {
   @Director(name = "status", description = "Show the editor listener, relay and fingerprint",
       descriptionKey = "command.help.editor.status")
   public void status(@Param(name = "sender", contextual = true) CommandSender sender) {
-    EditorService editor = running(sender);
+    EditorService<EditorScope> editor = running(sender);
     if (editor == null) {
       return;
     }
@@ -127,11 +124,12 @@ public final class CommandGlossEditor {
       @Param(name = "page", defaultValue = "1", description = "One-based list page",
           descriptionKey = "command.help.arg.list_page") int page,
       @Param(name = "sender", contextual = true) CommandSender sender) {
-    EditorService editor = running(sender);
-    if (editor == null || editor.api().isEmpty()) {
+    EditorService<EditorScope> editor = running(sender);
+    Optional<EditorContext<EditorScope>> context = editor == null ? Optional.empty() : editor.context();
+    if (context.isEmpty()) {
       return;
     }
-    List<EditorTokens.Token<EditorScope>> tokens = editor.api().get().parts().tokens().list();
+    List<EditorTokens.Token<EditorScope>> tokens = context.get().tokens().list();
     if (tokens.isEmpty()) {
       send(sender, GlossMessages.EDITOR_TOKENS_EMPTY, MessageArgs.empty());
       return;
@@ -139,14 +137,7 @@ public final class CommandGlossEditor {
     DirectorMiniMenu.Theme theme = GlossCommandService.menuTheme();
     List<String> entries = new ArrayList<>();
     for (EditorTokens.Token<EditorScope> token : tokens) {
-      String details = (token.label().isEmpty() ? "" : "\"" + token.label() + "\" | ")
-          + String.join(" ", token.scopes().stream().map(EditorScope::wireName).toList())
-          + (token.folders().isEmpty() ? "" : " | folders " + String.join(",", token.folders()))
-          + " | expires " + token.expires()
-          + " | last used " + token.lastUsed().map(Object::toString).orElse("never")
-          + token.client().map((String client) -> " | " + client).orElse("")
-          + " | streams " + editor.api().get().parts().events().open(token.id());
-      entries.add(GlossCommandPager.entry(token.id(), details, theme));
+      entries.add(GlossCommandPager.entry(token.id(), GRANTS.describe(token, context.get().streams().open(token.id())), theme));
     }
     DirectorMiniMenu.deliver(sender, GlossCommandPager.menu(TOKENS_COMMAND + " · " + tokens.size(), entries, page,
         TOKENS_COMMAND, theme));
@@ -157,7 +148,7 @@ public final class CommandGlossEditor {
       @Param(name = "token", description = "Token id, or all", descriptionKey = "command.help.arg.editor_token",
           customHandler = TokenHandler.class) String token,
       @Param(name = "sender", contextual = true) CommandSender sender) {
-    EditorService editor = running(sender);
+    EditorService<EditorScope> editor = running(sender);
     if (editor == null) {
       return;
     }
@@ -177,74 +168,25 @@ public final class CommandGlossEditor {
     }
   }
 
-  /** Reads the pairing options; a blank option keeps its default. */
-  static EditorTokens.Grant<EditorScope> grant(Optional<UUID> admin, boolean mayRunCommands, String label, String scopes,
-                                  String folders, String expires, int tokenDays) {
-    List<EditorScope> granted = EditorScope.DEFAULT_PAIRING;
-    if (!scopes.isBlank()) {
-      List<EditorScope> parsed = new ArrayList<>();
-      for (String name : scopes.split(",")) {
-        if (name.isBlank()) {
-          continue;
-        }
-        EditorScope scope = EditorScope.parse(name.strip()).orElseThrow(() -> new IllegalArgumentException(
-            "Unknown scope " + name.strip() + "; scopes are " + String.join(", ", EditorScope.names())));
-        if (!parsed.contains(scope)) {
-          parsed.add(scope);
-        }
-      }
-      granted = List.copyOf(parsed);
-    }
-    if (granted.contains(EditorScope.PUBLISH_COMMANDS) && !mayRunCommands) {
-      throw new IllegalArgumentException("publish:commands lets the editor publish documents that run console "
-          + "commands; it needs " + EditorPermissions.COMMANDS + " or the console");
-    }
-    List<String> limited = Arrays.stream(folders.split(",")).map(String::strip)
-        .filter((String folder) -> !folder.isEmpty()).distinct().toList();
-    for (String folder : limited) {
-      if (!EditorLink.validFolder(folder)) {
-        throw new IllegalArgumentException("folders take folder names such as shop or shop/sub; " + folder
-            + " is not one");
-      }
-    }
-    Duration lifetime = expires.isBlank() ? Duration.ofDays(tokenDays) : duration(expires.strip());
-    return new EditorTokens.Grant<>(label.strip(), admin, granted, limited, lifetime);
+  /** The player sits at this computer, so a link may name its loopback address. */
+  private static boolean nearby(Player player) {
+    InetSocketAddress address = player.getAddress();
+    return address != null && address.getAddress() != null && address.getAddress().isLoopbackAddress();
   }
 
-  static Duration duration(String text) {
-    if (!text.matches("[1-9][0-9]{0,5}[dhm]")) {
-      throw new IllegalArgumentException("expires takes a number with d, h or m, such as 7d");
-    }
-    long amount = Long.parseLong(text.substring(0, text.length() - 1));
-    Duration duration = switch (text.charAt(text.length() - 1)) {
-      case 'd' -> Duration.ofDays(amount);
-      case 'h' -> Duration.ofHours(amount);
-      default -> Duration.ofMinutes(amount);
-    };
-    if (duration.compareTo(Duration.ofDays(365)) > 0) {
-      throw new IllegalArgumentException("expires is at most 365 days");
-    }
-    return duration;
-  }
-
-  static String describe(Duration lifetime) {
-    if (lifetime.toDays() > 0 && lifetime.equals(Duration.ofDays(lifetime.toDays()))) {
-      return lifetime.toDays() + "d";
-    }
-    if (lifetime.toHours() > 0 && lifetime.equals(Duration.ofHours(lifetime.toHours()))) {
-      return lifetime.toHours() + "h";
-    }
-    return lifetime.toMinutes() + "m";
-  }
-
-  private EditorService running(CommandSender sender) {
-    if (!sender.hasPermission(EditorPermissions.PAIR)) {
-      send(sender, GlossMessages.PERMISSION_DENIED, MessageArgs.builder().untrusted("permission", EditorPermissions.PAIR)
+  private EditorService<EditorScope> running(CommandSender sender) {
+    if (!sender.hasPermission(GlossEditor.PAIR)) {
+      send(sender, GlossMessages.PERMISSION_DENIED, MessageArgs.builder().untrusted("permission", GlossEditor.PAIR)
           .build());
       return null;
     }
-    EditorService editor = plugin.runtime().getEditorService();
-    if (editor == null || editor.api().isEmpty()) {
+    // Command blocks, RCON and functions pass every permission check.
+    if (!(sender instanceof Player || sender instanceof ConsoleCommandSender)) {
+      send(sender, GlossMessages.EDITOR_CONSOLE_OR_PLAYER, MessageArgs.empty());
+      return null;
+    }
+    EditorService<EditorScope> editor = plugin.runtime().getEditorService();
+    if (editor == null || editor.context().isEmpty()) {
       send(sender, GlossMessages.EDITOR_NOT_RUNNING, MessageArgs.empty());
       return null;
     }
@@ -277,7 +219,7 @@ public final class CommandGlossEditor {
     @Override
     public KList<String> getPossibilities() {
       KList<String> names = new KList<>();
-      names.addAll(EditorScope.names());
+      names.addAll(GlossEditor.SPEC.scopes().names());
       return names;
     }
 
@@ -297,16 +239,19 @@ public final class CommandGlossEditor {
     }
   }
 
-  /** Completes {@code revoke} with {@code all} and the token ids. */
+  /** Completes {@code revoke} with {@code all} and the ids of tokens and open links. */
   public static final class TokenHandler implements DirectorParameterHandler<String> {
     @Override
     public KList<String> getPossibilities() {
       KList<String> options = new KList<>();
       options.add("all");
       Gloss plugin = Gloss.instance;
-      if (plugin != null && plugin.runtime().getEditorService() != null && plugin.runtime().getEditorService().api().isPresent()) {
-        plugin.runtime().getEditorService().api().get().parts().tokens().list()
-            .forEach((EditorTokens.Token<EditorScope> token) -> options.add(token.id()));
+      EditorService<EditorScope> editor = plugin == null ? null : plugin.runtime().getEditorService();
+      if (editor != null) {
+        editor.context().ifPresent((EditorContext<EditorScope> context) -> {
+          context.tokens().list().forEach((EditorTokens.Token<EditorScope> token) -> options.add(token.id()));
+          context.tokens().openPairings().forEach((EditorTokens.Open<EditorScope> open) -> options.add(open.tokenId()));
+        });
       }
       return options;
     }

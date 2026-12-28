@@ -1,0 +1,4 @@
+[
+{"document":{"schemaVersion":1,"offset":[0,0,3],"components":[{"id":"tabs","offset":[1,2,3],"data":{"type":"tabs","var":"page","tabs":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}]}}]},"placed":[{"id":"tabs#0","offset":[0.0,2.0,3.0]},{"id":"tabs#1","offset":[1.0,2.0,3.0]},{"id":"tabs#2","offset":[2.0,2.0,3.0]}]},
+{"document":{"schemaVersion":1,"offset":[0,0,3],"components":[{"id":"tabs","offset":[0,0,0],"data":{"type":"tabs","var":"page","spacing":0.8,"tabs":[{"id":"a","label":"A"},{"id":"b","label":"B"}]}}]},"placed":[{"id":"tabs#0","offset":[-0.4000000059604645,0.0,0.0]},{"id":"tabs#1","offset":[0.4000000059604645,0.0,0.0]}]}
+]

@@ -67,7 +67,7 @@ public final class TooltipPane {
         }
         if (owner.currentIcon != null) {
             icon.move(aboveIcon(owner.currentIcon.createBoundingBox(anchor), icon.createBoundingBox(at),
-                ICON_GAP * session.getTransform().scale() + owner.currentIcon.frameMargin() + icon.frameMargin()));
+                gap(session.getTransform().scale(), owner.currentIcon.frameMargin(), icon.frameMargin())));
         }
         icon.spawn();
     }
@@ -75,6 +75,10 @@ public final class TooltipPane {
     /** Menu-local z grows away from the viewer, so a pane in front of its button has a negative z. */
     static Vector forward() {
         return new Vector(0D, 0D, -FORWARD_OFFSET);
+    }
+
+    static double gap(float scale, double ownerMargin, double paneMargin) {
+        return ICON_GAP * scale + ownerMargin + paneMargin;
     }
 
     static Vector aboveIcon(CollisionPlane ownerIcon, CollisionPlane pane, double gap) {

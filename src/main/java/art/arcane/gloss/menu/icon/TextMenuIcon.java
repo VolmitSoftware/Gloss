@@ -159,7 +159,7 @@ public class TextMenuIcon extends MenuIcon<TextIconData> {
     return boxMargin(data.box(), uiScale() * style.scaleY());
   }
 
-  static double boxMargin(HologramBox box, float scale) {
+  public static double boxMargin(HologramBox box, float scale) {
     return box.enabled() ? (box.padding() + box.borderWidth()) * 0.025F * scale : 0D;
   }
 

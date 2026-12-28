@@ -6,6 +6,7 @@ import art.arcane.gloss.condition.ConditionCompiler;
 import art.arcane.gloss.condition.ConditionSource;
 import art.arcane.gloss.condition.ShowCondition;
 import art.arcane.gloss.expr.Expr;
+import art.arcane.gloss.expr.ExprEvaluator;
 import art.arcane.gloss.expr.ExprParser;
 import art.arcane.gloss.expr.ExprScope;
 
@@ -128,6 +129,18 @@ public final class TablistLayoutRuntime {
     }
 
     public record Section(TablistLayoutDefinition.Section source, List<Cell> cells, CompiledCondition filter, List<SortKey> sort) {
+        /** What this section sorts a player by, null for one its filter leaves out. */
+        List<Object> sortKeys(ExprScope scope, BoundedConditionErrorCallback errors) {
+            if (!filter.matches(scope, errors)) {
+                return null;
+            }
+            List<Object> keys = new ArrayList<>(sort.size());
+            for (SortKey key : sort) {
+                keys.add(key.number() ? ExprEvaluator.number(key.expression(), scope)
+                    : ExprEvaluator.string(key.expression(), scope));
+            }
+            return keys;
+        }
     }
 
     public record SortKey(Expr expression, boolean number, boolean descending) {

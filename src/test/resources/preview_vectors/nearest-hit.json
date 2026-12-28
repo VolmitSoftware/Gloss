@@ -1,0 +1,8 @@
+[
+{"distances":[],"limit":8.0,"hit":null},
+{"distances":[null],"limit":8.0,"hit":null},
+{"distances":[3.0,2.0,2.0],"limit":8.0,"hit":1},
+{"distances":[null,9.0],"limit":8.0,"hit":null},
+{"distances":[4.0,8.0],"limit":8.0,"hit":0},
+{"distances":[8.01,null],"limit":8.0,"hit":null}
+]

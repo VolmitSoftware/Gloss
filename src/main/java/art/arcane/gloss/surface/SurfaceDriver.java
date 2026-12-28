@@ -154,21 +154,8 @@ public final class SurfaceDriver {
 
     private void applyBossBar(Player viewer, ExprScope scope, List<SurfaceRuntime> candidates, ViewerState state,
                               int defaultTtlTicks, BoundedConditionErrorCallback errors) {
-        Map<String, SurfaceRuntime> selected = new HashMap<>();
-        for (SurfaceRuntime candidate : candidates) {
-            if (!candidate.doc().automatic() || !candidate.selected(scope, errors)) {
-                continue;
-            }
-            String group = candidate.doc().group();
-            if (state.delivered.containsKey("bossbar:" + group)) {
-                continue;
-            }
-            SurfaceRuntime previous = selected.get(group);
-            if (previous == null || candidate.selectionPriority() > previous.selectionPriority()
-                || candidate.selectionPriority() == previous.selectionPriority() && candidate.id().compareTo(previous.id()) < 0) {
-                selected.put(group, candidate);
-            }
-        }
+        Map<String, SurfaceRuntime> selected = SurfaceRuntime.pickByGroup(candidates, scope, errors,
+            group -> state.delivered.containsKey("bossbar:" + group));
         Iterator<Map.Entry<String, String>> old = state.bossBars.entrySet().iterator();
         while (old.hasNext()) {
             Map.Entry<String, String> entry = old.next();
@@ -201,7 +188,7 @@ public final class SurfaceDriver {
         Optional<SurfaceRuntime> picked = SurfaceRuntime.pick(candidates, scope, errors);
         if (picked.isEmpty()) {
             state.selected.remove(SurfaceKind.TITLE);
-            state.lastTitleKey = null;
+            state.title.forget();
             return;
         }
         SurfaceRuntime runtime = picked.get();
@@ -213,10 +200,7 @@ public final class SurfaceDriver {
         ExprScope surfaceScope = new SurfaceScope(scope, runtime);
         SurfaceRuntime.SurfaceProfile profile = runtime.profile(surfaceScope, errors);
         SurfaceDoc.Presentation presentation = profile.presentation();
-        int stayTicks = presentation.stayTicks() == null ? SurfaceDoc.DEFAULT_STAY_TICKS : presentation.stayTicks();
-        int repeatTicks = presentation.repeatTicks() == null ? stayTicks
-            : Math.max(stayTicks, presentation.repeatTicks());
-        if (!state.armTitle(runtime.id(), profile.id(), presentation.trigger(), repeatTicks, nowTicks)) {
+        if (!state.title.arm(runtime.id(), profile.id(), presentation.trigger(), presentation.repeatEveryTicks(), nowTicks)) {
             return;
         }
         submit(viewer, runtime, scope, nowTicks, errors);
@@ -232,16 +216,13 @@ public final class SurfaceDriver {
         ExprScope surfaceScope = new SurfaceScope(scope, runtime);
         SurfaceRuntime.SurfaceProfile profile = runtime.profile(surfaceScope, errors);
         SurfaceDoc.Presentation presentation = profile.presentation();
-        int duration = runtime.kind() == SurfaceKind.TITLE
-            ? Math.max(1, presentation.fadeInTicks() + presentation.stayTicks() + presentation.fadeOutTicks())
-            : presentation.ttlTicks() == null ? 100 : presentation.ttlTicks();
         Emission emission = new Emission(runtime.id(), runtime.kind(), runtime.doc().group(), profile.priorityValue(),
             render(viewer, presentation.text(), surfaceScope), render(viewer, presentation.title(), surfaceScope),
             render(viewer, presentation.subtitle(), surfaceScope), profile.progress(surfaceScope), presentation);
         String lane = lane(runtime.kind(), runtime.doc().group());
         SurfaceQueue<Emission> queue = state.queues.computeIfAbsent(lane, ignored -> new SurfaceQueue<>());
         return queue.offer(new SurfaceQueue.Request<>(runtime.id(), emission.content(), profile.priorityValue(),
-            duration, runtime.doc().delivery(), emission), tick);
+            presentation.showTicks(runtime.kind()), runtime.doc().delivery(), emission), tick);
     }
 
     private String render(Player viewer, String raw, ExprScope scope) {
@@ -263,7 +244,7 @@ public final class SurfaceDriver {
             state.delivered.put(entry.getKey(), next);
             if (next.kind() == SurfaceKind.TITLE && previous != next
                 && !next.id().equals(state.selected.get(SurfaceKind.TITLE))) {
-                state.lastTitleKey = null;
+                state.title.forget();
             }
             String purpose = "gloss:surface-event:" + next.id();
             SurfaceDoc.Presentation presentation = next.presentation();
@@ -351,30 +332,6 @@ public final class SurfaceDriver {
         private final Map<String, SurfaceQueue<Emission>> queues = new HashMap<>();
         private final Map<String, Emission> delivered = new HashMap<>();
         private Map<SurfaceKind, List<SurfaceRuntime>> catalog;
-        private final Set<String> firedOnce = new HashSet<>();
-        private String lastTitleKey;
-        private long lastTitleTick;
-
-        private boolean armTitle(String surfaceId, String profileId, String trigger, int repeatTicks, long nowTicks) {
-            String key = surfaceId + "/" + profileId;
-            if ("once".equals(trigger)) {
-                if (!firedOnce.add(surfaceId)) {
-                    return false;
-                }
-                lastTitleKey = key;
-                lastTitleTick = nowTicks;
-                return true;
-            }
-            if (!key.equals(lastTitleKey)) {
-                lastTitleKey = key;
-                lastTitleTick = nowTicks;
-                return true;
-            }
-            if ("repeat".equals(trigger) && nowTicks - lastTitleTick >= repeatTicks) {
-                lastTitleTick = nowTicks;
-                return true;
-            }
-            return false;
-        }
+        private final TitleTrigger title = new TitleTrigger();
     }
 }

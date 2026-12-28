@@ -23,6 +23,10 @@ public record AnimationDoc(int schemaVersion, long revision, String mode, long f
         frames = copyFrames(frames);
     }
 
+    AnimationClip toClip(String id) {
+        return new AnimationClip(id, 1000.0D / frameIntervalMs, toMode(), frames);
+    }
+
     public AnimationMode toMode() {
         return AnimationMode.valueOf(mode.toUpperCase(Locale.ROOT));
     }

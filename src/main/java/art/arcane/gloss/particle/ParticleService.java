@@ -11,8 +11,6 @@ import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -60,7 +58,7 @@ public final class ParticleService {
     private final BoundedCache<SampleKey, List<Vector>> samples;
     private final BoundedCache<String, ShowCondition> conditions;
     private final Map<UUID, Budget> viewerBudgets;
-    private final Map<UUID, Map<Object, Cadence>> viewerCadences;
+    private final Map<UUID, Map<Object, ParticleCadence>> viewerCadences;
     private final Budget globalBudget;
 
     public ParticleService(Gloss plugin) {
@@ -88,7 +86,7 @@ public final class ParticleService {
             || origin.distanceSquared(viewerLocation) > square(layer.viewDistance())) {
             return;
         }
-        Cadence cadence = cadence(viewer.getUniqueId(), source);
+        ParticleCadence cadence = cadence(viewer.getUniqueId(), source);
         if (!cadence.isDue(layer, tick)) {
             return;
         }
@@ -96,7 +94,7 @@ public final class ParticleService {
         List<ParticleRect> stableTargets = targets == null ? List.of() : List.copyOf(targets);
         List<Vector> sampled = samples.get(new SampleKey(layer.geometry(), stableTargets, cachedLimit),
             key -> ParticleGeometrySampler.sample(key.geometry(), key.targets(), key.limit()));
-        List<Vector> selected = select(sampled, layer.emission(), tick);
+        List<Vector> selected = ParticlePattern.select(sampled, layer.emission(), tick);
         int count = layer.particle().count();
         int admitted = reserve(viewer.getUniqueId(), selected.size() * count);
         if (admitted == 0) {
@@ -127,7 +125,7 @@ public final class ParticleService {
         if (sampled.isEmpty()) {
             return;
         }
-        List<Vector> selected = select(sampled, layer.emission(), tick);
+        List<Vector> selected = ParticlePattern.select(sampled, layer.emission(), tick);
         int count = layer.particle().count();
         int admitted = reserve(viewer.getUniqueId(), selected.size() * count);
         if (admitted == 0) {
@@ -162,10 +160,10 @@ public final class ParticleService {
         ParticleTextLayout.clearCaches();
     }
 
-    private Cadence cadence(UUID playerId, Object source) {
+    private ParticleCadence cadence(UUID playerId, Object source) {
         Objects.requireNonNull(source);
         return viewerCadences.computeIfAbsent(playerId, ignored -> new WeakHashMap<>())
-            .computeIfAbsent(source, ignored -> new Cadence());
+            .computeIfAbsent(source, ignored -> new ParticleCadence());
     }
 
     private int reserve(UUID playerId, int requested) {
@@ -231,59 +229,7 @@ public final class ParticleService {
         return new ResolvedParticle(particle, null);
     }
 
-    private static List<Vector> select(List<Vector> samples, ParticleLayer.Emission emission, long tick) {
-        if (samples.isEmpty() || emission.pattern().equals("steady")) {
-            return samples;
-        }
-        int size = samples.size();
-        int phase = (int) Math.floorMod(tick + emission.seed(), emission.periodTicks());
-        return switch (emission.pattern()) {
-            case "chase", "scan" -> List.of(samples.get((int) ((long) phase * size / emission.periodTicks()) % size));
-            case "corners" -> corners(samples);
-            case "pulse" -> phase * 2 < emission.periodTicks() ? samples : List.of();
-            case "twinkle" -> twinkle(samples, emission.seed(), tick);
-            default -> samples;
-        };
-    }
-
-    private static List<Vector> corners(List<Vector> samples) {
-        if (samples.size() <= 4) {
-            return samples;
-        }
-        int last = samples.size() - 1;
-        return List.of(samples.get(0), samples.get(last / 3), samples.get(last * 2 / 3), samples.get(last));
-    }
-
-    private static List<Vector> twinkle(List<Vector> samples, long seed, long tick) {
-        int count = Math.max(1, samples.size() / 8);
-        ArrayList<Vector> selected = new ArrayList<>(count);
-        long state = seed ^ tick * 0x9E3779B97F4A7C15L;
-        for (int index = 0; index < count; index++) {
-            state ^= state >>> 12;
-            state ^= state << 25;
-            state ^= state >>> 27;
-            selected.add(samples.get((int) Math.floorMod(state, samples.size())));
-        }
-        return List.copyOf(selected);
-    }
-
     private static double square(double value) {
         return value * value;
-    }
-
-    private static final class Cadence {
-        private final LinkedHashMap<String, Long> emittedTicks = new LinkedHashMap<>(8, 0.75F, true);
-
-        private boolean isDue(ParticleLayer layer, long tick) {
-            Long previous = emittedTicks.get(layer.id());
-            return previous == null || tick < previous || tick - previous >= layer.emission().intervalTicks();
-        }
-
-        private void emitted(ParticleLayer layer, long tick) {
-            emittedTicks.put(layer.id(), tick);
-            if (emittedTicks.size() > ParticleLayer.MAX_LAYERS) {
-                emittedTicks.pollFirstEntry();
-            }
-        }
     }
 }

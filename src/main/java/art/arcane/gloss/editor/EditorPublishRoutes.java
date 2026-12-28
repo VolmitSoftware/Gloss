@@ -4,6 +4,10 @@ import art.arcane.gloss.editor.sync.EditorSyncChangeset;
 import art.arcane.gloss.editor.sync.EditorSyncConflict;
 import art.arcane.gloss.editor.sync.EditorWorkspace;
 import art.arcane.volmlib.util.editor.EditorTokens;
+import art.arcane.volmlib.util.editor.service.EditorContext;
+import art.arcane.volmlib.util.editor.service.EditorError;
+import art.arcane.volmlib.util.editor.service.EditorNotices;
+import art.arcane.volmlib.util.editor.service.EditorReplies;
 import art.arcane.volmlib.util.editor.transport.EditorRequest;
 import art.arcane.volmlib.util.editor.transport.EditorResponse;
 import com.google.gson.JsonArray;
@@ -27,7 +31,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.regex.Pattern;
 
@@ -46,6 +52,7 @@ final class EditorPublishRoutes {
   /** Deletions one token publishes within this window count together against the confirmation threshold. */
   static final Duration CONFIRM_DELETES_WINDOW = Duration.ofMinutes(10);
   static final Duration IDEMPOTENCY = Duration.ofHours(24);
+  static final EditorError.Code UNCONFIRMED_DELETES = new EditorError.Code("confirm-deletes", 428);
   private static final int IDEMPOTENCY_KEYS = 256;
   private static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{16,64}");
   private static final Pattern HASH = Pattern.compile("sha256:[0-9a-f]{64}");
@@ -58,18 +65,26 @@ final class EditorPublishRoutes {
   private record Deletions(Instant at, long count) {
   }
 
-  private final EditorApi api;
+  private final EditorContext<EditorScope> context;
+  private final EditorWorkspace workspace;
+  private final EditorUploads uploads;
   private final Map<String, Answer> answers = new LinkedHashMap<>();
   private final Map<String, Deque<Deletions>> deletions = new HashMap<>();
 
-  EditorPublishRoutes(EditorApi api) {
-    this.api = api;
+  EditorPublishRoutes(EditorContext<EditorScope> context, EditorWorkspace workspace) {
+    this.context = context;
+    this.workspace = workspace;
+    uploads = new EditorUploads(context.clock(), workspace::maximumBytes);
   }
 
-  CompletionStage<EditorResponse> upload(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  synchronized void ended(String tokenId) {
+    deletions.remove(tokenId);
+  }
+
+  CompletionStage<EditorResponse> upload(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
-    JsonObject body = EditorApi.body(request);
-    EditorApi.fields(body, Set.of("mediaType", "data"));
+    JsonObject body = EditorReplies.body(request);
+    EditorReplies.fields(body, Set.of("mediaType", "data"));
     String mediaType = null;
     if (body.has("mediaType")) {
       JsonElement value = body.get("mediaType");
@@ -95,25 +110,25 @@ final class EditorPublishRoutes {
       EditorError.Code code = bytes.length > 512 * 1024 ? EditorError.Code.TOO_LARGE : EditorError.Code.INVALID_REQUEST;
       throw new EditorError(code, invalid.getMessage() + ".");
     }
-    boolean known = api.parts().workspace().view().blobs().containsKey(image.hash());
-    boolean fresh = api.parts().uploads().put(image.hash(), image.mediaType(), bytes);
+    boolean known = workspace.view().blobs().containsKey(image.hash());
+    boolean fresh = uploads.put(image.hash(), image.mediaType(), bytes);
     JsonObject answer = new JsonObject();
     answer.addProperty("hash", image.hash());
     answer.addProperty("size", image.size());
     answer.addProperty("mediaType", image.mediaType());
     answer.addProperty("width", image.width());
     answer.addProperty("height", image.height());
-    return EditorApi.done(EditorResponse.json(fresh && !known ? 201 : 200, answer));
+    return CompletableFuture.completedFuture(EditorResponse.json(fresh && !known ? 201 : 200, answer));
   }
 
-  CompletionStage<EditorResponse> publish(EditorRequest request, EditorTokens.Token<EditorScope> token, String[] segments)
+  CompletionStage<EditorResponse> publish(EditorRequest request, EditorTokens.Token<EditorScope> token)
       throws EditorError {
-    JsonObject body = EditorApi.body(request);
-    EditorApi.fields(body, Set.of("idempotencyKey", "documents", "images", "confirmDeletes"));
-    String key = EditorApi.string(body, "idempotencyKey", KEY);
+    JsonObject body = EditorReplies.body(request);
+    EditorReplies.fields(body, Set.of("idempotencyKey", "documents", "images", "confirmDeletes"));
+    String key = EditorReplies.string(body, "idempotencyKey", KEY);
     Optional<JsonObject> answered = earlier(key, token.id());
     if (answered.isPresent()) {
-      return EditorApi.done(EditorResponse.json(200, answered.get()));
+      return CompletableFuture.completedFuture(EditorResponse.json(200, answered.get()));
     }
     List<EditorSyncChangeset.DocumentChange> documents = documents(body);
     List<EditorSyncChangeset.ImageChange> images = images(body);
@@ -122,7 +137,7 @@ final class EditorPublishRoutes {
       throw new EditorError(EditorError.Code.INVALID_REQUEST, "The publish names no document or image.");
     }
     allowed(token, documents, images);
-    EditorWorkspace.View view = api.parts().workspace().view();
+    EditorWorkspace.View view = workspace.view();
     confirmDeletes(token, documents, images, view, confirmed);
     Map<String, byte[]> blobs = new LinkedHashMap<>();
     JsonArray missing = new JsonArray();
@@ -130,7 +145,7 @@ final class EditorPublishRoutes {
       if (image.delete() || blobs.containsKey(image.hash())) {
         continue;
       }
-      Optional<EditorUploads.Staged> staged = api.parts().uploads().get(image.hash());
+      Optional<EditorUploads.Staged> staged = uploads.get(image.hash());
       if (staged.isPresent()) {
         blobs.put(image.hash(), staged.get().bytes());
       } else if (view.blobs().containsKey(image.hash())) {
@@ -146,70 +161,97 @@ final class EditorPublishRoutes {
           extra);
     }
     EditorSyncChangeset changeset = new EditorSyncChangeset(documents, images);
-    return api.files(token, () -> {
+    return context.files(token, (EditorTokens.Token<EditorScope> now) -> {
       Optional<JsonObject> earlier = earlier(key, token.id());
       if (earlier.isPresent()) {
         return EditorResponse.json(200, earlier.get());
       }
       String changeId = "chg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-      EditorWorkspace.Outcome outcome = api.parts().workspace().publish(changeId, changeset, blobs);
+      EditorWorkspace.Outcome outcome;
+      try {
+        outcome = workspace.publish(changeId, changeset, blobs, now.has(EditorScope.PUBLISH_COMMANDS));
+      } catch (EditorWorkspace.CommandsRefused refused) {
+        throw commandsMissing(refused);
+      }
       JsonObject answer = answer(changeId, key, outcome);
       remember(key, token.id(), answer);
       if (outcome.others().contentChanged()) {
-        api.parts().events().publish(EditorCatalogEvents.catalog(outcome.others(), EditorWorkspace.Source.SERVER));
+        context.streams().publish(EditorCatalogEvents.catalog(outcome.others(), EditorWorkspace.Source.SERVER));
       }
       if (outcome.delta().contentChanged()) {
         JsonObject change = new JsonObject();
         change.addProperty("type", "change");
         change.add("result", answer.deepCopy());
-        api.parts().events().publish(change);
-        api.parts().events().publish(EditorCatalogEvents.catalog(outcome.delta(), EditorWorkspace.Source.EDITOR));
+        context.streams().publish(change);
+        context.streams().publish(EditorCatalogEvents.catalog(outcome.delta(), EditorWorkspace.Source.EDITOR));
       }
       if (!"rejected".equals(outcome.status()) || outcome.delta().contentChanged()) {
-        api.parts().notices().published(token, outcome.message());
+        published(token, outcome.message());
       } else {
-        api.parts().host().log("Web editor publish by " + EditorNotices.name(token.id(), token.label()) + ": "
-            + outcome.message());
+        log(token, outcome.message());
       }
       return EditorResponse.json(200, answer);
     });
   }
 
-  /**
-   * Every entry needs its scope and folder; a put that runs console commands, or a behavior that runs any command,
-   * also needs publish:commands.
-   */
+  private void published(EditorTokens.Token<EditorScope> token, String message) {
+    log(token, message);
+    context.host().notice(Optional.empty(), context.notices().who(token.admin()) + "'s editor: " + message);
+  }
+
+  private void log(EditorTokens.Token<EditorScope> token, String message) {
+    context.host().log("Web editor publish by " + EditorNotices.name(token.id(), token.label()) + ": " + message);
+  }
+
+  private static EditorError commandsMissing(EditorWorkspace.CommandsRefused refused) {
+    SortedMap<String, String> readBy = refused.readBy();
+    List<String> running = refused.documents().stream().filter((String document) -> !readBy.containsKey(document)).toList();
+    List<String> giving = readBy.entrySet().stream()
+        .map((Map.Entry<String, String> entry) -> entry.getKey() + " to " + entry.getValue()).toList();
+    StringBuilder message = new StringBuilder("This token lacks publish:commands");
+    if (!running.isEmpty()) {
+      message.append("; these documents run commands as the console or from a behavior: ").append(first(running));
+    }
+    if (!giving.isEmpty()) {
+      message.append("; these documents give a value to a console command: ").append(first(giving));
+    }
+    JsonObject extra = new JsonObject();
+    extra.addProperty("scope", EditorScope.PUBLISH_COMMANDS.wireName());
+    extra.add("documents", EditorReplies.strings(refused.documents()));
+    if (!readBy.isEmpty()) {
+      JsonObject commands = new JsonObject();
+      readBy.forEach(commands::addProperty);
+      extra.add("readBy", commands);
+    }
+    return new EditorError(EditorError.Code.SCOPE_MISSING, message.append('.').toString(), -1L, extra);
+  }
+
+  private static String first(List<String> names) {
+    return String.join(", ", names.subList(0, Math.min(5, names.size()))) + (names.size() > 5 ? " and " + (names.size() - 5) + " more" : "");
+  }
+
+  /** Every entry needs its scope and folder. */
   private static void allowed(EditorTokens.Token<EditorScope> token, List<EditorSyncChangeset.DocumentChange> documents,
                               List<EditorSyncChangeset.ImageChange> images) throws EditorError {
-    List<String> commands = new ArrayList<>();
     for (EditorSyncChangeset.DocumentChange change : documents) {
       EditorScope scope = EditorScope.forKind(change.kind()).orElseThrow(() -> new EditorError(
           EditorError.Code.INVALID_REQUEST, "This server does not publish " + change.kind() + " documents."));
       if (!token.has(scope)) {
-        throw EditorApi.missing(scope);
+        throw EditorError.scopeMissing(scope);
       }
-      if (!token.reaches(EditorEvents.folder(change.id()))) {
-        throw EditorApi.folderDenied(token, change.kind() + " " + change.id());
+      if (!token.reaches(EditorFeed.folder(change.id()))) {
+        throw GlossEditorModule.folderDenied(token, change.kind() + " " + change.id());
       }
-      if (!change.delete() && EditorWorkspace.runsCommands(change.kind(), parse(change))) {
-        commands.add(change.kind() + " " + change.id());
+      if (!change.delete()) {
+        requireJson(change);
       }
-    }
-    if (!commands.isEmpty() && !token.has(EditorScope.PUBLISH_COMMANDS)) {
-      JsonObject extra = new JsonObject();
-      extra.addProperty("scope", EditorScope.PUBLISH_COMMANDS.wireName());
-      extra.add("documents", EditorApi.strings(commands));
-      throw new EditorError(EditorError.Code.SCOPE_MISSING, "This token lacks publish:commands; these documents run "
-          + "commands as the console or from a behavior: "
-          + String.join(", ", commands.subList(0, Math.min(5, commands.size())))
-          + (commands.size() > 5 ? " and " + (commands.size() - 5) + " more" : "") + ".", -1L, extra);
     }
     for (EditorSyncChangeset.ImageChange change : images) {
       if (!token.has(EditorScope.PUBLISH_IMAGES)) {
-        throw EditorApi.missing(EditorScope.PUBLISH_IMAGES);
+        throw EditorError.scopeMissing(EditorScope.PUBLISH_IMAGES);
       }
-      if (!token.reaches(EditorEvents.folder(change.path()))) {
-        throw EditorApi.folderDenied(token, "image " + change.path());
+      if (!token.reaches(EditorFeed.folder(change.path()))) {
+        throw GlossEditorModule.folderDenied(token, "image " + change.path());
       }
     }
   }
@@ -249,7 +291,7 @@ final class EditorPublishRoutes {
     if (deletes == 0) {
       return;
     }
-    Instant now = api.parts().clock().instant();
+    Instant now = context.clock().instant();
     Deque<Deletions> recent = deletions.computeIfAbsent(token.id(), (String id) -> new ArrayDeque<>());
     while (!recent.isEmpty() && recent.peekFirst().at().isBefore(now.minus(CONFIRM_DELETES_WINDOW))) {
       recent.pollFirst();
@@ -268,16 +310,16 @@ final class EditorPublishRoutes {
       JsonObject extra = new JsonObject();
       extra.addProperty("deletes", burst);
       extra.addProperty("total", total);
-      throw new EditorError(EditorError.Code.CONFIRM_DELETES, "Publishing would delete " + burst + " of the " + total
+      throw new EditorError(UNCONFIRMED_DELETES, "Publishing would delete " + burst + " of the " + total
           + " documents and images " + (token.folders().isEmpty() ? "on this server" : "this pairing reaches")
           + ". Nothing was published.", -1L, extra);
     }
     recent.addLast(new Deletions(now, deletes));
   }
 
-  private static JsonElement parse(EditorSyncChangeset.DocumentChange change) throws EditorError {
+  private static void requireJson(EditorSyncChangeset.DocumentChange change) throws EditorError {
     try {
-      return JsonParser.parseString(change.json());
+      JsonParser.parseString(change.json());
     } catch (JsonParseException invalid) {
       throw new EditorError(EditorError.Code.INVALID_REQUEST, change.kind() + " " + change.id()
           + ": the document is not valid JSON.");
@@ -305,7 +347,7 @@ final class EditorPublishRoutes {
       if (!delete && !op.equals("put")) {
         throw new EditorError(EditorError.Code.INVALID_REQUEST, "op is put or delete.");
       }
-      EditorApi.fields(entry, delete ? Set.of("op", "kind", "id", "baseHash") : Set.of("op", "kind", "id", "baseHash", "json"));
+      EditorReplies.fields(entry, delete ? Set.of("op", "kind", "id", "baseHash") : Set.of("op", "kind", "id", "baseHash", "json"));
       String kind = text(entry, "kind");
       String id = text(entry, "id");
       if (!KIND.matcher(kind).matches() || id.isEmpty() || id.length() > 256) {
@@ -343,7 +385,7 @@ final class EditorPublishRoutes {
       if (!delete && !op.equals("put")) {
         throw new EditorError(EditorError.Code.INVALID_REQUEST, "op is put or delete.");
       }
-      EditorApi.fields(entry, delete ? Set.of("op", "path", "baseHash")
+      EditorReplies.fields(entry, delete ? Set.of("op", "path", "baseHash")
           : Set.of("op", "path", "baseHash", "hash", "mediaType"));
       String path = text(entry, "path");
       if (path.isEmpty() || path.length() > 256 || !seen.add(path)) {
@@ -412,7 +454,7 @@ final class EditorPublishRoutes {
 
   private synchronized void remember(String key, String tokenId, JsonObject body) {
     prune();
-    answers.put(key, new Answer(api.parts().clock().instant(), tokenId, body.deepCopy()));
+    answers.put(key, new Answer(context.clock().instant(), tokenId, body.deepCopy()));
     Iterator<String> oldest = answers.keySet().iterator();
     while (answers.size() > IDEMPOTENCY_KEYS && oldest.hasNext()) {
       oldest.next();
@@ -421,7 +463,7 @@ final class EditorPublishRoutes {
   }
 
   private void prune() {
-    Instant cutoff = api.parts().clock().instant().minus(IDEMPOTENCY);
+    Instant cutoff = context.clock().instant().minus(IDEMPOTENCY);
     answers.values().removeIf((Answer answer) -> answer.at().isBefore(cutoff));
   }
 }

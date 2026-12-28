@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://volmit.com/gloss/emoji.schema.json",
+  "title": "Gloss Emoji Document",
+  "description": "One replacement in plugins/Gloss/emoji/<id>.json, put in for :<id>: and for its trigger.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "revision",
+    "emoji"
+  ],
+  "properties": {
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Named preset from this collection in presets.json; document fields override inherited values."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the format. A file with another number is left out and reported."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Server-owned monotonic revision, bumped on every write."
+    },
+    "show": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "default": true,
+      "description": "Boolean or Gloss condition expression, read for each viewer. While it does not hold, the letters stay as they were typed."
+    },
+    "trigger": {
+      "type": "string",
+      "default": "",
+      "description": "Second spelling that is replaced, such as <3. Empty for none."
+    },
+    "emoji": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "What is put in. U+<hex>; stands for one character, as in U+2764;, and several can follow each other."
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "A disabled emoji stays in the list and is never put in."
+    }
+  }
+}

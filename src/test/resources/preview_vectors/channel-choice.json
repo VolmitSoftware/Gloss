@@ -1,0 +1,6 @@
+[
+{"documents":{},"chosen":null},
+{"documents":{"plain":{"schemaVersion":2,"revision":1,"channel":{"name":"plain"},"format":"x"},"trade":{"schemaVersion":2,"revision":1,"channel":{"name":"trade","priority":-5},"format":"x"}},"chosen":"trade"},
+{"documents":{"global":{"schemaVersion":2,"revision":1,"channel":{"name":"global","default":true,"priority":7},"format":"x"},"trade":{"schemaVersion":2,"revision":1,"channel":{"name":"trade","priority":-5},"format":"x"}},"chosen":"global"},
+{"documents":{"global":{"schemaVersion":2,"revision":1,"channel":{"name":"global","default":true,"priority":7},"format":"x"},"local":{"schemaVersion":2,"revision":1,"channel":{"name":"local","default":true,"priority":3},"format":"x"},"party":{"schemaVersion":2,"revision":1,"channel":{"name":"party","default":true,"priority":3},"format":"x"},"trade":{"schemaVersion":2,"revision":1,"channel":{"name":"trade","priority":-5},"format":"x"}},"chosen":"local"}
+]

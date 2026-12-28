@@ -162,7 +162,7 @@ public final class AnimationService implements RegistryOwner {
         for (GlossDocument<AnimationDoc> document : documents.values()) {
             AnimationDoc doc = document.value();
             conditions.put(document.id(), doc.show());
-            loaded.add(new AnimationClip(document.id(), 1000.0D / doc.frameIntervalMs(), doc.toMode(), doc.frames()));
+            loaded.add(doc.toClip(document.id()));
         }
 
         loaded.sort(Comparator.comparing(AnimationClip::id));

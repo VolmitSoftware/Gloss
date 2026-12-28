@@ -4,6 +4,10 @@ import art.arcane.gloss.expr.ExprEvaluator;
 import art.arcane.gloss.expr.ExprParser;
 import art.arcane.gloss.expr.ExprScope;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BinaryOperator;
+
 /**
  * Resolves only the {@code {{ }}} spans of a string, leaving everything else byte for byte. Command
  * text takes this path instead of the text pipeline: a command is not display text, and running it
@@ -19,7 +23,21 @@ public final class MenuExpressions {
 
     /** A span that fails to parse or resolve is left exactly as the author wrote it. */
     public static String substitute(String raw, ExprScope scope) {
-        if (raw == null || raw.indexOf(OPEN) < 0 || scope == null) {
+        return scope == null ? raw : replace(raw, (expression, original) -> resolve(expression, scope, original));
+    }
+
+    /** The expressions {@link #substitute} would resolve in this text, in order. */
+    public static List<String> expressions(String raw) {
+        List<String> found = new ArrayList<>();
+        replace(raw, (expression, original) -> {
+            found.add(expression);
+            return original;
+        });
+        return found;
+    }
+
+    private static String replace(String raw, BinaryOperator<String> value) {
+        if (raw == null || raw.indexOf(OPEN) < 0) {
             return raw;
         }
         StringBuilder out = new StringBuilder(raw.length());
@@ -35,7 +53,7 @@ public final class MenuExpressions {
             }
             out.append(raw, cursor, open);
             String expression = raw.substring(open + OPEN.length(), close).trim();
-            out.append(resolve(expression, scope, raw.substring(open, close + CLOSE.length())));
+            out.append(value.apply(expression, raw.substring(open, close + CLOSE.length())));
             cursor = close + CLOSE.length();
         }
         return out.append(raw, cursor, raw.length()).toString();

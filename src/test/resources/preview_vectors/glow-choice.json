@@ -1,0 +1,14 @@
+[
+{"claims":[{"purpose":"quest","priority":0,"color":"gold","expiresAtMs":0},{"purpose":"combat","priority":10,"color":"red","expiresAtMs":900}],"nowMs":0,"shown":"combat","color":"red"},
+{"claims":[{"purpose":"quest","priority":0,"color":"gold","expiresAtMs":0},{"purpose":"combat","priority":10,"color":"red","expiresAtMs":900}],"nowMs":400,"shown":"combat","color":"red"},
+{"claims":[{"purpose":"quest","priority":0,"color":"gold","expiresAtMs":0},{"purpose":"combat","priority":10,"color":"red","expiresAtMs":900}],"nowMs":1000,"shown":"quest","color":"gold"},
+{"claims":[{"purpose":"b","priority":5,"color":"blue","expiresAtMs":0},{"purpose":"a","priority":5,"color":"white","expiresAtMs":0},{"purpose":"B","priority":5,"color":"green","expiresAtMs":0}],"nowMs":0,"shown":"B","color":"green"},
+{"claims":[{"purpose":"b","priority":5,"color":"blue","expiresAtMs":0},{"purpose":"a","priority":5,"color":"white","expiresAtMs":0},{"purpose":"B","priority":5,"color":"green","expiresAtMs":0}],"nowMs":400,"shown":"B","color":"green"},
+{"claims":[{"purpose":"b","priority":5,"color":"blue","expiresAtMs":0},{"purpose":"a","priority":5,"color":"white","expiresAtMs":0},{"purpose":"B","priority":5,"color":"green","expiresAtMs":0}],"nowMs":1000,"shown":"B","color":"green"},
+{"claims":[{"purpose":"glow","priority":50,"color":"aqua","expiresAtMs":0},{"purpose":"glow","priority":1,"color":"aqua","expiresAtMs":0},{"purpose":"x","priority":2,"color":"red","expiresAtMs":400}],"nowMs":0,"shown":"x","color":"red"},
+{"claims":[{"purpose":"glow","priority":50,"color":"aqua","expiresAtMs":0},{"purpose":"glow","priority":1,"color":"aqua","expiresAtMs":0},{"purpose":"x","priority":2,"color":"red","expiresAtMs":400}],"nowMs":400,"shown":"glow","color":"aqua"},
+{"claims":[{"purpose":"glow","priority":50,"color":"aqua","expiresAtMs":0},{"purpose":"glow","priority":1,"color":"aqua","expiresAtMs":0},{"purpose":"x","priority":2,"color":"red","expiresAtMs":400}],"nowMs":1000,"shown":"glow","color":"aqua"},
+{"claims":[{"purpose":"short","priority":1,"color":"red","expiresAtMs":100}],"nowMs":0,"shown":"short","color":"red"},
+{"claims":[{"purpose":"short","priority":1,"color":"red","expiresAtMs":100}],"nowMs":400,"shown":null,"color":null},
+{"claims":[{"purpose":"short","priority":1,"color":"red","expiresAtMs":100}],"nowMs":1000,"shown":null,"color":null}
+]

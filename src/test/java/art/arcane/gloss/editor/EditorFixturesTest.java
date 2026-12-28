@@ -57,7 +57,7 @@ class EditorFixturesTest {
       }
       JsonObject root = new JsonObject();
       root.addProperty("description", "Golden editor API 1 messages written by the Gloss plugin's EditorFixturesTest "
-          + "from real answers. The editor API section of gloss-web/sync-relay/README.md describes each one.");
+          + "from real answers. schema/editor/README.md describes each one.");
       root.add("messages", index);
       Files.writeString(DIRECTORY.resolve("index.json"), PRETTY.toJson(root) + "\n", StandardCharsets.UTF_8);
     }
@@ -77,12 +77,12 @@ class EditorFixturesTest {
     Files.createDirectories(data.resolve("images/shop"));
     Files.write(data.resolve("images/shop/coin.png"), EditorWorkspaceFixtures.png(1));
     try (EditorTestServer server = new EditorTestServer(data)) {
-      messages.put("hello-response", server.get("/v1/hello", null).body());
-      EditorTokens.Grant<EditorScope> grant = new EditorTokens.Grant<>("laptop", Optional.empty(), EditorScope.DEFAULT_PAIRING,
+      EditorTokens.Grant<EditorScope> grant = new EditorTokens.Grant<>("laptop", Optional.empty(), GlossEditor.SPEC.scopes().defaults(),
           List.of("shop"), Duration.ofDays(7));
-      String link = server.service.pair(grant).link();
+      String link = server.service.pair(grant, true).url();
+      messages.put("hello-response", server.get("/v1/hello", null).body());
       String encoded = link.substring(link.indexOf("#/pair/") + 7);
-      PairingCode code = PairingCode.decode(EditorLink.PRODUCT, encoded);
+      PairingCode code = PairingCode.decode(GlossEditor.SPEC.product(), encoded);
       JsonObject pairing = new JsonObject();
       pairing.addProperty("link", link);
       pairing.addProperty("code", encoded);

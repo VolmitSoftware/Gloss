@@ -1,5 +1,5 @@
 {
-  "description": "Gloss editor API 1: routes, scopes, limits and constants. The plugin's EditorEndpointsTableTest pins this file to the code; the editor API section of gloss-web/sync-relay/README.md explains it.",
+  "description": "Gloss editor API 1: routes, scopes, limits and constants. The plugin's EditorEndpointsTableTest pins this file to the code; README.md beside it explains it.",
   "protocol": 1,
   "basePath": "/gloss",
   "routes": [
@@ -17,6 +17,12 @@
     },
     {
       "method": "GET",
+      "path": "/v1/token",
+      "scope": "token",
+      "counted": false
+    },
+    {
+      "method": "DELETE",
       "path": "/v1/token",
       "scope": "token",
       "counted": false

@@ -15,8 +15,8 @@ import art.arcane.gloss.config.menu.MenuCatalog;
 import art.arcane.gloss.doc.DataWatchdog;
 import art.arcane.gloss.drop.DropNameService;
 import art.arcane.gloss.editor.BukkitEditorHost;
-import art.arcane.gloss.editor.EditorService;
-import art.arcane.gloss.editor.EditorSettings;
+import art.arcane.gloss.editor.EditorScope;
+import art.arcane.gloss.editor.GlossEditor;
 import art.arcane.gloss.editor.sync.EditorSyncDocumentKind;
 import art.arcane.gloss.editor.sync.EditorWorkspace;
 import art.arcane.gloss.emoji.EmojiService;
@@ -64,6 +64,7 @@ import art.arcane.volmlib.util.bukkit.Events;
 import art.arcane.volmlib.util.bukkit.papi.PlaceholderRegistration;
 import art.arcane.volmlib.util.diagnostics.BukkitDebugDump;
 import art.arcane.volmlib.util.diagnostics.DebugDumpContributor;
+import art.arcane.volmlib.util.editor.service.EditorService;
 import art.arcane.volmlib.util.hud.HudActionBar;
 import art.arcane.volmlib.util.io.FileWatcher;
 import art.arcane.volmlib.util.localization.BukkitLanguageSwitcher;
@@ -164,7 +165,7 @@ public final class GlossRuntime {
     private ContainerProtectionService containerProtection;
     private MenuSessionManager sessionManager;
     private PanelCreationService panelCreation;
-    private EditorService editorService;
+    private EditorService<EditorScope> editorService;
     private GlossIntegrationService integrationService;
     private IntegrationBridgeService integrationBridge;
     private GlossApiServiceImpl apiService;
@@ -325,10 +326,9 @@ public final class GlossRuntime {
             panelCreation = new PanelCreationService(plugin);
             enableService("panel-creation", () -> {
             }, panelCreation::shutdown);
-            editorService = new EditorService(plugin.getDataFolder().toPath(), new BukkitEditorHost(plugin), config.editor(),
-                (EditorSettings settings) -> EditorWorkspace.of(plugin,
-                    () -> GlossConfig.current().editor().maxProjectMiB() * 1024 * 1024),
-                java.time.Clock.systemUTC());
+            editorService = GlossEditor.service(plugin.getDataFolder().toPath(), new BukkitEditorHost(plugin),
+                config.editor().service(), () -> EditorWorkspace.of(plugin,
+                    () -> GlossConfig.current().editor().maximumProjectBytes()));
             enableService("editor", this::startEditor, editorService::close);
             enableService("panel-creation-intake", () -> {
             }, panelCreation::stopAccepting);
@@ -364,7 +364,7 @@ public final class GlossRuntime {
 
         GlossConfig activeConfig = config;
         if (!success || activeConfig == null || activeConfig.splashScreen()) {
-            SplashScreen.print(plugin, success, activeConfig == null ? null : activeConfig.editor().editorUrl());
+            SplashScreen.print(plugin, success, activeConfig == null ? null : activeConfig.editor().service().editorUrl());
         }
         if (startupFailure != null) {
             throw propagateEnableFailure(startupFailure);
@@ -821,8 +821,8 @@ public final class GlossRuntime {
     }
 
     private void applyMergedConfigHooks(GlossConfig previous, GlossConfig next, boolean cycleEveryService) {
-        if (editorService != null && !previous.editor().equals(next.editor())) {
-            editorService.settings(next.editor());
+        if (editorService != null) {
+            editorService.settings(next.editor().service());
         }
         if (menuCatalog != null
             && (cycleEveryService || !previous.menus().enabled() && next.menus().enabled())) {
@@ -1069,7 +1069,7 @@ public final class GlossRuntime {
         return panelCreation;
     }
 
-    public EditorService getEditorService() {
+    public EditorService<EditorScope> getEditorService() {
         return editorService;
     }
 

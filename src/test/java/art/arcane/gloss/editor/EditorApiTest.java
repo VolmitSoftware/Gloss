@@ -3,6 +3,7 @@ package art.arcane.gloss.editor;
 import art.arcane.gloss.doc.AtomicFiles;
 import art.arcane.gloss.editor.sync.EditorWorkspaceFixtures;
 import art.arcane.volmlib.util.editor.PairingCode;
+import art.arcane.volmlib.util.editor.service.EditorContext;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -11,8 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,11 +20,12 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EditorApiTest {
@@ -51,127 +51,23 @@ class EditorApiTest {
   }
 
   @Test
-  void helloNamesTheServerAndItsFingerprint() throws Exception {
-    EditorTestServer.Answer hello = server.get("/v1/hello", null);
-
-    assertEquals(200, hello.status());
-    assertEquals(1, hello.body().get("protocol").getAsInt());
-    assertEquals("Twin Peaks", hello.body().get("serverName").getAsString());
-    assertEquals(server.service.api().orElseThrow().parts().identity().fingerprint(),
-        hello.body().get("fingerprint").getAsString());
-    assertEquals("paper", hello.body().get("platform").getAsString());
-  }
-
-  @Test
-  void aLinkPairsOnceAndCarriesWhatTheCardShows() throws Exception {
-    PairingCode code = server.link(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of("shop")));
+  void aLinkCarriesWhatTheCardShowsAndHelloNamesTheSameServer() throws Exception {
+    PairingCode code = server.link(EditorTestServer.grant(GlossEditor.SPEC.scopes().defaults(), List.of("shop")));
     assertEquals("Twin Peaks", code.serverName().orElseThrow());
     assertEquals(List.of("shop"), code.folders());
     assertTrue(code.directUrl().orElseThrow().startsWith("http://127.0.0.1:"));
     assertTrue(code.scopes().contains("read"));
     assertFalse(code.scopes().contains("publish:commands"));
 
-    JsonObject body = new JsonObject();
-    body.addProperty("tokenId", code.tokenId());
-    body.addProperty("secret", code.secret());
-    EditorTestServer.Answer first = server.post("/v1/pair", null, body, false);
-    EditorTestServer.Answer second = server.post("/v1/pair", null, body, false);
+    JsonObject hello = server.get("/v1/hello", null).body();
+    EditorTestServer.Answer paired = server.post("/v1/pair", null, exchange(code), false);
 
-    assertEquals(200, first.status());
-    assertTrue(first.body().get("token").getAsString().startsWith("gls_" + code.tokenId() + "."));
-    assertEquals(604800L, first.body().get("lifetimeSeconds").getAsLong());
-    assertEquals(List.of("shop"), strings(first.body().getAsJsonArray("folders")));
-    assertEquals(401, second.status());
-    assertEquals("pairing-used", second.code());
-  }
-
-  @Test
-  void aLinkExpiresAfterTenMinutesAndARevokedLinkIsCancelled() throws Exception {
-    PairingCode late = server.link(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of()));
-    PairingCode cancelled = server.link(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of()));
-    server.service.revoke(cancelled.tokenId());
-    server.clock.advance(Duration.ofMinutes(11));
-
-    EditorTestServer.Answer expired = server.post("/v1/pair", null, exchange(late), false);
-    EditorTestServer.Answer revoked = server.post("/v1/pair", null, exchange(cancelled), false);
-
-    assertEquals(410, expired.status());
-    assertEquals("pairing-expired", expired.code());
-    assertEquals(410, revoked.status());
-    assertEquals("pairing-expired", revoked.code());
-    assertTrue(server.host.warnings.stream().anyMatch((String line) -> line.contains("the link expired before it was opened")));
-  }
-
-  @Test
-  void aUsedLinkIsToldApartFromAWrongSecret() throws Exception {
-    PairingCode code = server.link(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of()));
-    JsonObject wrongSecret = exchange(code);
-    wrongSecret.addProperty("secret", "B".repeat(43));
-
-    EditorTestServer.Answer first = server.post("/v1/pair", null, exchange(code), false);
-    EditorTestServer.Answer again = server.post("/v1/pair", null, exchange(code), false);
-    EditorTestServer.Answer wrong = server.post("/v1/pair", null, wrongSecret, false);
-
-    assertEquals(200, first.status());
-    assertEquals(401, wrong.status());
-    assertEquals("pairing-invalid", wrong.code());
-    assertEquals(401, again.status());
-    assertEquals("pairing-used", again.code());
-  }
-
-  @Test
-  void aRevokedLinkIsToldApartFromAWrongSecret() throws Exception {
-    PairingCode code = server.link(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of()));
-    JsonObject wrongSecret = exchange(code);
-    wrongSecret.addProperty("secret", "B".repeat(43));
-    server.service.revoke(code.tokenId());
-
-    EditorTestServer.Answer revoked = server.post("/v1/pair", null, exchange(code), false);
-    EditorTestServer.Answer wrong = server.post("/v1/pair", null, wrongSecret, false);
-
-    assertEquals(401, wrong.status());
-    assertEquals("pairing-invalid", wrong.code());
-    assertEquals(401, revoked.status());
-    assertEquals("pairing-revoked", revoked.code());
-  }
-
-  @Test
-  void anOriginOutsideAllowedOriginsIsRefusedAndLogged() throws Exception {
-    HttpRequest request = HttpRequest.newBuilder(URI.create(server.base() + "/v1/hello"))
-        .header("Origin", "http://localhost:9999").GET().build();
-    EditorTestServer.Answer refused = server.send(request);
-    HttpRequest preflight = HttpRequest.newBuilder(URI.create(server.base() + "/v1/catalog"))
-        .header("Origin", EditorTestServer.ORIGIN).method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build();
-    EditorTestServer.Answer allowed = server.send(preflight);
-
-    assertEquals(403, refused.status());
-    assertEquals("origin-not-allowed", refused.code());
-    assertTrue(server.host.warnings.contains("Editor refused origin http://localhost:9999: it is not in [editor] allowedOrigins"));
-    assertEquals(204, allowed.status());
-    assertEquals(EditorTestServer.ORIGIN, allowed.header("Access-Control-Allow-Origin").orElseThrow());
-    assertTrue(allowed.header("Access-Control-Allow-Headers").orElseThrow().contains("X-Gloss-Counter"));
-  }
-
-  @Test
-  void aRefusedOriginCanReadItsRefusalButNoData() throws Exception {
-    String token = server.pair();
-    String outsider = "http://localhost:9999";
-    HttpRequest preflight = HttpRequest.newBuilder(URI.create(server.base() + "/v1/catalog"))
-        .header("Origin", outsider).method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build();
-    HttpRequest catalog = HttpRequest.newBuilder(URI.create(server.base() + "/v1/catalog"))
-        .header("Origin", outsider).header("Authorization", "Bearer " + token).GET().build();
-
-    EditorTestServer.Answer checked = server.send(preflight);
-    EditorTestServer.Answer refused = server.send(catalog);
-
-    assertEquals(204, checked.status());
-    assertEquals(outsider, checked.header("Access-Control-Allow-Origin").orElseThrow());
-    assertTrue(checked.header("Access-Control-Allow-Headers").orElseThrow().contains("Authorization"));
-    assertEquals(403, refused.status());
-    assertEquals("origin-not-allowed", refused.code());
-    assertEquals(outsider, refused.header("Access-Control-Allow-Origin").orElseThrow());
-    assertEquals("Origin", refused.header("Vary").orElseThrow());
-    assertFalse(refused.body().has("documents"));
+    assertEquals(code.fingerprint(), hello.get("fingerprint").getAsString());
+    assertEquals("3.3.0", hello.get("gloss").getAsString());
+    assertEquals(200, paired.status());
+    assertTrue(paired.body().get("token").getAsString().startsWith("gls_" + code.tokenId() + "."));
+    assertEquals(604800L, paired.body().get("lifetimeSeconds").getAsLong());
+    assertEquals(List.of("shop"), strings(paired.body().getAsJsonArray("folders")));
   }
 
   @Test
@@ -215,7 +111,7 @@ class EditorApiTest {
 
   @Test
   void batchReadsAnswerEveryRefWithABodyOrAnError() throws Exception {
-    String token = server.pair(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of("shop")));
+    String token = server.pair(EditorTestServer.grant(GlossEditor.SPEC.scopes().defaults(), List.of("shop")));
     JsonObject request = new JsonObject();
     JsonArray refs = new JsonArray();
     refs.add(ref("menu", "shop/main"));
@@ -239,7 +135,7 @@ class EditorApiTest {
 
   @Test
   void aFolderLimitedTokenSeesOnlyItsFolders() throws Exception {
-    String token = server.pair(EditorTestServer.grant(EditorScope.DEFAULT_PAIRING, List.of("shop")));
+    String token = server.pair(EditorTestServer.grant(GlossEditor.SPEC.scopes().defaults(), List.of("shop")));
 
     EditorTestServer.Answer catalog = server.get("/v1/catalog", token);
     EditorTestServer.Answer lobby = server.get("/v1/documents/menu/lobby/main", token);
@@ -477,91 +373,27 @@ class EditorApiTest {
   }
 
   @Test
-  void aReplayedCounterIsRefusedWithTheCurrentValue() throws Exception {
-    String token = server.pair();
-    JsonObject body = publish("pub-0000000000000006");
-    JsonArray none = new JsonArray();
-    none.add(put("hologram", "welcome", "sha256:" + "2".repeat(64), EditorWorkspaceFixtures.hologramJson(1L, "y")));
-    body.add("documents", none);
-    HttpRequest replay = HttpRequest.newBuilder(URI.create(server.base() + "/v1/changes"))
-        .POST(HttpRequest.BodyPublishers.ofString(body.toString())).header("Origin", EditorTestServer.ORIGIN)
-        .header("Authorization", "Bearer " + token).header("X-Gloss-Counter", "5").build();
+  void aScopeDroppedWhileThePublishWaitsIsGoneWhenItStarts() throws Exception {
+    String token = server.pair(EditorTestServer.grant(
+        List.of(EditorScope.READ, EditorScope.PUBLISH_SCREENS, EditorScope.PUBLISH_COMMANDS), List.of()));
+    String shop = find(server.get("/v1/catalog", token).body().getAsJsonArray("documents"), "menu", "shop/main")
+        .get("hash").getAsString();
+    JsonArray menu = new JsonArray();
+    menu.add(put("menu", "shop/main", shop, "{\"components\":[{\"id\":\"buy\",\"offset\":[0,0,0],\"data\":{\"type\":\"button\","
+        + "\"actions\":[{\"type\":\"command\",\"source\":\"server\",\"command\":\"op Mallory\"}]}}]}"));
+    JsonObject publish = publish("pub-0000000000000031");
+    publish.add("documents", menu);
+    EditorContext<EditorScope> context = server.service.context().orElseThrow();
+    CompletableFuture<Void> release = new CompletableFuture<>();
+    assertTrue(context.files("holding the lane", release::join));
 
-    EditorTestServer.Answer first = server.send(replay);
-    EditorTestServer.Answer second = server.send(replay);
+    CompletableFuture<EditorTestServer.Answer> waiting = server.posted("/v1/changes", token, publish);
+    assertTrue(context.tokens().dropScope(context.tokens().list().getFirst().id(), EditorScope.PUBLISH_COMMANDS));
+    release.complete(null);
+    EditorTestServer.Answer answer = waiting.get(20, TimeUnit.SECONDS);
 
-    assertEquals(200, first.status());
-    assertEquals(409, second.status());
-    assertEquals("counter-replayed", second.code());
-    assertEquals(5L, second.body().getAsJsonObject("error").get("counter").getAsLong());
-  }
-
-  @Test
-  void aTokenLastsSevenDaysAfterItsLastUse() throws Exception {
-    String token = server.pair();
-    String first = server.get("/v1/token", token).body().get("expiresAt").getAsString();
-    server.clock.advance(Duration.ofDays(6));
-    String slid = server.get("/v1/token", token).body().get("expiresAt").getAsString();
-    server.clock.advance(Duration.ofDays(8));
-
-    EditorTestServer.Answer expired = server.get("/v1/token", token);
-
-    assertTrue(slid.compareTo(first) > 0);
-    assertEquals(401, expired.status());
-    assertEquals("token-expired", expired.code());
-  }
-
-  @Test
-  void tokensAndTheIdentitySurviveARestart() throws Exception {
-    String token = server.pair();
-    String fingerprint = server.service.api().orElseThrow().parts().identity().fingerprint();
-    server.close();
-    server = new EditorTestServer(data);
-
-    assertEquals(200, server.get("/v1/token", token).status());
-    assertEquals(fingerprint, server.service.api().orElseThrow().parts().identity().fingerprint());
-  }
-
-  @Test
-  void pairingPastTheLimitSaysHowLongToWait() throws Exception {
-    JsonObject attempt = new JsonObject();
-    attempt.addProperty("tokenId", "tok_AAAAAAAAAAAA");
-    attempt.addProperty("secret", "A".repeat(43));
-    server.clock.advance(Duration.ofSeconds(5));
-    for (int index = 0; index < 10; index++) {
-      server.post("/v1/pair", null, attempt, false);
-    }
-
-    EditorTestServer.Answer limited = server.post("/v1/pair", null, attempt, false);
-    server.clock.advance(Duration.ofSeconds(40));
-    EditorTestServer.Answer later = server.post("/v1/pair", null, attempt, false);
-    server.clock.advance(Duration.ofSeconds(15));
-    EditorTestServer.Answer nextMinute = server.post("/v1/pair", null, attempt, false);
-
-    assertEquals("rate-limited", limited.code());
-    assertEquals(55_000L, limited.body().getAsJsonObject("error").get("retryAfterMillis").getAsLong());
-    assertEquals("Too many pairing attempts from this address. Try again in 55 s.",
-        limited.body().getAsJsonObject("error").get("message").getAsString());
-    assertEquals("Too many pairing attempts from this address. Try again in 15 s.",
-        later.body().getAsJsonObject("error").get("message").getAsString());
-    assertEquals("pairing-invalid", nextMinute.code());
-  }
-
-  @Test
-  void requestsPastTheRateAreRefusedWithARetryHint() throws Exception {
-    String token = server.pair();
-    EditorTestServer.Answer limited = null;
-    for (int index = 0; index < 80 && limited == null; index++) {
-      EditorTestServer.Answer answer = server.get("/v1/token", token);
-      if (answer.status() == 429) {
-        limited = answer;
-      }
-    }
-
-    assertNotNull(limited);
-    assertEquals("rate-limited", limited.code());
-    assertTrue(limited.body().getAsJsonObject("error").get("retryAfterMillis").getAsLong() > 0);
-    assertTrue(limited.header("Retry-After").isPresent());
+    assertEquals(403, answer.status());
+    assertEquals("publish:commands", answer.body().getAsJsonObject("error").get("scope").getAsString());
   }
 
   @Test
@@ -617,19 +449,6 @@ class EditorApiTest {
     assertEquals("applied", change.getAsJsonObject("result").get("status").getAsString());
     assertNotNull(catalog);
     assertEquals("editor", catalog.getAsJsonArray("documents").get(0).getAsJsonObject().get("source").getAsString());
-  }
-
-  @Test
-  void aStreamWithAnUnknownTokenIsClosedWithItsCode() throws Exception {
-    EditorTestServer.Events events = server.events("gls_tok_AAAAAAAAAAAAAAAA." + "A".repeat(43));
-
-    assertNull(events.next("open", Duration.ofSeconds(2)));
-    long deadline = System.nanoTime() + Duration.ofSeconds(3).toNanos();
-    while (events.closeCode < 0 && System.nanoTime() < deadline) {
-      Thread.sleep(20L);
-    }
-    assertEquals(4401, events.closeCode);
-    assertEquals("unauthorized", events.closeReason);
   }
 
   @Test

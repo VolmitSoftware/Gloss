@@ -59,9 +59,6 @@ import java.util.function.Function;
 final class RealDropService {
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0D);
     private static final int MAX_VISUALS = 5;
-    private static final double VANILLA_ITEM_GRAVITY = 0.04D;
-    private static final double WATER_BUOYANCY_STEP = 0.02D;
-    private static final double BOUNCE_MIN_APPROACH = 0.08D;
     private static final double ACTIVE_CARRIER_POSITION_EPSILON = 1.0E-7D;
     private static final double SETTLED_CARRIER_POSITION_EPSILON = 1.0D / 512.0D;
     private static final int MAX_DYNAMIC_LIGHTS_PER_CHUNK = 8;
@@ -608,7 +605,8 @@ final class RealDropService {
         state.velocity = velocity;
         refreshEnvironment(state, scriptPlan);
         double velocityY = velocity.getY();
-        boolean bounced = physics.bounced() || (!onGround && state.lastVelocityY < -0.02D && velocityY > 0.02D);
+        boolean bounced = physics.bounced()
+            || DropPhysics.rebounded(onGround, state.lastVelocityY, velocityY);
         if (bounced) {
             state.bounceRevision++;
             if (config.motion().changeOnBounce()) {
@@ -616,16 +614,12 @@ final class RealDropService {
                     RealDropModel.spin(state.item.getUniqueId(), state.bounceRevision, config.motion()));
             }
         }
-        boolean supported = onGround && !bounced;
-        double impactSpeed = onGround && !state.onGround ? Math.max(0.0D, -state.lastVelocityY) : 0.0D;
+        RealDropAnimationInput input = RealDropAnimationInput.of(elapsedTicks, onGround, state.onGround, inWater,
+            state.inLava, bounced, deltaX, deltaZ, velocity, state.lastVelocityY);
+        boolean supported = input.supported();
         RealDropAnimationState.Phase previousPhase = state.animation.phase();
         RealDropAnimationFrame frame = RealDropAnimationEngine.advance(
-            state.item.getUniqueId(), state.modelKind, state.animation,
-            new RealDropAnimationInput(
-                elapsedTicks, supported, inWater, state.inLava, bounced,
-                state.onGround ? deltaX : 0.0D, state.onGround ? deltaZ : 0.0D,
-                velocity.getX(), velocityY, velocity.getZ(), impactSpeed),
-            config);
+            state.item.getUniqueId(), state.modelKind, state.animation, input, config);
         recordAnimationEvents(state, previousPhase, frame.phase(), previousInWater, inWater,
             onGround && !state.onGround, bounced);
         RealDropAnimationPlan plan = state.selection.style().animation();
@@ -1161,51 +1155,18 @@ final class RealDropService {
             return new PhysicsResult(velocity, false);
         }
 
-        boolean floating = physics.gravityMultiplier() <= 0.0F;
-        boolean desiredGravity = !floating;
+        boolean desiredGravity = !DropPhysics.floating(physics);
         if (state.item.hasGravity() != desiredGravity) {
             state.item.setGravity(desiredGravity);
             state.gravityOverridden = true;
         }
 
-        int intervalTicks = Math.max(1, elapsedTicks);
-        double x = velocity.getX();
-        double y = velocity.getY();
-        double z = velocity.getZ();
-        boolean changed = false;
-        boolean bounced = false;
-
-        if (floating && y != 0.0D) {
-            y = 0.0D;
-            changed = true;
+        DropPhysics.Step step = DropPhysics.step(velocity, physics, onGround, state.onGround,
+            state.lastVelocityY, inWater, elapsedTicks);
+        if (step.changed()) {
+            state.item.setVelocity(step.velocity());
         }
-        if (!floating && physics.gravityMultiplier() != 1.0F && !onGround) {
-            y -= VANILLA_ITEM_GRAVITY * (physics.gravityMultiplier() - 1.0F) * intervalTicks;
-            changed = true;
-        }
-        if (inWater && physics.waterBuoyancy() > 0.0F) {
-            y += WATER_BUOYANCY_STEP * physics.waterBuoyancy() * intervalTicks;
-            changed = true;
-        }
-        if (inWater && physics.waterDrag() > 0.0F) {
-            double retained = Math.pow(1.0D - physics.waterDrag(), intervalTicks);
-            x *= retained;
-            y *= retained;
-            z *= retained;
-            changed = true;
-        }
-        if (physics.bounce() > 0.0F && onGround && !state.onGround
-            && state.lastVelocityY < -BOUNCE_MIN_APPROACH) {
-            y = -state.lastVelocityY * physics.bounce();
-            bounced = true;
-            changed = true;
-        }
-        if (!changed) {
-            return new PhysicsResult(velocity, false);
-        }
-        Vector applied = new Vector(x, y, z);
-        state.item.setVelocity(applied);
-        return new PhysicsResult(applied, bounced);
+        return new PhysicsResult(step.velocity(), step.bounced());
     }
 
     private void restoreGravity(State state) {

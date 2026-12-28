@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://volmit.com/gloss/animations.schema.json",
+  "title": "Gloss Animation Document",
+  "description": "Frames in plugins/Gloss/animations/<id>.json, shown by |animation.<id>| in any Gloss text. The clock is the server's, so every viewer sees the same frame.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "revision",
+    "mode",
+    "frames"
+  ],
+  "properties": {
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Named preset from this collection in presets.json; document fields override inherited values."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the format. A file with another number is left out and reported."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Server-owned monotonic revision, bumped on every write."
+    },
+    "show": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "default": true,
+      "description": "Boolean or Gloss condition expression, read for each viewer. While it does not hold, the animation is written as an empty text."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "ascend",
+        "descend",
+        "ascend_descend",
+        "random"
+      ],
+      "description": "Order of the frames. ascend_descend goes there and back and shows the first and the last frame twice in a row; random takes a frame from the time and the id, the same one for everybody. Capital letters are accepted."
+    },
+    "frameIntervalMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60000,
+      "default": 1,
+      "description": "Milliseconds a frame stays. Values outside the limits move to the nearest limit, so a file without this field changes its frame every millisecond."
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "Texts in the order of the frames, with colours, expressions and glyphs."
+    }
+  }
+}

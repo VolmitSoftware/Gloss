@@ -318,6 +318,7 @@ dependencies {
 
     testImplementation('me.clip:placeholderapi:2.11.6') { transitive = false }
     testImplementation('com.github.MilkBowl:VaultAPI:1.7') { transitive = false }
+    testImplementation('net.luckperms:api:5.4') { transitive = false }
     testImplementation('org.xerial:sqlite-jdbc:3.49.1.0')
     testImplementation(libs.paper)
     testImplementation(libs.eco) { transitive = false }

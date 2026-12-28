@@ -1,7 +1,7 @@
 package art.arcane.gloss.command;
 
 import art.arcane.gloss.Gloss;
-import art.arcane.gloss.editor.EditorPermissions;
+import art.arcane.gloss.editor.GlossEditor;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.locale.GlossLocalization;
 import art.arcane.gloss.locale.GlossMessages;
@@ -462,13 +462,13 @@ public final class GlossCommandService implements CommandExecutor, TabCompleter,
 
     private static boolean canCompleteRoute(CommandSender sender, String[] args) {
         return args.length < 2 || !args[0].equalsIgnoreCase("editor")
-                || sender.hasPermission(EditorPermissions.PAIR);
+                || sender.hasPermission(GlossEditor.PAIR);
     }
 
     /** {@code editor} is offered only to senders who may pair. */
     private static List<String> filterEditorCompletions(CommandSender sender, String[] args,
                                                         List<String> suggestions) {
-        if (args.length > 1 || sender.hasPermission(EditorPermissions.PAIR)) {
+        if (args.length > 1 || sender.hasPermission(GlossEditor.PAIR)) {
             return suggestions;
         }
         return suggestions.stream()

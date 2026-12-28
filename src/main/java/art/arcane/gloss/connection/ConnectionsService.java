@@ -3,12 +3,8 @@ package art.arcane.gloss.connection;
 import art.arcane.gloss.Gloss;
 import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.condition.BoundedConditionErrorCallback;
-import art.arcane.gloss.condition.CompiledCondition;
-import art.arcane.gloss.condition.ConditionCompiler;
-import art.arcane.gloss.condition.ConditionSource;
 import art.arcane.gloss.condition.GlossConditionContext;
 import art.arcane.gloss.condition.GlossConditionScope;
-import art.arcane.gloss.condition.ShowCondition;
 import art.arcane.gloss.doc.DocumentDelta;
 import art.arcane.gloss.doc.DocumentRegistry;
 import art.arcane.gloss.doc.GlossDocument;
@@ -29,8 +25,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.logging.Level;
@@ -48,7 +42,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
     private final ShippedDefaults defaults;
     private final DocumentRegistry<ConnectionsDoc> registry;
     private final BoundedConditionErrorCallback conditionErrors;
-    private volatile Compiled compiled;
+    private volatile ConnectionLines compiled;
 
     public ConnectionsService(Gloss plugin) {
         this.plugin = plugin;
@@ -60,7 +54,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
         this.conditionErrors = BoundedConditionErrorCallback.bounded(100, error ->
             Gloss.logExceptionStackThrottled(false, "connections-condition-" + error.path(), error.cause(),
                 "Connection condition %s failed and was treated as false.", error.path()));
-        this.compiled = Compiled.of(ConnectionsDoc.DEFAULTS);
+        this.compiled = ConnectionLines.of(ConnectionsDoc.DEFAULTS);
     }
 
     @Override
@@ -133,7 +127,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
             schedulePoll(subject, vanilla, 0, firstJoin);
             return;
         }
-        if (announce(joinSection(firstJoin), subject)) {
+        if (announce(compiled.joined(firstJoin), subject)) {
             event.setJoinMessage(null);
         }
     }
@@ -172,7 +166,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
             schedulePoll(subject, vanilla, elapsedTicks, firstJoin);
             return;
         }
-        if (announce(joinSection(firstJoin), subject)) {
+        if (announce(compiled.joined(firstJoin), subject)) {
             return;
         }
         if (vanilla == null || vanilla.isEmpty()) {
@@ -183,18 +177,8 @@ public final class ConnectionsService implements GlossService, Listener, Registr
         }
     }
 
-    private CompiledSection joinSection(boolean firstJoin) {
-        Compiled current = compiled;
-        return firstJoin && current.firstJoin().section().active() ? current.firstJoin() : current.join();
-    }
-
-    private boolean announce(CompiledSection section, Player subject) {
-        if (!enabled() || !section.section().active()) {
-            return false;
-        }
-        GlossConditionScope gate = GlossConditionScope.viewer(plugin, subject);
-        if (!compiled.show().matches(gate, conditionErrors)
-            || !section.section().show().matches(gate, conditionErrors)) {
+    private boolean announce(ConnectionLines.Line section, Player subject) {
+        if (!enabled() || !compiled.announces(section, GlossConditionScope.viewer(plugin, subject), conditionErrors)) {
             return false;
         }
         String console = render(section, subject, subject);
@@ -211,16 +195,10 @@ public final class ConnectionsService implements GlossService, Listener, Registr
         return true;
     }
 
-    private String render(CompiledSection section, Player viewer, Player subject) {
+    private String render(ConnectionLines.Line section, Player viewer, Player subject) {
         GlossConditionScope scope = new GlossConditionScope(plugin,
             GlossConditionContext.subject(viewer, subject, null, Map.of()));
-        ConnectionsDoc.Presentation presentation = section.section().presentation();
-        for (CompiledVariant variant : section.variants()) {
-            if (variant.when().matches(scope, conditionErrors)) {
-                presentation = variant.presentation();
-                break;
-            }
-        }
+        ConnectionsDoc.Presentation presentation = section.presentation(scope, conditionErrors);
         if (presentation.text().isEmpty()) {
             return "";
         }
@@ -240,32 +218,7 @@ public final class ConnectionsService implements GlossService, Listener, Registr
 
     private void rebuild() {
         GlossDocument<ConnectionsDoc> document = registry.get(ConnectionsDoc.KIND);
-        compiled = Compiled.of(document == null ? ConnectionsDoc.DEFAULTS : document.value());
-    }
-
-    private record Compiled(ShowCondition show, CompiledSection join, CompiledSection leave,
-                            CompiledSection firstJoin) {
-        private static Compiled of(ConnectionsDoc document) {
-            return new Compiled(document.show(), CompiledSection.of(document.join(), "join"),
-                CompiledSection.of(document.leave(), "leave"), CompiledSection.of(document.firstJoin(), "firstJoin"));
-        }
-    }
-
-    private record CompiledSection(ConnectionsDoc.Section section, List<CompiledVariant> variants) {
-        private static CompiledSection of(ConnectionsDoc.Section section, String key) {
-            List<ConnectionsDoc.Variant> declared = section.variants();
-            List<CompiledVariant> compiled = new ArrayList<>(declared.size());
-            for (int index = 0; index < declared.size(); index++) {
-                ConnectionsDoc.Variant variant = declared.get(index);
-                compiled.add(new CompiledVariant(ConditionCompiler.compile(new ConditionSource(
-                    "connections." + key + ".variants[" + index + "].when", variant.when())),
-                    variant.presentation()));
-            }
-            return new CompiledSection(section, List.copyOf(compiled));
-        }
-    }
-
-    private record CompiledVariant(CompiledCondition when, ConnectionsDoc.Presentation presentation) {
+        compiled = ConnectionLines.of(document == null ? ConnectionsDoc.DEFAULTS : document.value());
     }
 
     @Override

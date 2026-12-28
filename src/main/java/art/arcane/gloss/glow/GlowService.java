@@ -22,7 +22,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -40,9 +39,6 @@ import java.util.concurrent.ConcurrentMap;
 public final class GlowService implements GlossService, Listener {
     public static final String NAME = "glow";
     public static final String PURPOSE = "glow";
-
-    private static final Comparator<GlowTag> STRONGEST_FIRST =
-        Comparator.comparingInt(GlowTag::priority).reversed().thenComparing(GlowTag::purpose);
 
     private record Key(UUID viewerId, UUID targetId) {
     }
@@ -168,9 +164,7 @@ public final class GlowService implements GlossService, Listener {
         synchronized (viewerLock(key.viewerId())) {
             entry = admit(key, viewer, target);
             synchronized (entry) {
-                entry.tags.removeIf(existing -> existing.purpose().equals(tag.purpose()));
-                entry.tags.add(tag);
-                entry.tags.sort(STRONGEST_FIRST);
+                GlowChoice.claim(entry.tags, tag);
                 entry.revision++;
             }
         }
@@ -205,7 +199,7 @@ public final class GlowService implements GlossService, Listener {
             return null;
         }
         synchronized (entry) {
-            return entry.tags.isEmpty() ? null : entry.tags.getFirst();
+            return GlowChoice.shown(entry.tags);
         }
     }
 
@@ -253,7 +247,7 @@ public final class GlowService implements GlossService, Listener {
                     if (entries.get(mapped.getKey()) != entry) {
                         continue;
                     }
-                    boolean changed = entry.tags.removeIf(tag -> tag.expired(nowMs));
+                    boolean changed = GlowChoice.expire(entry.tags, nowMs);
                     if (entry.tags.isEmpty()) {
                         entries.remove(mapped.getKey(), entry);
                         clearEntry(mapped.getKey(), entry);
@@ -339,7 +333,7 @@ public final class GlowService implements GlossService, Listener {
                 continue;
             }
             synchronized (entry) {
-                if (entry.tags.removeIf(tag -> tag.expired(now))) {
+                if (GlowChoice.expire(entry.tags, now)) {
                     entry.revision++;
                 }
                 if (entry.tags.isEmpty() && entries.remove(key, entry)) {
@@ -474,7 +468,7 @@ public final class GlowService implements GlossService, Listener {
             return;
         }
         bindEntityId(key.viewerId(), entry, sample.entityId());
-        GlowTag top = entry.tags.getFirst();
+        GlowTag top = GlowChoice.shown(entry.tags);
         TeamAllocator.TeamStyle style = new TeamAllocator.TeamStyle("", "", top.color(),
             TeamAllocator.NameTagVisibility.ALWAYS, TeamAllocator.CollisionRule.ALWAYS);
         if (entry.handle == null) {

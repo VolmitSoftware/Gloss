@@ -1,0 +1,10 @@
+[
+{"steps":[["push","night",18000,null,40]],"sky":{"purpose":"night","time":18000,"weather":null,"border":null,"fadeTicks":40}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5]],"sky":{"purpose":"rain","time":18000,"weather":"rain","border":null,"fadeTicks":40}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5],["push","noon",6000,"clear",20]],"sky":{"purpose":"noon","time":6000,"weather":"clear","border":null,"fadeTicks":20}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5],["push","noon",6000,"clear",20],["push","night",17000,null,10]],"sky":{"purpose":"night","time":17000,"weather":"clear","border":null,"fadeTicks":10}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5],["push","noon",6000,"clear",20],["push","night",17000,null,10],["release","gone",null,null,0]],"sky":{"purpose":"night","time":17000,"weather":"clear","border":null,"fadeTicks":10}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5],["push","noon",6000,"clear",20],["push","night",17000,null,10],["release","gone",null,null,0],["release","noon",null,null,0]],"sky":{"purpose":"night","time":17000,"weather":"rain","border":null,"fadeTicks":10}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5],["push","noon",6000,"clear",20],["push","night",17000,null,10],["release","gone",null,null,0],["release","noon",null,null,0],["release","night",null,null,0]],"sky":{"purpose":"rain","time":null,"weather":"rain","border":null,"fadeTicks":0}},
+{"steps":[["push","night",18000,null,40],["push","rain",null,"rain",5],["push","noon",6000,"clear",20],["push","night",17000,null,10],["release","gone",null,null,0],["release","noon",null,null,0],["release","night",null,null,0],["release","rain",null,null,0]],"sky":null}
+]

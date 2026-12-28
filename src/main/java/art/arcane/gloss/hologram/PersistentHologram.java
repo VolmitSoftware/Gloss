@@ -102,8 +102,6 @@ final class PersistentHologram implements AnchoredHologram {
     private record PresentationMemo(long tick, long generation, String page, ResolvedPresentation presentation) {}
     private record VisibilityMemo(ShowCondition condition, long generation, long nextTick, boolean visible) {}
 
-    private record VariantMatch(HologramDoc.Variant variant, ShowCondition condition) {}
-
     private record ResolvedPresentation(String key, LineSet lines, IconDisplayStyle style,
                                         HologramBox box, List<ParticleLayer> particles) {}
 
@@ -137,7 +135,7 @@ final class PersistentHologram implements AnchoredHologram {
     private final Map<Long, StaticSegments> staticSegmentsByGeneration = new ConcurrentHashMap<>();
     private final AtomicLong lineGenerations = new AtomicLong();
     private volatile List<HologramDoc.Variant> variants = List.of();
-    private volatile List<VariantMatch> variantMatches = List.of();
+    private volatile List<HologramLook> looks = List.of();
     private final Map<String, ResolvedPresentation> presentations = new ConcurrentHashMap<>();
     private final Map<UUID, PresentationMemo> viewerPresentations = new ConcurrentHashMap<>();
     private final Map<UUID, IconDisplayStyle> viewerStyles = new ConcurrentHashMap<>();
@@ -373,11 +371,7 @@ final class PersistentHologram implements AnchoredHologram {
         revision = doc.revision();
         actions = doc.actions();
         variants = doc.variants();
-        List<VariantMatch> matches = new ArrayList<>();
-        for (HologramDoc.Variant variant : variants) {
-            matches.add(new VariantMatch(variant, ShowCondition.of(variant.when())));
-        }
-        variantMatches = List.copyOf(matches);
+        looks = HologramLook.of(variants);
         hitbox = doc.hitbox();
         synchronized (linesLock) {
             publishDocument(doc.lines(), doc.pages());
@@ -1678,13 +1672,8 @@ final class PersistentHologram implements AnchoredHologram {
             page = chosen.id();
             selected = pageSets.get(page);
         }
-        HologramDoc.Variant variant = null;
-        for (VariantMatch match : variantMatches) {
-            if (match.condition().matches(service.plugin(), viewer)) {
-                variant = match.variant();
-                break;
-            }
-        }
+        HologramDoc.Variant variant = HologramLook.select(looks,
+            condition -> condition.matches(service.plugin(), viewer));
         String key = generation + "/" + page + "/" + (variant == null ? "" : variant.id());
         ResolvedPresentation cached = presentations.get(key);
         if (cached != null) {

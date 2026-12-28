@@ -51,21 +51,16 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 public final class DamageIndicatorsService implements Listener, RegistryOwner {
-    private static final int DRIVER_INTERVAL_TICKS = 2;
-    private static final long BUDGET_WINDOW_MS = 1000L;
+    static final int DRIVER_INTERVAL_TICKS = 2;
 
     private final Gloss plugin;
     private final ShippedDefaults defaults;
     private final DocumentRegistry<DamageIndicatorSettingsDoc> settings;
-    private final Map<UUID, Long> debounce = new ConcurrentHashMap<>();
-    private final IndicatorSampleWindow samples = new IndicatorSampleWindow();
-    private final SlidingWindowRateLimiter rateLimiter = new SlidingWindowRateLimiter();
+    private final IndicatorGates gates = new IndicatorGates(new SlidingWindowRateLimiter());
     private final Map<String, LiveIndicator> live = new ConcurrentHashMap<>();
     private final IndicatorChunkIndex<LiveIndicator> index = new IndicatorChunkIndex<>();
     private final AtomicLong sequence = new AtomicLong();
     private final AtomicLong lifecycleEpoch = new AtomicLong();
-    private final IndicatorBudget budget = new IndicatorBudget(BUDGET_WINDOW_MS);
-    private final AdmissionBudget admissions = new AdmissionBudget(Integer.MAX_VALUE);
     private final BoundedConditionErrorCallback conditionErrors = BoundedConditionErrorCallback.bounded(
         32, error -> Gloss.logExceptionStackThrottled(false,
             "damage-indicator-condition-" + error.path(), error.cause(),
@@ -105,7 +100,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
     public void disable() {
         unregister();
         destroyAll();
-        debounce.clear();
+        gates.clearDebounce();
         if (started) {
             plugin.runtime().watchdog().unregister(DamageIndicatorSettingsDoc.KIND);
             settings.close();
@@ -137,7 +132,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
     }
 
     public int activeCount() {
-        return admissions.active();
+        return gates.active();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -213,7 +208,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         }
         unregister();
         destroyAll();
-        debounce.clear();
+        gates.clearDebounce();
     }
 
     private void loadSettings() {
@@ -255,12 +250,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
 
     private void drive() {
         long now = nowMs();
-        Iterator<Map.Entry<UUID, Long>> debounced = debounce.entrySet().iterator();
-        while (debounced.hasNext()) {
-            if (debounced.next().getValue() <= now) {
-                debounced.remove();
-            }
-        }
+        gates.expireDebounce(now);
         Iterator<Map.Entry<String, LiveIndicator>> indicators = live.entrySet().iterator();
         while (indicators.hasNext()) {
             Map.Entry<String, LiveIndicator> entry = indicators.next();
@@ -284,7 +274,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         }
         UUID entityId = living.getUniqueId();
         DamageIndicatorSettingsDoc.Limits limits = snapshot.document().limits();
-        AdmissionBudget.Lease lease = samples.begin(entityId, limits.maxPendingSamples());
+        AdmissionBudget.Lease lease = gates.begin(entityId, limits);
         if (lease == null) {
             return;
         }
@@ -296,13 +286,13 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
             }
             double before = living.getHealth();
             scheduled = FoliaScheduler.runEntity(plugin, living, () -> {
-                if (samples.finish(entityId, lease)) {
+                if (gates.finish(entityId, lease)) {
                     compare(living, before, snapshot, captured);
                 }
-            }, limits.aggregationTicks(), () -> samples.finish(entityId, lease));
+            }, limits.aggregationTicks(), () -> gates.finish(entityId, lease));
         } finally {
             if (!scheduled) {
-                samples.finish(entityId, lease);
+                gates.finish(entityId, lease);
             }
         }
     }
@@ -310,24 +300,8 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
     /** Builds the event snapshot only once the rate and debounce gates have admitted the event. */
     DamageIndicatorEventSnapshot admit(UUID entityId, int maxPerSecond, long nowMs,
                                        Supplier<DamageIndicatorEventSnapshot> eventSnapshot) {
-        if (budget.saturated(nowMs, maxPerSecond)) {
-            return null;
-        }
-        if (!claimDebounce(debounce, entityId, nowMs, activeSettings.document().limits().debounceMs())) {
-            return null;
-        }
-        return eventSnapshot.get();
-    }
-
-    static boolean claimDebounce(Map<UUID, Long> debounce, UUID entityId, long nowMs, long windowMs) {
-        Long existing = debounce.putIfAbsent(entityId, nowMs + windowMs);
-        if (existing == null) {
-            return true;
-        }
-        if (existing > nowMs) {
-            return false;
-        }
-        return debounce.replace(entityId, existing, nowMs + windowMs);
+        long debounceMs = activeSettings.document().limits().debounceMs();
+        return gates.admits(entityId, maxPerSecond, debounceMs, nowMs) ? eventSnapshot.get() : null;
     }
 
     private void compare(LivingEntity living, double before, ActiveSettings snapshot,
@@ -336,9 +310,9 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
             return;
         }
         double after = living.getHealth();
-        double amount = eventSnapshot.damage() ? before - after : after - before;
+        double amount = IndicatorGates.amount(eventSnapshot.damage(), before, after);
         DamageIndicatorSettingsDoc document = snapshot.document();
-        if (amount <= document.limits().minimumDelta()) {
+        if (!IndicatorGates.counts(amount, document.limits())) {
             return;
         }
         Map<String, Object> values = eventSnapshot.values(living, plugin, amount);
@@ -349,11 +323,9 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         if (presentation == null) {
             return;
         }
-        int limit = document.limits().maxPerSecond();
-        if (!rateLimiter.tryAcquire(limit)) {
+        if (!gates.passes(document.limits().maxPerSecond(), nowMs())) {
             return;
         }
-        budget.record(nowMs(), limit);
         spawn(living, amount, eventSnapshot.damage(), snapshot, presentation, values);
     }
 
@@ -366,8 +338,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
             return;
         }
         DamageIndicatorSettingsDoc.Limits limits = snapshot.document().limits();
-        AdmissionBudget.Lease admission = admissions.tryAcquire(
-            liveLimit(limits.maxPerSecond(), limits.lifetimeMs(), plugin.runtime().cfg().indicators().maxActive()));
+        AdmissionBudget.Lease admission = gates.show(limits, plugin.runtime().cfg().indicators().maxActive());
         if (admission == null) {
             return;
         }
@@ -451,7 +422,7 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
     }
 
     private void destroyAll() {
-        samples.clear();
+        gates.clearSamples();
         int failures = 0;
         for (Map.Entry<String, LiveIndicator> entry : live.entrySet()) {
             LiveIndicator indicator = entry.getValue();
@@ -499,17 +470,6 @@ public final class DamageIndicatorsService implements Listener, RegistryOwner {
         return first.getWorld() == second.getWorld()
             && (first.getBlockX() >> 4) == (second.getBlockX() >> 4)
             && (first.getBlockZ() >> 4) == (second.getBlockZ() >> 4);
-    }
-
-    static int liveLimit(int maxPerSecond, long maxMsAlive, int maximum) {
-        long rate = Math.max(1L, maxPerSecond);
-        long lifetime = Math.max(1L, maxMsAlive);
-        int limit = Math.max(1, maximum);
-        if (lifetime > (limit * 1000L) / rate) {
-            return limit;
-        }
-        long expected = (rate * lifetime + 999L) / 1000L;
-        return (int) Math.min(limit, Math.max(1L, expected));
     }
 
     static boolean spawnStillCurrent(boolean listening, long currentEpoch, long spawnEpoch, boolean enabled) {

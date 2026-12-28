@@ -137,7 +137,7 @@ public class GlossSchemaContractTest {
     JsonArray modes = navigation.getAsJsonObject("properties").getAsJsonObject("mode").getAsJsonArray("enum");
 
     assertTrue(actionTypes.asList().stream().anyMatch(value -> "navigate".equals(value.getAsString())));
-    assertEquals(List.of("push", "replace", "back", "home", "close"),
+    assertEquals(List.of("push", "replace", "back", "home", "close", "page"),
         modes.asList().stream().map(value -> value.getAsString()).toList());
   }
 

@@ -1,0 +1,14 @@
+[
+{"pages":["first","second","Third"],"current":null,"target":"next","page":"second"},
+{"pages":["first","second","Third"],"current":"first","target":"NEXT","page":"second"},
+{"pages":["first","second","Third"],"current":"Third","target":"next","page":"first"},
+{"pages":["first","second","Third"],"current":null,"target":"prev","page":"Third"},
+{"pages":["first","second","Third"],"current":"second","target":"prev","page":"first"},
+{"pages":["first","second","Third"],"current":"gone","target":"next","page":"second"},
+{"pages":["first","second","Third"],"current":"first","target":"Third","page":"Third"},
+{"pages":["first","second","Third"],"current":"first","target":" second ","page":"second"},
+{"pages":["first","second","Third"],"current":"first","target":"third","page":null},
+{"pages":["first","second","Third"],"current":"first","target":"","page":null},
+{"pages":["first","second","Third"],"current":"first","target":null,"page":null},
+{"pages":[],"current":null,"target":"next","page":null}
+]

@@ -1,0 +1,7 @@
+[
+{"raw":"","parsed":{}},
+{"raw":"  ","parsed":{}},
+{"raw":"to=spawn times=2 fast","parsed":{"fast":true,"times":2.0,"to":"spawn"}},
+{"raw":"a=TRUE b=false c==x =d e=","parsed":{"=d":true,"a":true,"b":false,"c":"=x","e":""}},
+{"raw":"speed=1.5e2 name=Ann-Marie","parsed":{"name":"Ann-Marie","speed":150.0}}
+]

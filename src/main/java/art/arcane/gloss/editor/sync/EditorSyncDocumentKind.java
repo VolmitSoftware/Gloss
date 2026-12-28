@@ -322,9 +322,14 @@ public enum EditorSyncDocumentKind {
   }
 
   public ParsedDocument parse(String id, String source, DocumentPresetCatalog presets) {
+    return parse(id, resolve(source, presets));
+  }
+
+  /** {@code source} with the values its preset and the defaults of this kind give it. */
+  String resolve(String source, DocumentPresetCatalog presets) {
     String collection = layout == Layout.SINGLE
         ? storageName.substring(0, storageName.length() - ".json".length()) : storageName;
-    return parse(id, presets.resolve(collection, source));
+    return presets.resolve(collection, source);
   }
 
   String wireSource(String id, String source, ParsedDocument parsed) {

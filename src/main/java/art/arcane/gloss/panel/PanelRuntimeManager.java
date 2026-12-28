@@ -5,6 +5,7 @@ import art.arcane.gloss.GlossConfig;
 import art.arcane.gloss.bedrock.BedrockPolicy;
 import art.arcane.gloss.bedrock.BedrockSurface;
 import art.arcane.gloss.menu.MenuSession;
+import art.arcane.gloss.menu.NearestHit;
 import art.arcane.gloss.menu.action.NavigationResult;
 import art.arcane.gloss.menu.components.ClickableComponent;
 import art.arcane.gloss.menu.components.MenuComponent;
@@ -665,7 +666,7 @@ public final class PanelRuntimeManager implements PanelServiceListener {
           continue;
         }
         double range = definition.visibility().viewRange();
-        if (!editing && PanelPlacement.distanceSquared(effective, location) > range * range) {
+        if (!editing && !PanelReach.within(PanelPlacement.distanceSquared(effective, location), range)) {
           continue;
         }
         inRange.add(definition.uuid());
@@ -801,24 +802,19 @@ public final class PanelRuntimeManager implements PanelServiceListener {
         if ((!editing && (!canView(definition) || !canInteract(definition)))
             || currentEffective == null
             || !view.effectiveTransform().equals(currentEffective)
-            || PanelPlacement.distanceSquared(view.effectiveTransform(), eye) > interactionRange * interactionRange) {
+            || !PanelReach.within(PanelPlacement.distanceSquared(view.effectiveTransform(), eye), interactionRange)) {
           continue;
         }
         MenuSession session = view.session();
         if (session == null) {
           continue;
         }
-        for (MenuComponent<?> component : session.getComponents()) {
-          if (!(component instanceof ClickableComponent<?> clickable)) {
-            continue;
-          }
-          OptionalDouble distance = clickable.intersectionDistance(origin, direction);
-          if (distance.isEmpty() || distance.getAsDouble() > interactionRange) {
-            continue;
-          }
-          if (nearest == null || distance.getAsDouble() < nearest.distance()) {
-            nearest = new PanelClickTarget(view, clickable, distance.getAsDouble());
-          }
+        NearestHit<MenuComponent<?>> hit = NearestHit.of(session.getComponents(),
+            component -> component instanceof ClickableComponent<?> clickable
+                ? clickable.intersectionDistance(origin, direction) : OptionalDouble.empty(),
+            interactionRange);
+        if (hit != null && (nearest == null || hit.distance() < nearest.distance())) {
+          nearest = new PanelClickTarget(view, (ClickableComponent<?>) hit.target(), hit.distance());
         }
       }
       return nearest;

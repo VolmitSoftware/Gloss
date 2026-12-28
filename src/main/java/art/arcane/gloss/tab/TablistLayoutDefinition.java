@@ -113,6 +113,10 @@ public final class TablistLayoutDefinition {
         public boolean countsOverflow() {
             return overflow.equals("count");
         }
+
+        String overflowText(int hidden) {
+            return overflowFormat.replace("{count}", Integer.toString(hidden));
+        }
     }
 
     public record SortKey(String expression, String type, String direction) {
