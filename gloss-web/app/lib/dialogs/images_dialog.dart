@@ -122,6 +122,9 @@ class _ImagesDialogState extends State<ImagesDialog> {
     );
   }
 
+  /// Notes that a message has room for. The list shows the size of each image.
+  static const int _mostNotes = 2;
+
   void _tell(ImageAddOutcome outcome, {required int tried}) {
     setState(() {
       _refused = outcome.errors;
@@ -129,15 +132,20 @@ class _ImagesDialogState extends State<ImagesDialog> {
     });
     _mark(outcome.added);
     if (outcome.added.isEmpty) return;
-    final String text = <String>[
-      huiPlural(
-        'images.added_count_short',
-        outcome.added.length,
-        oneEnglish: 'Added {count} image',
-        otherEnglish: 'Added {count} images',
-      ),
-      ...outcome.warnings,
-    ].join('. ');
+    final String added = huiPlural(
+      'images.added_count_short',
+      outcome.added.length,
+      oneEnglish: 'Added {count} image',
+      otherEnglish: 'Added {count} images',
+    );
+    final int more = outcome.warnings.length - _mostNotes;
+    final String text = outcome.warnings.isEmpty
+        ? added
+        : <String>[
+            '$added.',
+            ...outcome.warnings.take(_mostNotes),
+            if (more > 0) '+$more',
+          ].join(' ');
     outcome.warnings.isEmpty
         ? _session.messages.done(text, slot: 'images')
         : _session.messages.warn(text, slot: 'images');
@@ -233,7 +241,7 @@ class _ImagesDialogState extends State<ImagesDialog> {
     }
     return DialogBox(
       title: huiText('Images'),
-      width: 860,
+      width: 1040,
       actions: <Widget>[
         if (_picks) ...<Widget>[
           Button.outline(
@@ -257,7 +265,7 @@ class _ImagesDialogState extends State<ImagesDialog> {
         ],
       ],
       child: DialogRoom(
-        height: 520,
+        height: 600,
         taken: _picks ? 150 : 80,
         child: StyledBox(
           styles: const <BoxStyle>[_column],

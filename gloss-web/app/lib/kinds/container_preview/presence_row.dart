@@ -15,7 +15,6 @@ final class PresenceRow extends RowSpec {
     this.starts = const <String, Object?>{},
     this.make,
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
   });

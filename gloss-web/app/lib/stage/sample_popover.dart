@@ -159,9 +159,8 @@ class SampleRows extends StatelessWidget {
                 ),
                 if (spec != null)
                   for (final SampleRow row in spec.sampleRows)
-                    if ((session.advanced || !row.advanced) &&
-                        (row.within == null ||
-                            sample.extra<bool>(spec.kind, row.within!)))
+                    if (row.within == null ||
+                        sample.extra<bool>(spec.kind, row.within!))
                       _own(session, spec.kind, row),
               ],
             ),

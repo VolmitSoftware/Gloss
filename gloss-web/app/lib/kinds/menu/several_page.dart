@@ -136,11 +136,7 @@ class _MovesState extends State<_Moves> {
 /// One show condition for all of them.
 final class _ShowAll extends RowSpec {
   const _ShowAll()
-    : super(
-        const JsonPath('shows'),
-        const Words('Show condition'),
-        advanced: true,
-      );
+    : super(const JsonPath('shows'), const Words('Show condition'));
 
   @override
   List<JsonPath> get paths => const <JsonPath>[];

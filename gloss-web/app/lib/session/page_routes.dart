@@ -133,7 +133,6 @@ extension EditorRoutes on EditorSession {
     ui.inWorld = world;
     _followDocument();
     _namePage();
-    _leaveHiddenDocument();
   }
 
   /// Shows the settings of the document [id] beside the World, or the list of

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Papildomas ekrano poslinkis vienai ašiai.",
     "Additive per-axis display rotation.": "Papildomas ekrano sukimas vienai ašiai.",
     "Address": "Adresas",
-    "Advanced": "Išplėstinis",
     "Advanced modifiers": "Išplėstiniai modifikatoriai",
     "Advancements": "Pasiekimai",
     "Adventure": "Nuotykių",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Aukštis, tas pats uiScale daugyba ir ta pati paspaudimo plokštumos nuoroda kaip X – plius viena papildoma pasekmė: ji padidina eilutės aukštį, naudojamą kelių eilučių teksto ir vaizdo piktogramoms išdėstyti, taigi jį pakeitus, linijos perkeliamos tarpais ir perkeliamas vertikalus piktogramos inkaras, o ne tik ištempiami glifai.",
     "Help": "Pagalba",
     "Help and settings": "Pagalba ir nustatymai",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Pagalba, spartieji klavišai, ši apžvalga ir nustatymai. Paprastas režimas slepia ekspertų laukelius; išplėstinis rodo visus.",
+    "Help, shortcuts, this tour and settings.": "Pagalba, spartieji klavišai, ši apžvalga ir nustatymai.",
     "Hidden": "Paslėpta",
     "Hidden beyond {blocks} blocks": "Nematoma toliau nei {blocks} blokų",
     "Hidden by \"{setting}\".": "Paslėpta dėl „{setting}“.",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "32 bitų sveikasis skaičius su ženklu; fiksuotos reikšmės negali būti neigiamos.",
     "Signs and colors of the health bar.": "Gyvybių juostos ženklai ir spalvos.",
     "Signs in the health bar, 1 through 40.": "Ženklų skaičius gyvybių juostoje, nuo 1 iki 40.",
-    "Simple": "Paprastas",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Paprastas režimas slepia ekspertams skirtas rūšis ir laukus. Išplėstinis rodo viską.",
     "Simulate request selection": "Modeliuoti parinkimą pagal užklausą",
     "Simulated server state": "Modeliuojama serverio būsena",
     "Simulation": "Modeliavimas",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Pakeičia paveikslėlį tik šiam įrašui, tad atsitiktinis parinkimas pakeičia piktogramą kartu su tekstu. Palikite tuščią, kad būtų grįžtama prie dokumento piktogramos. Galioja ta pati PNG ir 64x64 taisyklė.",
     "Sweep duration": "Šlavimo trukmė",
     "Switch": "Pagal atvejį",
-    "Switch to Advanced": "Perjungti į išplėstinį režimą",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Perjunkite į FIXED, kad naudotumėte abu kampus, VERTICAL, kad išlaikytumėte žingsnį, arba HORIZONTAL, kad išlaikytumėte posvyrį.",
     "Switched off": "Išjungta",
     "Sync": "Sinchronizuoti",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} pasikeitė ir serveryje.",
     "{name} changed while its text was not applied.": "{name} pasikeitė, kol tekstas buvo nepritaikytas.",
     "{name} expects exactly one argument, got {count}": "{name} tikisi tiksliai vienas argumentas, gavo {count}",
-    "{name} is in Advanced.": "{name} yra išplėstiniame režime.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} nepaskelbtas peržiūrint šią kategoriją; ten skaitoma kaip neišspręsta.",
     "{name} is taken.": "{name} jau užimtas.",
     "{name} is the server copy now": "{name} dabar yra serverio kopija",
@@ -4626,11 +4621,6 @@
       "one": "{count} nuspaudžiamas persidengimas",
       "other": "{count} paspaudžiamas dubliavimasis"
     },
-    "contents.in_advanced": {
-      "few": "{count} dalys išplėstiniame režime",
-      "one": "{count} dalis išplėstiniame režime",
-      "other": "{count} dalių išplėstiniame režime"
-    },
     "custom_items.storage_failure": {
       "few": "Įkeltas {count} žaidimo daiktus, bet ši naršyklė atsisakė juos išsaugoti, todėl jie bus dingo po perkrovimo.",
       "one": "Įkeltas {count} punktas, bet ši naršyklė atsisakė jį išsaugoti, todėl jis bus dingo po perkrovimo.",
@@ -4640,11 +4630,6 @@
       "few": "{count} žaidimo taktai",
       "one": "{count} žaidimo taktas",
       "other": "{count} žaidimo taktų"
-    },
-    "empty.advanced": {
-      "few": "{count} dokumentai yra išplėstiniame režime.",
-      "one": "{count} dokumentas yra išplėstiniame režime.",
-      "other": "{count} dokumentų yra išplėstiniame režime."
     },
     "export.errors": {
       "few": "Gloss gali atsisakyti įkelti šį failą: {count} klaidos.",
@@ -4761,40 +4746,15 @@
       "one": "Aplankas {folder} ištrintas, {count} dokumentas perkeltas aukščiau",
       "other": "Aplankas {folder} ištrintas, {count} dokumentų perkelta aukščiau"
     },
-    "library.in_advanced": {
-      "few": "{count} išplėstiniame režime",
-      "one": "{count} išplėstiniame režime",
-      "other": "{count} išplėstiniame režime"
-    },
     "library.moved": {
       "few": "{count} įrašai perkelti į {folder}",
       "one": "{count} įrašas perkeltas į {folder}",
       "other": "{count} įrašų perkelta į {folder}"
     },
-    "mode.imported_in_advanced": {
-      "few": "{count} importuoti dokumentai yra išplėstiniame režime.",
-      "one": "{count} importuotas dokumentas yra išplėstiniame režime.",
-      "other": "{count} importuotų dokumentų yra išplėstiniame režime."
-    },
-    "mode.imported_some_in_advanced": {
-      "few": "{count} iš {total} importuotų dokumentų yra išplėstiniame režime.",
-      "one": "{count} iš {total} importuotų dokumentų yra išplėstiniame režime.",
-      "other": "{count} iš {total} importuotų dokumentų yra išplėstiniame režime."
-    },
-    "mode.new_in_advanced": {
-      "few": "{count} nauji dokumentai yra išplėstiniame režime.",
-      "one": "{count} naujas dokumentas yra išplėstiniame režime.",
-      "other": "{count} naujų dokumentų yra išplėstiniame režime."
-    },
     "motd.readout.excess-lines": {
       "few": "įrašas turi {count} linijas; Gloss atmeta anksčiau buvusį {maximum}",
       "one": "įrašas turi {count} liniją; Gloss atmeta anksčiau buvusį {maximum}",
       "other": "įrašas turi {count} linijas; Gloss atmeta anksčiau buvusį {maximum}"
-    },
-    "new_document.in_advanced": {
-      "few": "{count} rūšys išplėstiniame režime",
-      "one": "{count} rūšis išplėstiniame režime",
-      "other": "{count} rūšių išplėstiniame režime"
     },
     "play.log.dropped": {
       "few": "Nebėra {count} senesnių įrašų",
@@ -4830,11 +4790,6 @@
       "few": "Programa pakeitė {count} dokumentus",
       "one": "Programa pakeitė {count} dokumentą",
       "other": "Programa pakeitė {count} dokumentų"
-    },
-    "properties.in_advanced": {
-      "few": "{count} nustatymai išplėstiniame režime",
-      "one": "{count} nustatymas išplėstiniame režime",
-      "other": "{count} nustatymų išplėstiniame režime"
     },
     "rename.flow_maps": {
       "few": "{count} srauto žemėlapiai",

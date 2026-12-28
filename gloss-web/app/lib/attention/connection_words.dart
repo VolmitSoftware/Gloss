@@ -46,7 +46,7 @@ import '../services/server/transport.dart';
   };
 }
 
-/// The way to the server that is in use, for Advanced.
+/// The way to the server that is in use.
 String pathLabel(ConnectionPath path) => switch (path) {
   ConnectionPath.direct => huiText('Direct'),
   ConnectionPath.relay => huiText('Relay'),

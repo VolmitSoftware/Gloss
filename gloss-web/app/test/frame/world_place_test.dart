@@ -4,7 +4,6 @@ library;
 import 'dart:async';
 
 import 'package:arcane_ui/workbench.dart' show WorkRow;
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -19,16 +18,14 @@ void main() {
   String address(ScreenDriver screen) =>
       '#${screen.host.routes.location}'.replaceFirst('##', '#');
 
-  Future<ScreenDriver> two({EditorMode? mode = EditorMode.advanced}) async =>
-      ScreenDriver.open(
-        mode: mode,
-        host: await fixtureHost(
-          kinds: const <WorkspaceDocKind>[
-            WorkspaceDocKind.hologram,
-            WorkspaceDocKind.scoreboard,
-          ],
-        ),
-      );
+  Future<ScreenDriver> two() async => ScreenDriver.open(
+    host: await fixtureHost(
+      kinds: const <WorkspaceDocKind>[
+        WorkspaceDocKind.hologram,
+        WorkspaceDocKind.scoreboard,
+      ],
+    ),
+  );
 
   test('the first row of the Library opens it, and Back returns', () async {
     final ScreenDriver screen = await two();
@@ -129,26 +126,6 @@ void main() {
     expect(screen.session.ui.worldPick, isNull);
     await screen.press('Undo');
     expect(screen.session.ui.worldPick, hologram);
-  });
-
-  test('Simple shows there what only Advanced lists', () async {
-    final ScreenDriver screen = await ScreenDriver.open(
-      mode: EditorMode.simple,
-      host: await fixtureHost(
-        kinds: const <WorkspaceDocKind>[
-          WorkspaceDocKind.hologram,
-          WorkspaceDocKind.nametag,
-        ],
-      ),
-    );
-    final Workspace workspace = screen.session.open!.workspace;
-    final String nametag = fixtureId(workspace, WorkspaceDocKind.nametag);
-    screen.session
-      ..showWorld()
-      ..pickInWorld(nametag);
-    await screen.settle();
-    expect(workspace.activeId, nametag);
-    expect(screen.session.ui.worldPick, nametag);
   });
 
   test('reading the workspace again stays there', () async {

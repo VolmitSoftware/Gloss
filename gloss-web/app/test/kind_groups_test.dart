@@ -14,7 +14,7 @@ void main() {
 
   test('groups hold the kinds the plan names, in order', () {
     List<WorkspaceDocKind> members(KindGroup group) => <WorkspaceDocKind>[
-      for (final KindInfo info in kindsIn(group, advanced: true)) info.kind,
+      for (final KindInfo info in kindsIn(group)) info.kind,
     ];
     expect(members(KindGroup.screens), <WorkspaceDocKind>[
       WorkspaceDocKind.menu,
@@ -57,22 +57,6 @@ void main() {
     ]);
   });
 
-  test('Simple leaves out shared resources and flow maps', () {
-    expect(groupsFor(advanced: false), isNot(contains(KindGroup.shared)));
-    expect(groupsFor(advanced: true), KindGroup.values);
-    expect(
-      kindsIn(KindGroup.screens, advanced: false).map((KindInfo i) => i.kind),
-      isNot(contains(WorkspaceDocKind.panel)),
-    );
-    for (final KindInfo info in kindInfos) {
-      expect(
-        info.advanced,
-        info.group == KindGroup.shared || info.kind == WorkspaceDocKind.panel,
-        reason: info.kind.name,
-      );
-    }
-  });
-
   test('menus, container previews and chests can be played', () {
     expect(
       <WorkspaceDocKind>[
@@ -111,44 +95,5 @@ void main() {
       expect(info.label, isNotEmpty);
       expect(info.singular, isNotEmpty);
     }
-  });
-
-  group('simpleLanding', () {
-    WorkspaceDoc doc(String id, WorkspaceDocKind kind, int at) => WorkspaceDoc(
-      id: id,
-      title: id,
-      runtimeId: null,
-      json: '{}',
-      updatedAt: at,
-      folderId: null,
-      kind: kind,
-    );
-    final List<WorkspaceDoc> docs = <WorkspaceDoc>[
-      doc('spin', WorkspaceDocKind.animation, 9),
-      doc('lobby', WorkspaceDocKind.menu, 2),
-      doc('sign', WorkspaceDocKind.hologram, 5),
-    ];
-
-    test('Simple lists every kind but flow maps and shared resources', () {
-      expect(listedInMode(docs[0], advanced: false), isFalse);
-      expect(listedInMode(docs[1], advanced: false), isTrue);
-      expect(listedInMode(docs[0], advanced: true), isTrue);
-    });
-
-    test('keeps a document Simple shows', () {
-      expect(simpleLanding(docs, 'lobby'), 'lobby');
-    });
-
-    test('moves off an Advanced kind to the newest document Simple shows', () {
-      expect(simpleLanding(docs, 'spin'), 'sign');
-    });
-
-    test('lands nowhere when Simple shows no document', () {
-      expect(simpleLanding(<WorkspaceDoc>[docs.first], 'spin'), isNull);
-    });
-
-    test('lands on the newest document Simple shows when none is open', () {
-      expect(simpleLanding(docs, null), 'sign');
-    });
   });
 }

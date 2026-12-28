@@ -272,7 +272,7 @@ const pictures = () => {
 const paired = async () => {
   const server = glossServer({marker: {diner: place}});
   await visit({
-    hosted: true, width: 1600, height: 1000, at: '/#/pair', api: server.api, socket: server.socket, storage: {'gloss.mode': 'advanced'},
+    hosted: true, width: 1600, height: 1000, at: '/#/pair', api: server.api, socket: server.socket,
   }, async ({page, panel, start, download}) => {
     await field(page, 'Pairing link').fill(server.code);
     await page.getByText('Twin Peaks').first().waitFor();

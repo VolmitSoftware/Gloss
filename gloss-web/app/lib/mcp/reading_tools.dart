@@ -53,7 +53,6 @@ final class ReadingTools {
         'server': _server(sync),
       'open': ?open == null ? null : _files.pathOf(open),
       if (_session.ui.inWorld) 'view': 'world',
-      'mode': _session.mode.name,
       'undo': ?_files.store.undoLabel,
       'redo': ?_files.store.redoLabel,
       if (_files.open.waiting) 'readOnly': 'Another tab edits this workspace.',

@@ -17,7 +17,6 @@ final class ConditionRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     super.within,

@@ -86,7 +86,7 @@ class _WatchState<T extends Object?> extends State<Watch<T>> {
 /// ```dart
 /// WatchOpen<(String?, bool)>(
 ///   pick: (EditorSession session, OpenWorkspace open) =>
-///       (open.workspace.activeId, session.advanced),
+///       (open.workspace.activeId, open.locked),
 ///   builder: (BuildContext context, OpenWorkspace open, (String?, bool) seen) => ...,
 /// )
 /// ```

@@ -3,7 +3,6 @@
 library;
 
 import 'package:gloss_editor/property/json_path.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
 
@@ -26,8 +25,7 @@ Map<String, Object?> _emoji([
 Future<ScreenDriver> _open(
   Map<String, Object?> document, {
   double width = 1440,
-  EditorMode mode = EditorMode.simple,
-}) => openHud(WorkspaceDocKind.emoji, document, width: width, mode: mode);
+}) => openHud(WorkspaceDocKind.emoji, document, width: width);
 
 void main() {
   for (final double width in <double>[1440, 390]) {
@@ -91,16 +89,6 @@ void main() {
     await screen.settle();
     expect(screen.chat, endsWith('$token (y)'));
     screen.expectText('The show condition is false for this sample.');
-  });
-
-  test('the show condition is for Advanced', () async {
-    final ScreenDriver simple = await _open(_emoji());
-    expect(simple.group('Visibility'), isNull);
-    final ScreenDriver advanced = await _open(
-      _emoji(),
-      mode: EditorMode.advanced,
-    );
-    expect(advanced.group('Visibility'), isNotNull);
   });
 
   test('a glyph that is missing or wrong is named at its field', () async {

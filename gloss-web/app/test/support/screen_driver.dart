@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:arcane_ui_test/arcane_ui_test.dart';
 import 'package:gloss_editor/app.dart';
 import 'package:gloss_editor/dialogs/tour.dart' show tourSeenKey;
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_scope.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/stage/slots.dart';
@@ -36,13 +35,11 @@ final class ScreenDriver {
     String address = '#/workspace',
     double width = 1440,
     double height = 900,
-    EditorMode? mode = EditorMode.advanced,
     bool touch = false,
     bool tour = false,
     SlotRegistry<Widget>? slots,
   }) async {
     final MemoryHost memory = host ?? MemoryHost();
-    if (mode != null) memory.storage.setItem(modeStorageKey, mode.name);
     // The first visit starts with the tour, which lies over everything.
     if (!tour) memory.storage.setItem(tourSeenKey, 'seen');
     memory.routes.write(Uri.parse(address.substring(1)), replace: true);

@@ -17,7 +17,6 @@ import '../property/json_path.dart';
 import '../property/part_menu.dart';
 import '../property/part_tree.dart';
 import '../property/specs.dart';
-import '../session/editor_mode.dart';
 import '../session/editor_scope.dart';
 import '../session/editor_session.dart';
 import '../session/open_workspace.dart';
@@ -59,7 +58,6 @@ class _ContentsViewState extends State<ContentsView> {
       open.store.selectionIds.join('\n'),
       session.ui.part,
       session.ui.groupRevision,
-      session.advanced,
       open.locked,
       open.store.unread,
       _isLoading(open),
@@ -382,34 +380,7 @@ class _ContentsList extends StatelessWidget {
       ),
       onTap: () => _press(line),
     ),
-    ContentsLineKind.advanced => _advanced(line),
   };
-
-  WorkRow _advanced(ContentsLine line) {
-    final String text = parts.spec.groups.isEmpty
-        ? huiPlural(
-            'library.in_advanced',
-            line.count,
-            oneEnglish: '{count} in Advanced',
-            otherEnglish: '{count} in Advanced',
-          )
-        : huiPlural(
-            'contents.in_advanced',
-            line.count,
-            oneEnglish: '{count} part in Advanced',
-            otherEnglish: '{count} parts in Advanced',
-          );
-    return WorkRow(
-      id: line.id,
-      name: text,
-      content: _Pictured(
-        ArcaneIcon.layers(size: IconSize.sm),
-        RowText(text, muted: true),
-        moved: !_folds,
-      ),
-      onTap: () => session.setMode(EditorMode.advanced),
-    );
-  }
 
   WorkRow _heading(ContentsLine line) => WorkRow(
     id: line.id,
@@ -443,8 +414,7 @@ class _ContentsList extends StatelessWidget {
     if (!_writes) return const <Widget>[];
     final List<(PartGroup, PartAdd)> adds = <(PartGroup, PartAdd)>[
       for (final PartGroup group in groups)
-        for (final PartAdd add in group.add)
-          if (session.advanced || !add.advanced) (group, add),
+        for (final PartAdd add in group.add) (group, add),
     ];
     if (adds.isEmpty) return const <Widget>[];
     void run((PartGroup, PartAdd) add) {
@@ -481,11 +451,9 @@ class _ContentsList extends StatelessWidget {
   WorkRow _part(BuildContext context, ContentsLine line) {
     final OpenPart part = line.part!;
     final PartLine words = part.line;
-    final List<PartGroup> below = <PartGroup>[
-      if (line.group!.id != parts.spec.looks?.id)
-        for (final PartGroup group in line.group!.below)
-          if (session.advanced || !group.advanced) group,
-    ];
+    final List<PartGroup> below = line.group!.id == parts.spec.looks?.id
+        ? const <PartGroup>[]
+        : line.group!.below;
     final List<Widget> adds = _adds(below, part, words.name);
     return WorkRow(
       id: line.id,

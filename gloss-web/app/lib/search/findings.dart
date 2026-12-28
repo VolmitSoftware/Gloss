@@ -139,20 +139,17 @@ final class SearchIndex {
     if (open == null) return const <Finding>[];
     final Workspace workspace = open.workspace;
     final String? previous = open.previous?.id;
-    final List<WorkspaceDoc> docs =
-        <WorkspaceDoc>[
-          for (final WorkspaceDoc doc in workspace.docs)
-            if (listedInMode(doc, advanced: session.advanced)) doc,
-        ]..sort((WorkspaceDoc a, WorkspaceDoc b) {
-          // The way back comes first, and what is open already last.
-          int place(WorkspaceDoc doc) => doc.id == previous
-              ? 0
-              : doc.id == workspace.activeId
-              ? 2
-              : 1;
-          final int order = place(a).compareTo(place(b));
-          return order != 0 ? order : compareLibraryDocuments(a, b);
-        });
+    final List<WorkspaceDoc> docs = List<WorkspaceDoc>.of(workspace.docs)
+      ..sort((WorkspaceDoc a, WorkspaceDoc b) {
+        // The way back comes first, and what is open already last.
+        int place(WorkspaceDoc doc) => doc.id == previous
+            ? 0
+            : doc.id == workspace.activeId
+            ? 2
+            : 1;
+        final int order = place(a).compareTo(place(b));
+        return order != 0 ? order : compareLibraryDocuments(a, b);
+      });
     return <Finding>[
       for (final WorkspaceDoc doc in docs)
         Finding(
@@ -198,7 +195,7 @@ final class SearchIndex {
     return found;
   }
 
-  /// The settings of the open part that this mode shows.
+  /// The settings of the open part.
   static List<Finding> _settings(EditorSession session) {
     final PartTree? tree = session.parts;
     final OpenPart? part = session.openPart;

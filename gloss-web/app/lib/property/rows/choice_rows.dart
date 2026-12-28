@@ -16,7 +16,6 @@ final class SwitchRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     super.within,
@@ -57,7 +56,6 @@ final class ChoiceRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.options,
@@ -206,7 +204,6 @@ final class ChipsRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.options,

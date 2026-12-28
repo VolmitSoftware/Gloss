@@ -3,7 +3,6 @@ import 'package:block_stage/block_stage.dart';
 import 'package:gloss_editor/property/json_path.dart';
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/stage/hud/hud_state.dart';
 import 'package:gloss_editor/stage/hud/hud_view.dart';
@@ -28,7 +27,6 @@ Future<ScreenDriver> openKind(
   WorkspaceDocKind kind, {
   double width = 1440,
   bool touch = false,
-  EditorMode? mode,
   bool stands = false,
 }) async => ScreenDriver.open(
   host: await fixtureHost(
@@ -37,7 +35,6 @@ Future<ScreenDriver> openKind(
   ),
   width: width,
   touch: touch,
-  mode: mode ?? EditorMode.advanced,
 );
 
 /// What stands in the world of the stage. The page draws it, so a test reads

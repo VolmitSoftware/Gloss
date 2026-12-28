@@ -44,6 +44,7 @@ class SideColumn extends StatelessWidget {
                 WorkBar.header(
                   middle: WorkTabs<SideTab>(
                     id: tabsId,
+                    fills: true,
                     label: huiText('Lists'),
                     selected: tab,
                     onSelected: ui.showTab,

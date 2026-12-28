@@ -6,7 +6,6 @@ import 'package:gloss_editor/logic/hui_geometry.dart'
 import 'package:gloss_editor/logic/viewport_math.dart';
 import 'package:gloss_editor/model/model.dart';
 import 'package:gloss_editor/property/json_path.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/slots.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -63,11 +62,7 @@ final Map<String, Object?> threeButtons = menuOf(<Object?>[
 ]);
 
 /// The editor with one menu open, from [json] or the fixture.
-Future<ScreenDriver> openMenu({
-  Object? json,
-  double width = 1440,
-  EditorMode mode = EditorMode.advanced,
-}) async {
+Future<ScreenDriver> openMenu({Object? json, double width = 1440}) async {
   final MemoryHost host = MemoryHost();
   final Workspace workspace = await Workspace.open(
     repository: host.openWorkspaces(),
@@ -83,7 +78,6 @@ Future<ScreenDriver> openMenu({
     host: host,
     width: width,
     touch: width < 500,
-    mode: mode,
   );
   await screen.settle();
   if (width >= 500) {

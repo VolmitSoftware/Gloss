@@ -23,7 +23,6 @@ final class DisplayRows extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.hasText = true,
@@ -114,7 +113,6 @@ final class DisplayRows extends RowSpec {
       JsonPath('lineWidth'),
       Words('Line width'),
       rule: NumberRule(min: 1, max: 16384, whole: true),
-      advanced: true,
     ),
   ];
 
@@ -137,31 +135,26 @@ final class DisplayRows extends RowSpec {
       JsonPath('viewRange'),
       Words('Display view range'),
       rule: NumberRule(min: .01, max: 64, step: .05),
-      advanced: true,
     ),
     NumberRow(
       JsonPath('shadowRadius'),
       Words('Shadow radius'),
       rule: NumberRule(min: 0, max: 64, step: .05),
-      advanced: true,
     ),
     NumberRow(
       JsonPath('shadowStrength'),
       Words('Shadow strength'),
       rule: NumberRule(min: 0, max: 1, step: .05),
-      advanced: true,
     ),
     NumberRow(
       JsonPath('cullingWidth'),
       Words('Cull width'),
       rule: NumberRule(min: 0, max: 4096, step: .05),
-      advanced: true,
     ),
     NumberRow(
       JsonPath('cullingHeight'),
       Words('Cull height'),
       rule: NumberRule(min: 0, max: 4096, step: .05),
-      advanced: true,
     ),
   ];
 
@@ -270,11 +263,7 @@ final class _GlowRow extends RowSpec {
 /// The light on the display. Without a value the world lights it.
 final class _LightRow extends RowSpec {
   const _LightRow()
-    : super(
-        DisplayRows._light,
-        const Words('Override brightness'),
-        advanced: true,
-      );
+    : super(DisplayRows._light, const Words('Override brightness'));
 
   static const JsonPath _sky = JsonPath('skyLight');
 

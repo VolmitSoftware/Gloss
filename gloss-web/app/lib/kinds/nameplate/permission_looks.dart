@@ -59,9 +59,8 @@ const GroupSpec _when = GroupSpec(
       JsonPath('priority'),
       Words('Priority'),
       rule: NumberRule(whole: true),
-      advanced: true,
     ),
-    NameRow.id(advanced: true),
+    NameRow.id(),
   ],
 );
 

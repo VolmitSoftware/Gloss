@@ -1,7 +1,6 @@
 import 'package:block_stage/block_stage.dart';
 import 'package:gloss_editor/kinds/real_drops/real_drops_spec.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/playback.dart';
 import 'package:gloss_editor/stage/world_meadow.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -10,16 +9,11 @@ import 'package:test/test.dart';
 import '../support/screen_driver.dart';
 import 'world_reading.dart';
 
-Future<ScreenDriver> _open({
-  double width = 1440,
-  bool touch = false,
-  EditorMode? mode,
-}) async {
+Future<ScreenDriver> _open({double width = 1440, bool touch = false}) async {
   final ScreenDriver screen = await openKind(
     WorkspaceDocKind.realDrops,
     width: width,
     touch: touch,
-    mode: mode,
     // The tests move the clock themselves, from the first picture on.
     stands: true,
   );
@@ -384,14 +378,6 @@ void main() {
       screen.value('$_clip.tracks[0].keyframes[0].materialMap'),
       'properties',
     );
-  });
-
-  test('physics and script are in Advanced', () async {
-    final ScreenDriver simple = await _open(mode: EditorMode.simple);
-    expect(simple.shows('Density'), isTrue);
-    expect(simple.shows('Physics'), isFalse);
-    expect(simple.shows('Script'), isFalse);
-    expect(simple.shows('Settled poll interval'), isFalse);
   });
 
   test('on a phone', () async {

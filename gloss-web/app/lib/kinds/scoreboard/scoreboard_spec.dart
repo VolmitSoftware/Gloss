@@ -77,7 +77,6 @@ final class ScoreboardSpec extends KindSpec {
       GroupSpec(
         id: 'rotation',
         label: Words('Rotation and refresh'),
-        advanced: true,
         rows: <RowSpec>[
           ChoiceRow(
             JsonPath('layout.overflow'),
@@ -110,7 +109,6 @@ final class ScoreboardSpec extends KindSpec {
     label: const Words('Sections'),
     list: _sectionList,
     ordered: false,
-    advanced: true,
     line: (PropertyContext section) =>
         PartLine('${section.root.last}', icon: ArcaneIcon.rows3),
     page: (PropertyContext _) => const PageSpec(<GroupSpec>[
@@ -155,7 +153,6 @@ final class ScoreboardSpec extends KindSpec {
     id: 'pages',
     label: const Words('Pages'),
     list: _pageList,
-    advanced: true,
     line: (PropertyContext page) =>
         PartLine(partName(page), icon: ArcaneIcon.fileText),
     page: (PropertyContext _) => const PageSpec(<GroupSpec>[
@@ -216,7 +213,6 @@ final class ScoreboardSpec extends KindSpec {
     id: 'objectives',
     label: const Words('Objectives'),
     list: const JsonPath('objectives'),
-    advanced: true,
     ordered: false,
     fixed: true,
     entries: (PropertyContext _) => <PartEntry>[

@@ -45,11 +45,7 @@ final class PartTree {
   final KindSpec spec;
   final PartContext document;
 
-  /// The groups that this mode lists.
-  List<PartGroup> get groups => <PartGroup>[
-    for (final PartGroup group in spec.groups)
-      if (document.advanced || !group.advanced) group,
-  ];
+  List<PartGroup> get groups => spec.groups;
 
   OpenPart get whole =>
       OpenPart(ref: PartRef.document, context: document, page: spec.page);

@@ -54,7 +54,7 @@ class NumberLine extends StatelessWidget {
 /// Several numbers with keys of their own as one setting, such as a place that
 /// the file has as `x`, `y` and `z`.
 abstract base class NumbersRow extends RowSpec {
-  const NumbersRow(super.path, super.label, {super.advanced, super.shownWhen});
+  const NumbersRow(super.path, super.label, {super.shownWhen});
 
   List<(JsonPath, String)> get parts;
   NumberRule get rule;

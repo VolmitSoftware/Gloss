@@ -2,7 +2,6 @@
 /// reads.
 library;
 
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/hud_mark.dart';
 import 'package:gloss_editor/stage/hud/hud_text.dart';
 import 'package:gloss_editor/stage/hud/parts/hologram.dart';
@@ -28,8 +27,7 @@ Map<String, Object?> _ranking([
 Future<ScreenDriver> _open(
   Map<String, Object?> document, {
   double width = 1440,
-  EditorMode mode = EditorMode.simple,
-}) => openHud(WorkspaceDocKind.leaderboard, document, width: width, mode: mode);
+}) => openHud(WorkspaceDocKind.leaderboard, document, width: width);
 
 void main() {
   for (final double width in <double>[1440, 390]) {
@@ -91,7 +89,6 @@ void main() {
   test('how many, which way and since when', () async {
     final ScreenDriver screen = await _open(
       _ranking(<String, Object?>{'order': 'DESC'}),
-      mode: EditorMode.advanced,
     );
     await screen.edit('Rows', '25');
     expect(screen.file('size'), 25);

@@ -19,9 +19,7 @@ List<ArcaneMenuItem> partMenu(PartTree parts, OpenPart part) {
   final bool writes = !context.locked && part.isEntry;
   final List<PartAction> actions = <PartAction>[
     for (final PartAction action in group?.actions ?? const <PartAction>[])
-      if ((context.advanced || !action.advanced) &&
-          (action.shownWhen?.call(context) ?? true))
-        action,
+      if (action.shownWhen?.call(context) ?? true) action,
   ];
   return <ArcaneMenuItem>[
     if (writes)
@@ -101,9 +99,8 @@ List<ArcaneMenuItem> partsMenu(PartTree parts, PartRef open) {
         for (final OpenPart part in entries) ...<ArcaneMenuItem>[
           entry(part),
           for (final PartGroup below in group.below)
-            if (parts.document.advanced || !below.advanced)
-              for (final OpenPart inner in parts.entries(below, within: part))
-                entry(inner, under: part.line.name),
+            for (final OpenPart inner in parts.entries(below, within: part))
+              entry(inner, under: part.line.name),
         ],
       ],
   ];

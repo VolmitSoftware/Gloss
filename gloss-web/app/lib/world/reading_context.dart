@@ -38,8 +38,6 @@ final class ReadingContext implements PropertyContext {
   @override
   PartRef get part => PartRef.document;
   @override
-  bool get advanced => false;
-  @override
   bool get locked => true;
   @override
   late final DocumentEditor document = _ReadDocument(reading);

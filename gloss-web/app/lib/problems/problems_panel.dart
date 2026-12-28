@@ -57,7 +57,6 @@ class _ProblemsPanelState extends State<ProblemsPanel> {
       open.workspace.activeId,
       open.workspace.contentRevision,
       open.store.documentRevision,
-      session.advanced,
     ),
     builder: (BuildContext context, OpenWorkspace open, Object _) =>
         _panel(EditorScope.of(context), open),
@@ -185,7 +184,6 @@ class _ProblemsPanelState extends State<ProblemsPanel> {
         issue,
         document: names ? title : null,
         part: doc == null ? null : _partOf(session, open, doc, issue),
-        path: session.advanced,
       ),
       onTap: doc == null ? null : () => showProblem(session, doc.id, issue),
     );
@@ -268,19 +266,10 @@ class SeverityIcon extends StatelessWidget {
 /// A problem in words: where it is, what is wrong and what helps. Beside each
 /// other in a wide list, under each other in a narrow one.
 class ProblemText extends StatelessWidget {
-  const ProblemText(
-    this.issue, {
-    this.document,
-    this.part,
-    this.path = false,
-    super.key,
-  });
+  const ProblemText(this.issue, {this.document, this.part, super.key});
 
   final HuiIssue issue;
   final String? document, part;
-
-  /// Whether the place in the file shows as well.
-  final bool path;
 
   static const BoxStyle _whole = BoxStyle(
     display: BoxDisplay.flex,
@@ -353,8 +342,7 @@ class ProblemText extends StatelessWidget {
                 huiText('Fix: {fix}', <String, Object?>{'fix': fix}),
                 styles: <BoxStyle>[_small, muted],
               ),
-            if (path &&
-                issue.path.isNotEmpty &&
+            if (issue.path.isNotEmpty &&
                 issue.path != r'$' &&
                 !issue.message.contains(issue.path))
               StyledBox.text(

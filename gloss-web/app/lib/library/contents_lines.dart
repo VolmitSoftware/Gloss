@@ -8,7 +8,7 @@ import '../property/part_tree.dart';
 import '../property/property_context.dart';
 import '../property/specs.dart';
 
-enum ContentsLineKind { document, group, part, settings, advanced }
+enum ContentsLineKind { document, group, part, settings }
 
 final class ContentsLine {
   const ContentsLine._(
@@ -45,7 +45,6 @@ final class ContentsLine {
   final int count;
 
   static const String documentId = 'contents-document';
-  static const String advancedId = 'contents-advanced';
   static String partId(PartRef ref) => 'contents-part-$ref';
 
   /// The lines that a document of this kind folds by themselves.
@@ -70,7 +69,6 @@ final class _Lines {
   final List<ContentsLine> _lines = <ContentsLine>[];
 
   KindSpec get spec => parts.spec;
-  bool get advanced => parts.document.advanced;
 
   List<ContentsLine> all() {
     _lines.add(
@@ -88,30 +86,11 @@ final class _Lines {
     if (spec.looks case final LookSpec looks when looks.below.isNotEmpty) {
       final OpenPart look = _openLook(looks);
       for (final PartGroup group in looks.below) {
-        if (advanced || !group.advanced) _group(group, within: look);
+        _group(group, within: look);
       }
     }
     for (final PartGroup group in parts.groups) {
       _group(group);
-    }
-    int hidden = 0;
-    for (final PartGroup group in <PartGroup>[
-      ...?spec.looks?.below,
-      ...spec.groups,
-    ]) {
-      if (group.advanced && !advanced) {
-        hidden += parts.entries(group).length;
-      }
-    }
-    if (hidden > 0) {
-      _lines.add(
-        ContentsLine._(
-          ContentsLineKind.advanced,
-          ContentsLine.advancedId,
-          '',
-          count: hidden,
-        ),
-      );
     }
     return _lines;
   }
@@ -158,11 +137,7 @@ final class _Lines {
     required bool nests,
   }) {
     final PartGroup group = part.group!;
-    final List<PartGroup> below = <PartGroup>[
-      if (nests)
-        for (final PartGroup each in group.below)
-          if (advanced || !each.advanced) each,
-    ];
+    final List<PartGroup> below = nests ? group.below : const <PartGroup>[];
     final String id = ContentsLine.partId(part.ref);
     final int count = <int>[
       for (final PartGroup each in below)
@@ -200,14 +175,9 @@ final class _Lines {
   }
 
   void _settings() {
-    int hidden = 0;
     for (final GroupSpec group in spec.page.groups) {
       final PropertyContext context = groupContext(parts.whole, group);
       if (!(group.shownWhen?.call(context) ?? true)) continue;
-      if (group.advanced && !advanced) {
-        hidden++;
-        continue;
-      }
       _lines.add(
         ContentsLine._(
           ContentsLineKind.settings,
@@ -215,16 +185,6 @@ final class _Lines {
           group.label.text,
           settings: group,
           part: parts.whole,
-        ),
-      );
-    }
-    if (hidden > 0) {
-      _lines.add(
-        ContentsLine._(
-          ContentsLineKind.advanced,
-          ContentsLine.advancedId,
-          '',
-          count: hidden,
         ),
       );
     }

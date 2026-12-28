@@ -4,7 +4,6 @@ import 'package:gloss_editor/property/json_path.dart';
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
 import 'package:gloss_editor/session/document_view.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
 
@@ -20,7 +19,6 @@ Future<ScreenDriver> openKind(
   Map<String, (WorkspaceDocKind, Object)> others =
       const <String, (WorkspaceDocKind, Object)>{},
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
 }) async {
   final MemoryHost host = MemoryHost();
   final Workspace workspace = await Workspace.open(
@@ -45,7 +43,6 @@ Future<ScreenDriver> openKind(
     host: host,
     width: width,
     touch: width < 500,
-    mode: mode,
   );
   await screen.settle();
   return screen;

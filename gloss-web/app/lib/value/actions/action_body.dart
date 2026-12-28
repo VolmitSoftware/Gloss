@@ -55,13 +55,11 @@ class ActionBody extends StatelessWidget {
   static const RowSpec _cooldown = TimeRow(
     JsonPath('cooldownTicks'),
     Words('Cooldown'),
-    advanced: true,
     rule: NumberRule(min: 0, max: 72000, whole: true, optional: true),
   );
   static const RowSpec _at = TimeRow(
     JsonPath('atTicks'),
     Words('At ticks'),
-    advanced: true,
     rule: NumberRule(min: 0, max: 1728000, whole: true, optional: true),
   );
 
@@ -98,7 +96,7 @@ class ActionBody extends StatelessWidget {
           for (final RowSpec row in rows)
             for (final JsonPath path in row.paths)
               if (!path.isDocument) '${path.steps.first}',
-        }, advanced: ActionKind.of(type)?.rows != null),
+        }),
       ],
       owner: rows.first,
       depth: depth,
@@ -155,9 +153,7 @@ final class ActionTypeRow extends RowSpec {
           for (final ActionKind one in ActionKind.plain)
             if (calls || one.type != 'call' || type == 'call')
               (one.type, one.label),
-          if (context.advanced || (kind?.flow ?? false))
-            for (final ActionKind one in ActionKind.flows)
-              (one.type, one.label),
+          for (final ActionKind one in ActionKind.flows) (one.type, one.label),
           if (kind != null && kind.rows == null) (kind.type, kind.label),
         ],
         onChosen: (String next) {

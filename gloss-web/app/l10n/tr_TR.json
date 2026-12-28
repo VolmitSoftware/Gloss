@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Eksen başına ek ekran yer değiştirmesi.",
     "Additive per-axis display rotation.": "Eksen başına ek ekran döndürme.",
     "Address": "Adres",
-    "Advanced": "Gelişmiş",
     "Advanced modifiers": "Gelişmiş değiştiriciler",
     "Advancements": "Gelişimler",
     "Adventure": "Macera",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Yükseklik, X ile aynı uiScale çarpımı ve aynı tıklama düzlemi bağlantısı, artı bir ekstra sonuç: çok satırlı metin ve resim simgelerini yerleştirmek için kullanılan satır yüksekliğini ölçeklendirir, bu nedenle onu değiştirmek, yalnızca glifleri uzatmak yerine satırların aralarını değiştirir ve simgenin dikey bağlantısını kaydırır.",
     "Help": "Yardım",
     "Help and settings": "Yardım ve ayarlar",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Yardım, kısayollar, bu tur ve ayarlar. Basit mod uzman alanlarını gizler; Gelişmiş hepsini gösterir.",
+    "Help, shortcuts, this tour and settings.": "Yardım, kısayollar, bu tur ve ayarlar.",
     "Hidden": "Gizli",
     "Hidden beyond {blocks} blocks": "{blocks} bloktan uzakta gizli",
     "Hidden by \"{setting}\".": "\"{setting}\" tarafından gizlendi.",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "İşaretli 32 bit tam sayı; sabit değerler negatif olamaz.",
     "Signs and colors of the health bar.": "Can çubuğunun işaretleri ve renkleri.",
     "Signs in the health bar, 1 through 40.": "Can çubuğundaki işaret sayısı, 1 ile 40 arası.",
-    "Simple": "Basit",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Basit mod uzman türlerini ve alanlarını gizler. Gelişmiş her şeyi gösterir.",
     "Simulate request selection": "İstek seçimini benzet",
     "Simulated server state": "Benzetilen sunucu durumu",
     "Simulation": "Simülasyon",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Resmi yalnızca bu kayıt için değiştirir; böylece rastgele seçim metinle birlikte simgeyi de değiştirir. Belge simgesine dönmek için boş bırakın. Aynı PNG ve 64x64 kuralı geçerlidir.",
     "Sweep duration": "Süpürme süresi",
     "Switch": "Duruma göre",
-    "Switch to Advanced": "Gelişmiş moda geç",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Her iki açıyı da kullanmak için FIXED'ye, eğimi korumak için VERTICAL'ye veya sapmayı korumak için HORIZONTAL'ye geçin.",
     "Switched off": "Kapalı",
     "Sync": "Eşitle",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} sunucuda da değişti.",
     "{name} changed while its text was not applied.": "{name}, metni uygulanmamışken değişti.",
     "{name} expects exactly one argument, got {count}": "{name} tam olarak bir argüman bekliyor; alınan: {count}",
-    "{name} is in Advanced.": "{name} Gelişmiş modda.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "Bu kategori önizlenirken {name} yayınlanmıyor; orada çözülmemiş olarak yazıyor.",
     "{name} is taken.": "{name} zaten kullanılıyor.",
     "{name} is the server copy now": "{name} artık sunucu kopyası",
@@ -4621,10 +4616,6 @@
       "one": "{count} tıkılabilir çakışma",
       "other": "{count} tıkılabilir çakışmalar"
     },
-    "contents.in_advanced": {
-      "one": "Gelişmiş'te {count} parça",
-      "other": "Gelişmiş'te {count} parça"
-    },
     "custom_items.storage_failure": {
       "one": "{count} eşya yüklendi, ancak tarayıcı kaydetmeyi reddettiği için sayfa yenilendiğinde kaybolacak.",
       "other": "{count} eşya yüklendi, ancak tarayıcı kaydetmeyi reddettiği için sayfa yenilendiğinde kaybolacaklar."
@@ -4632,10 +4623,6 @@
     "duration.tick_count": {
       "one": "{count} tik",
       "other": "{count} tik"
-    },
-    "empty.advanced": {
-      "one": "{count} belge Gelişmiş modda.",
-      "other": "{count} belge Gelişmiş modda."
     },
     "export.errors": {
       "one": "Gloss bu dosyayı yüklemeyi reddedebilir: {count} hata.",
@@ -4729,33 +4716,13 @@
       "one": "{folder} klasörü silindi, {count} belge üst düzeye taşındı",
       "other": "{folder} klasörü silindi, {count} belge üst düzeye taşındı"
     },
-    "library.in_advanced": {
-      "one": "Gelişmiş'te {count}",
-      "other": "Gelişmiş'te {count}"
-    },
     "library.moved": {
       "one": "{count} girdi {folder} içine taşındı",
       "other": "{count} girdi {folder} içine taşındı"
     },
-    "mode.imported_in_advanced": {
-      "one": "İçe aktarılan {count} belge Gelişmiş modda.",
-      "other": "İçe aktarılan {count} belge Gelişmiş modda."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "İçe aktarılan {total} belgeden {count} tanesi Gelişmiş modda.",
-      "other": "İçe aktarılan {total} belgeden {count} tanesi Gelişmiş modda."
-    },
-    "mode.new_in_advanced": {
-      "one": "{count} yeni belge Gelişmiş modda.",
-      "other": "{count} yeni belge Gelişmiş modda."
-    },
     "motd.readout.excess-lines": {
       "one": "Kayıt {count} satır içeriyor; Gloss {maximum} üzerini reddeder",
       "other": "Kayıt {count} satır içeriyor; Gloss {maximum} üzerini reddeder"
-    },
-    "new_document.in_advanced": {
-      "one": "Gelişmiş'te {count} tür",
-      "other": "Gelişmiş'te {count} tür"
     },
     "play.log.dropped": {
       "one": "{count} eski kayıt silindi",
@@ -4784,10 +4751,6 @@
     "program.changed": {
       "one": "Bir program {count} belgeyi değiştirdi",
       "other": "Bir program {count} belgeyi değiştirdi"
-    },
-    "properties.in_advanced": {
-      "one": "Gelişmiş modda {count} ayar",
-      "other": "Gelişmiş modda {count} ayar"
     },
     "rename.flow_maps": {
       "one": "{count} akış haritası",

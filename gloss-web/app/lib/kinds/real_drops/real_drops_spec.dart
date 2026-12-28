@@ -93,7 +93,7 @@ final class RealDropsSpec extends KindSpec {
   @override
   List<PartGroup> get parts => _parts;
   static final List<PartGroup> _parts = <PartGroup>[
-    otherLooks(_looks, advanced: true),
+    otherLooks(_looks),
     ...Profiles.parts,
   ];
 
@@ -132,13 +132,11 @@ final class RealDropsSpec extends KindSpec {
         JsonPath('limits.updateIntervalTicks'),
         Words('Moving update interval'),
         rule: NumberRule(min: 1, max: 20, whole: true),
-        advanced: true,
       ),
       TimeRow(
         JsonPath('limits.settledPollIntervalTicks'),
         Words('Settled poll interval'),
         rule: NumberRule(min: 2, max: 200, whole: true),
-        advanced: true,
       ),
     ],
   );
@@ -313,16 +311,10 @@ final class RealDropsSpec extends KindSpec {
       const SwitchRow(
         JsonPath('labels.preserveCustomNames'),
         Words('Preserve custom names'),
-        advanced: true,
       ),
-      const ConditionRow(
-        JsonPath('labels.show'),
-        Words('Show condition'),
-        advanced: true,
-      ),
+      const ConditionRow(JsonPath('labels.show'), Words('Show condition')),
       FoldRow(
         const RefreshRows(JsonPath('labels.refresh'), Words('Display refresh')),
-        advanced: true,
       ),
     ],
   );
@@ -391,7 +383,6 @@ final class RealDropsSpec extends KindSpec {
   static const GroupSpec _physics = GroupSpec(
     id: 'physics',
     label: Words('Physics'),
-    advanced: true,
     rows: <RowSpec>[
       SwitchRow(JsonPath('physics.enabled'), Words('Move the item entity')),
       NumberRow(
@@ -420,7 +411,6 @@ final class RealDropsSpec extends KindSpec {
   static final GroupSpec _script = GroupSpec(
     id: 'script',
     label: const Words('Script'),
-    advanced: true,
     rows: <RowSpec>[
       const SwitchRow(JsonPath('script.enabled'), Words('Run the script')),
       const MapRows(

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "新增每軸顯示位移。",
     "Additive per-axis display rotation.": "新增每軸顯示旋轉。",
     "Address": "位址",
-    "Advanced": "進階",
     "Advanced modifiers": "進階修改器",
     "Advancements": "進度",
     "Adventure": "冒險",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "高度、與 X 相同的 uiScale 乘法和相同的點擊平面連結，加上一個額外的結果： 它縮放用於放置多行文字和圖像圖示的行高， 因此，更改它會重新調整線條的間距並移動圖示的垂直錨點，而不僅僅是拉伸字形。",
     "Help": "說明",
     "Help and settings": "幫助與設定",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "幫助、快速鍵、本教學與設定。簡易模式隱藏專家欄位，進階模式全部顯示。",
+    "Help, shortcuts, this tour and settings.": "幫助、快速鍵、本教學與設定。",
     "Hidden": "隱藏",
     "Hidden beyond {blocks} blocks": "超過 {blocks} 個方塊後隱藏",
     "Hidden by \"{setting}\".": "被「{setting}」隱藏。",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "帶正負號的 32 位元整數；固定值不得為負數。",
     "Signs and colors of the health bar.": "生命條的符號和顏色。",
     "Signs in the health bar, 1 through 40.": "生命條中的符號數，1 到 40。",
-    "Simple": "簡潔",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "簡潔模式會隱藏專家級類型與欄位。進階模式顯示全部。",
     "Simulate request selection": "模擬請求篩選",
     "Simulated server state": "模擬伺服器狀態",
     "Simulation": "模擬",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "只替換這一條目的圖片，於是隨機抽取會連同文字一起換掉圖示。留空則回退到文件圖示。同樣適用 PNG 與 64x64 的規則。",
     "Sweep duration": "掃描持續時間",
     "Switch": "依情況分支",
-    "Switch to Advanced": "切換到進階模式",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "切換到 FIXED 以使用兩個角度，VERTICAL 以保持俯仰，或 HORIZONTAL 以保持偏航。",
     "Switched off": "已關閉",
     "Sync": "同步",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} 在伺服器上也已變更。",
     "{name} changed while its text was not applied.": "{name} 在其文字未套用時已變更。",
     "{name} expects exactly one argument, got {count}": "{name} 完全期望一個參數 {count}",
-    "{name} is in Advanced.": "{name}在進階模式中。",
     "{name} is not published while previewing this category; it reads as unresolved there.": "預覽此類別時，{name} 未發布； 它在那裡讀作尚未解決。",
     "{name} is taken.": "{name} 已被使用。",
     "{name} is the server copy now": "{name} 現在是伺服器副本",
@@ -4616,17 +4611,11 @@
     "canvas.clickable_overlaps": {
       "other": "{count} 個可點擊區域重疊"
     },
-    "contents.in_advanced": {
-      "other": "進階中有 {count} 個部分"
-    },
     "custom_items.storage_failure": {
       "other": "已載入 {count} 個物品，但瀏覽器拒絕儲存，因此重新載入後這些物品將消失。"
     },
     "duration.tick_count": {
       "other": "{count} 個遊戲刻"
-    },
-    "empty.advanced": {
-      "other": "{count} 個文件在進階模式中。"
     },
     "export.errors": {
       "other": "Gloss 可能拒絕載入此檔案：{count} 個錯誤。"
@@ -4697,26 +4686,11 @@
     "library.folder_deleted": {
       "other": "已刪除資料夾 {folder}，{count} 份文件已上移"
     },
-    "library.in_advanced": {
-      "other": "進階中有 {count} 個"
-    },
     "library.moved": {
       "other": "已將 {count} 項移動到 {folder}"
     },
-    "mode.imported_in_advanced": {
-      "other": "匯入的 {count} 個文件在進階模式中。"
-    },
-    "mode.imported_some_in_advanced": {
-      "other": "匯入的 {total} 個文件中有 {count} 個在進階模式中。"
-    },
-    "mode.new_in_advanced": {
-      "other": "{count} 個新文件在進階模式中。"
-    },
     "motd.readout.excess-lines": {
       "other": "項目有 {count} 行；超過 {maximum} 行時 Gloss 會拒絕"
-    },
-    "new_document.in_advanced": {
-      "other": "進階中有 {count} 種類型"
     },
     "play.log.dropped": {
       "other": "{count} 則較早的條目已移除"
@@ -4738,9 +4712,6 @@
     },
     "program.changed": {
       "other": "程式變更了 {count} 份文件"
-    },
-    "properties.in_advanced": {
-      "other": "進階模式中有 {count} 項設定"
     },
     "rename.flow_maps": {
       "other": "{count} 個流程圖"

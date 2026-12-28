@@ -4,7 +4,6 @@ library;
 
 import 'package:gloss_editor/library/library_list.dart';
 import 'package:gloss_editor/library/library_view.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
@@ -23,14 +22,12 @@ void main() {
       WorkspaceDocKind.animation,
     ],
     double width = 1440,
-    EditorMode mode = EditorMode.advanced,
     LibraryOrder order = LibraryOrder.kinds,
   }) async {
     final MemoryHost host = await fixtureHost(kinds: kinds);
     final ScreenDriver screen = await ScreenDriver.open(
       host: host,
       width: width,
-      mode: mode,
     );
     screen.page.run(() => screen.session.open!.store.library = order);
     await screen.settle();
@@ -150,28 +147,6 @@ void main() {
     await screen.focus('hologram');
     await screen.key('s');
     expect(screen.focusedName, startsWith('S'));
-  });
-
-  test('Simple counts what it leaves out and leads there', () async {
-    final ScreenDriver screen = await open(mode: EditorMode.simple);
-    expect(screen.control('animation'), isNull);
-    await screen.press('1 in Advanced');
-    expect(screen.session.advanced, isTrue);
-    expect(screen.control('animation'), isNotNull);
-  });
-
-  test('Simple says once that everything is in Advanced', () async {
-    final ScreenDriver screen = await open(
-      mode: EditorMode.simple,
-      kinds: <WorkspaceDocKind>[WorkspaceDocKind.animation],
-    );
-    screen.expectText('1 document is in Advanced.');
-    expect(screen.page.outline, isNot(contains('animation is in Advanced.')));
-    expect(screen.control('1 in Advanced'), isNull);
-    await screen.type('Search library', 'anim');
-    expect(screen.control('1 in Advanced'), isNotNull);
-    await screen.press('Switch to Advanced');
-    expect(workspace(screen).active?.title, 'animation');
   });
 
   test('a kind with one file on a server is a row by itself', () async {

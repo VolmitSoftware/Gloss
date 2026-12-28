@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Additieve weergaveverplaatsing per as.",
     "Additive per-axis display rotation.": "Additieve weergaverotatie per as.",
     "Address": "Adres",
-    "Advanced": "Geavanceerd",
     "Advanced modifiers": "Geavanceerde modificaties",
     "Advancements": "Vooruitgangen",
     "Adventure": "Avontuur",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Hoogte, dezelfde uiScale-vermenigvuldiging en dezelfde klikvlaklink als X – plus één extra gevolg: het schaalt de lijnhoogte die wordt gebruikt om tekst- en afbeeldingspictogrammen met meerdere regels uit te leggen, Als u dit wijzigt, worden de lijnen opnieuw verdeeld en wordt het verticale anker van het pictogram verschoven in plaats van alleen de glyphs uit te rekken.",
     "Help": "Hulp",
     "Help and settings": "Hulp en instellingen",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Hulp, sneltoetsen, deze rondleiding en instellingen. De eenvoudige modus verbergt expertvelden; geavanceerd toont ze allemaal.",
+    "Help, shortcuts, this tour and settings.": "Hulp, sneltoetsen, deze rondleiding en instellingen.",
     "Hidden": "Verborgen",
     "Hidden beyond {blocks} blocks": "Verborgen verder dan {blocks} blokken",
     "Hidden by \"{setting}\".": "Verborgen door \"{setting}\".",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Geheel getal van 32 bits met teken; vaste waarden mogen niet negatief zijn.",
     "Signs and colors of the health bar.": "Tekens en kleuren van de gezondheidsbalk.",
     "Signs in the health bar, 1 through 40.": "Tekens in de gezondheidsbalk, 1 tot en met 40.",
-    "Simple": "Eenvoudig",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "De eenvoudige modus verbergt expertsoorten en -velden. Geavanceerd toont alles.",
     "Simulate request selection": "Aanvraagselectie simuleren",
     "Simulated server state": "Gesimuleerde serverstatus",
     "Simulation": "Simulatie",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Wisselt de afbeelding alleen voor deze vermelding, zodat de willekeurige keuze het pictogram samen met de tekst verandert. Laat het leeg om terug te vallen op het pictogram van het document. Dezelfde regel van PNG en 64x64 geldt.",
     "Sweep duration": "Duur van de sweep",
     "Switch": "Per geval",
-    "Switch to Advanced": "Overschakelen naar geavanceerd",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Schakel over naar FIXED om beide hoeken te gebruiken, VERTICAL om de pitch te behouden, of HORIZONTAL om de gierbeweging te behouden.",
     "Switched off": "Uitgeschakeld",
     "Sync": "Synchroniseren",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} is ook op de server gewijzigd.",
     "{name} changed while its text was not applied.": "{name} is gewijzigd terwijl de tekst niet was toegepast.",
     "{name} expects exactly one argument, got {count}": "{name} verwacht precies één argument, kreeg {count}",
-    "{name} is in Advanced.": "{name} staat in Geavanceerd.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} wordt niet gepubliceerd tijdens het bekijken van een voorbeeld van deze categorie; het leest als onopgelost daar.",
     "{name} is taken.": "{name} is al in gebruik.",
     "{name} is the server copy now": "{name} is nu de serverkopie",
@@ -4621,10 +4616,6 @@
       "one": "{count} klikbare overlap",
       "other": "{count} klikbare overlappende gebieden"
     },
-    "contents.in_advanced": {
-      "one": "{count} onderdeel in Geavanceerd",
-      "other": "{count} onderdelen in Geavanceerd"
-    },
     "custom_items.storage_failure": {
       "one": "Geladen {count} item, maar deze browser weigerde om het op te slaan, dus het zal worden gegaan na een herladen.",
       "other": "Er zijn {count}-items geladen, maar deze browser weigerde ze op te slaan, dus ze zullen verdwijnen na een herladen."
@@ -4632,10 +4623,6 @@
     "duration.tick_count": {
       "one": "{count} speltik",
       "other": "{count} speltikken"
-    },
-    "empty.advanced": {
-      "one": "{count} document staat in Geavanceerd.",
-      "other": "{count} documenten staan in Geavanceerd."
     },
     "export.errors": {
       "one": "Gloss weigert dit bestand misschien te laden: {count} fout.",
@@ -4729,33 +4716,13 @@
       "one": "Map {folder} verwijderd, {count} document een niveau hoger",
       "other": "Map {folder} verwijderd, {count} documenten een niveau hoger"
     },
-    "library.in_advanced": {
-      "one": "{count} in Geavanceerd",
-      "other": "{count} in Geavanceerd"
-    },
     "library.moved": {
       "one": "{count} regel verplaatst naar {folder}",
       "other": "{count} regels verplaatst naar {folder}"
     },
-    "mode.imported_in_advanced": {
-      "one": "{count} geïmporteerd document staat in de geavanceerde modus.",
-      "other": "{count} geïmporteerde documenten staan in de geavanceerde modus."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "{count} van de {total} geïmporteerde documenten staat in de geavanceerde modus.",
-      "other": "{count} van de {total} geïmporteerde documenten staan in de geavanceerde modus."
-    },
-    "mode.new_in_advanced": {
-      "one": "{count} nieuw document staat in de geavanceerde modus.",
-      "other": "{count} nieuwe documenten staan in de geavanceerde modus."
-    },
     "motd.readout.excess-lines": {
       "one": "Invoer heeft {count}-lijn; Gloss verwerpt voorbij {maximum}",
       "other": "De invoer heeft {count}-lijnen; Gloss verwerpt voorbij {maximum}."
-    },
-    "new_document.in_advanced": {
-      "one": "{count} soort in Geavanceerd",
-      "other": "{count} soorten in Geavanceerd"
     },
     "play.log.dropped": {
       "one": "{count} oudere vermelding is weg",
@@ -4784,10 +4751,6 @@
     "program.changed": {
       "one": "Een programma heeft {count} document gewijzigd",
       "other": "Een programma heeft {count} documenten gewijzigd"
-    },
-    "properties.in_advanced": {
-      "one": "{count} instelling in Geavanceerd",
-      "other": "{count} instellingen in Geavanceerd"
     },
     "rename.flow_maps": {
       "one": "{count} stroomkaart",

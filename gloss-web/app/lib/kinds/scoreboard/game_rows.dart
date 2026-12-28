@@ -126,7 +126,6 @@ final class AutomaticTimeRow extends RowSpec {
   const AutomaticTimeRow(
     super.path,
     super.label, {
-    super.advanced,
     this.start = 20,
     this.min = 1,
     this.max = 72000,

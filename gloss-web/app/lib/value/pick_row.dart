@@ -13,7 +13,6 @@ final class PickRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     required this.catalog,

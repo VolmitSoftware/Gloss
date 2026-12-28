@@ -87,11 +87,7 @@ final class NameplateSpec extends KindSpec {
             textKey: 'text',
             limit: glossNameplateMaxLines,
             lineRows: <RowSpec>[
-              ConditionRow(
-                JsonPath('show'),
-                Words('Show condition'),
-                advanced: true,
-              ),
+              ConditionRow(JsonPath('show'), Words('Show condition')),
             ],
           ),
         ],
@@ -155,20 +151,13 @@ final class NameplateSpec extends KindSpec {
           ),
         ],
       ),
-      for (final GroupSpec group in displayGroups.take(2)) _advanced(group),
+      ...displayGroups.take(2),
     ]),
   );
 
   static EntryLine _relation(PropertyContext relation) => EntryLine(
     relation.text(const JsonPath('color'), '-'),
     note: '${relation.value(const JsonPath('when')) ?? 'true'}',
-  );
-
-  static GroupSpec _advanced(GroupSpec group) => GroupSpec(
-    id: group.id,
-    label: group.label,
-    rows: group.rows,
-    advanced: true,
   );
 
   @override

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "תזוזה נוספת של תצוגה לכל ציר.",
     "Additive per-axis display rotation.": "תוסף סיבוב תצוגה לכל ציר.",
     "Address": "כתובת",
-    "Advanced": "מתקדם",
     "Advanced modifiers": "מתקנים מתקדמים",
     "Advancements": "התקדמויות",
     "Adventure": "הרפתקה",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "גובה, אותו כפל uiScale ואותו קישור למישור קליק כמו X - בתוספת תוצאה אחת נוספת: זה משנה את גובה השורות המשמש לפריסת סמלים של טקסט ותמונה מרובי שורות, לכן שינוי זה מרווח מחדש את הקווים ומסיט את העוגן האנכי של הסמל במקום רק למתוח גליפים.",
     "Help": "עזרה",
     "Help and settings": "עזרה והגדרות",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "עזרה, קיצורים, הסיור הזה והגדרות. מצב פשוט מסתיר שדות מומחים; מצב מתקדם מציג את כולם.",
+    "Help, shortcuts, this tour and settings.": "עזרה, קיצורים, הסיור הזה והגדרות.",
     "Hidden": "מוסתר",
     "Hidden beyond {blocks} blocks": "מוסתר מעבר ל-{blocks} בלוקים",
     "Hidden by \"{setting}\".": "מוסתר על ידי \"{setting}\".",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "מספר שלם עם סימן של 32 סיביות; ערכים קבועים לא יכולים להיות שליליים.",
     "Signs and colors of the health bar.": "סימנים וצבעים של פס החיים.",
     "Signs in the health bar, 1 through 40.": "סימנים בפס החיים, מ-1 עד 40.",
-    "Simple": "פשוט",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "מצב פשוט מסתיר סוגים ושדות למומחים. מתקדם מציג הכול.",
     "Simulate request selection": "הדמיית בחירה לפי בקשה",
     "Simulated server state": "מצב שרת מדומה",
     "Simulation": "סימולציה",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "מחליף את התמונה עבור רשומה זו בלבד, כך שהבחירה האקראית מחליפה את הסמל יחד עם הטקסט. השאר ריק כדי לחזור לסמל המסמך. חל אותו כלל של PNG ו-64x64.",
     "Sweep duration": "משך הסריקה",
     "Switch": "לפי מקרה",
-    "Switch to Advanced": "מעבר למצב מתקדם",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "עבור ל-FIXED כדי להשתמש בשתי הזוויות, VERTICAL כדי לשמור על הגובה, או HORIZONTAL כדי לשמור על הפיתול.",
     "Switched off": "כבוי",
     "Sync": "סנכרן",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} השתנה גם בשרת.",
     "{name} changed while its text was not applied.": "{name} השתנה בזמן שהטקסט שלו לא הוחל.",
     "{name} expects exactly one argument, got {count}": "{name} מצפה בדיוק לטיעון אחד, קיבל {count}",
-    "{name} is in Advanced.": "{name} נמצא במתקדם.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} לא פורסם בזמן תצוגה מקדימה של קטגוריה זו; זה נקרא כלא פתור שם.",
     "{name} is taken.": "{name} כבר תפוס.",
     "{name} is the server copy now": "{name} הוא כעת עותק השרת",
@@ -4626,11 +4621,6 @@
       "other": "חפיפות ניתנות ללחיצה של {count}",
       "two": "חפיפות ניתנות ללחיצה של {count}"
     },
-    "contents.in_advanced": {
-      "one": "חלק {count} במתקדם",
-      "other": "{count} חלקים במתקדם",
-      "two": "{count} חלקים במתקדם"
-    },
     "custom_items.storage_failure": {
       "one": "נטען {count} פריט, אך הדפדפן לא הצליח לשמור אותו ולכן הוא ייעלם לאחר טעינה מחדש.",
       "other": "נטענו {count} פריטים, אך הדפדפן לא הצליח לשמור אותם ולכן הם ייעלמו לאחר טעינה מחדש.",
@@ -4640,11 +4630,6 @@
       "one": "{count} טיק",
       "other": "{count} טיקים",
       "two": "{count} טיקים"
-    },
-    "empty.advanced": {
-      "one": "מסמך {count} נמצא במתקדם.",
-      "other": "{count} מסמכים נמצאים במתקדם.",
-      "two": "{count} מסמכים נמצאים במתקדם."
     },
     "export.errors": {
       "one": "ייתכן ש-Gloss יסרב לטעון את הקובץ הזה: שגיאה {count}.",
@@ -4761,40 +4746,15 @@
       "other": "התיקייה {folder} נמחקה, {count} מסמכים עברו רמה למעלה",
       "two": "התיקייה {folder} נמחקה, {count} מסמכים עברו רמה למעלה"
     },
-    "library.in_advanced": {
-      "one": "{count} במתקדם",
-      "other": "{count} במתקדם",
-      "two": "{count} במתקדם"
-    },
     "library.moved": {
       "one": "רשומה {count} הועברה אל {folder}",
       "other": "{count} רשומות הועברו אל {folder}",
       "two": "{count} רשומות הועברו אל {folder}"
     },
-    "mode.imported_in_advanced": {
-      "one": "מסמך מיובא {count} נמצא במצב מתקדם.",
-      "other": "{count} מסמכים מיובאים נמצאים במצב מתקדם.",
-      "two": "{count} מסמכים מיובאים נמצאים במצב מתקדם."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "{count} מתוך {total} המסמכים המיובאים נמצא במצב מתקדם.",
-      "other": "{count} מתוך {total} המסמכים המיובאים נמצאים במצב מתקדם.",
-      "two": "{count} מתוך {total} המסמכים המיובאים נמצאים במצב מתקדם."
-    },
-    "mode.new_in_advanced": {
-      "one": "מסמך חדש {count} נמצא במצב מתקדם.",
-      "other": "{count} מסמכים חדשים נמצאים במצב מתקדם.",
-      "two": "{count} מסמכים חדשים נמצאים במצב מתקדם."
-    },
     "motd.readout.excess-lines": {
       "one": "הכניסה כוללת שורה {count}; Gloss דוחה את {maximum} הקודם",
       "other": "הכניסה כוללת שורות {count}; Gloss דוחה את {maximum} הקודמים",
       "two": "הכניסה כוללת שורות {count}; Gloss דוחה את {maximum} הקודמים"
-    },
-    "new_document.in_advanced": {
-      "one": "סוג {count} במתקדם",
-      "other": "{count} סוגים במתקדם",
-      "two": "{count} סוגים במתקדם"
     },
     "play.log.dropped": {
       "one": "רשומה ישנה אחת נמחקה ({count})",
@@ -4830,11 +4790,6 @@
       "one": "תוכנה שינתה מסמך {count}",
       "other": "תוכנה שינתה {count} מסמכים",
       "two": "תוכנה שינתה {count} מסמכים"
-    },
-    "properties.in_advanced": {
-      "one": "הגדרה {count} במתקדם",
-      "other": "{count} הגדרות במתקדם",
-      "two": "{count} הגדרות במתקדם"
     },
     "rename.flow_maps": {
       "one": "מפת זרימה {count}",

@@ -4,7 +4,6 @@ library;
 
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
 
@@ -25,13 +24,11 @@ Map<String, Object?> _message(
 Future<ScreenDriver> _open(
   Map<String, Object?> messages, {
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
-}) => openHud(
-  WorkspaceDocKind.connections,
-  <String, Object?>{'schemaVersion': 1, 'revision': 1, ...messages},
-  width: width,
-  mode: mode,
-);
+}) => openHud(WorkspaceDocKind.connections, <String, Object?>{
+  'schemaVersion': 1,
+  'revision': 1,
+  ...messages,
+}, width: width);
 
 const PartRef _join = PartRef('messages', 'join');
 const PartRef _leave = PartRef('messages', 'leave');
@@ -101,7 +98,7 @@ void main() {
           },
         ],
       }),
-    }, mode: EditorMode.simple);
+    });
     await screen.press('First join, not sent');
     expect(screen.session.ui.part, _firstJoin);
     await screen.openPart(PartRef.document);
@@ -211,17 +208,12 @@ void main() {
     expect(screen.chat, 'Hello Magic_Psycho\nBye SwiftSwamp');
   });
 
-  test('conditions of the document and of a message are Advanced', () async {
+  test('conditions of the document and of a message', () async {
     final ScreenDriver screen = await _open(<String, Object?>{
       'join': _message('Hello'),
-    }, mode: EditorMode.simple);
-    expect(screen.group('Visibility'), isNull);
-    await screen.openPart(_join);
-    expect(screen.group('Visibility'), isNull);
-    screen.page.run(() => screen.session.setMode(EditorMode.advanced));
-    await screen.settle();
+    });
     expect(screen.group('Visibility'), isNotNull);
-    await screen.openPart(PartRef.document);
+    await screen.openPart(_join);
     expect(screen.group('Visibility'), isNotNull);
   });
 }

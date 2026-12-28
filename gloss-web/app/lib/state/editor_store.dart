@@ -19,7 +19,6 @@ import '../config/defaults.dart';
 import '../config/gloss_templates.dart';
 import '../doctype/doctype.dart';
 import '../host/chat_filters.dart';
-import '../logic/advanced_notice.dart' show ArrivedDocument;
 import '../logic/authored_source.dart';
 import '../logic/canvas_scene.dart';
 import '../logic/document_presets.dart';
@@ -75,13 +74,6 @@ enum HuiBackdropMode { sky, dark, checker }
 
 typedef EditorMessageSink = void Function(String message);
 
-/// The documents an import wrote, with the kinds they hold now, and its
-/// note (null when the result is already on screen).
-typedef EditorImportSink = void Function(
-  List<ArrivedDocument> documents,
-  String? message,
-);
-
 class EditorStore extends ChangeNotifier implements DocumentStateView {
   EditorStore({
     Workspace? workspace,
@@ -131,10 +123,6 @@ class EditorStore extends ChangeNotifier implements DocumentStateView {
   /// Routed to the toast stack by the shell.
   EditorMessageSink? onError;
   EditorMessageSink? onInfo;
-
-  /// Where imports land, so Simple can say when only Advanced lists them.
-  /// Unset, an import's note goes to [onInfo].
-  EditorImportSink? onImported;
 
   late HuiMenu _menu;
   String _menuId = huiDefaultMenuId;

@@ -70,7 +70,6 @@ abstract final class OverlayLines {
       JsonPath('show'),
       Words('Show condition'),
       scope: entityOverlayVariables,
-      advanced: true,
     ),
   ];
 

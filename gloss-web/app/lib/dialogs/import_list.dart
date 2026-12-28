@@ -8,7 +8,6 @@ import '../config/kind_groups.dart';
 import '../doctype/doctype.dart';
 import '../host/host_images.dart';
 import '../l10n/hui_localizations.dart';
-import '../logic/advanced_notice.dart';
 import '../logic/validation.dart' show HuiIssue;
 import '../model/model.dart' show HuiFormatException;
 import '../services/catalogs.dart';
@@ -483,23 +482,19 @@ final class ImportList extends ChangeNotifier {
 /// One press on Import: what it did, and how it is undone.
 final class _Import {
   _Import(this.session, this.open)
-    : _sink = open.store.onImported,
+    : _notices = open.store.onInfo,
       _errors = open.store.onError,
       _before = open.workspace.activeId {
     // One answer for all of them, at the end.
     open.store
-      ..onImported = ((List<ArrivedDocument> documents, String? _) =>
-          _arrived.addAll(documents))
+      ..onInfo = null
       ..onError = (String message) => _failure = message;
   }
 
   final EditorSession session;
   final OpenWorkspace open;
-  final EditorImportSink? _sink;
-  final EditorMessageSink? _errors;
+  final EditorMessageSink? _notices, _errors;
   final String? _before;
-
-  final List<ArrivedDocument> _arrived = <ArrivedDocument>[];
 
   /// From the first change to the last.
   final List<void Function()> _back = <void Function()>[];
@@ -553,7 +548,6 @@ final class _Import {
     if (_failure != null) return false;
     _first ??= id;
     _documents++;
-    _arrived.add((id: id, kind: entry.type!.kind));
     _back.add(() {
       if (_store.openDocument(id)) {
         _store.writeAuthored('import JSON', before, step: true);
@@ -581,10 +575,6 @@ final class _Import {
     }
     _first ??= added.documents.firstOrNull?.id;
     _documents += added.documents.length;
-    _arrived.addAll(<ArrivedDocument>[
-      for (final WorkspaceDoc doc in added.documents)
-        (id: doc.id, kind: doc.kind),
-    ]);
     if (added.taken.isNotEmpty) {
       _notes.add(
         huiText('Already here and not changed: {names}', <String, Object?>{
@@ -635,10 +625,6 @@ final class _Import {
     _documents += _workspace.docs.length;
     _images += bundle.images.length;
     _first ??= _workspace.activeId;
-    _arrived.addAll(<ArrivedDocument>[
-      for (final WorkspaceDoc doc in _workspace.docs)
-        (id: doc.id, kind: doc.kind),
-    ]);
     return true;
   }
 
@@ -678,12 +664,11 @@ final class _Import {
   /// Opens the first new document and says what happened, once.
   void finish() {
     _store
-      ..onImported = _sink
+      ..onInfo = _notices
       ..onError = _errors;
     if (_first case final String first when _workspace.byId(first) != null) {
       session.documents.open(first);
     }
-    if (_arrived.isNotEmpty) session.announce(Arrival.imported, _arrived);
     if (_said() case final String said) {
       if (_isFinal || _back.isEmpty) {
         session.messages.done(said, slot: 'import');

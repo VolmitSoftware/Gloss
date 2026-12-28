@@ -13,7 +13,6 @@ import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/property_context.dart';
 import 'package:gloss_editor/property/property_table.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_scope.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/session/open_workspace.dart';
@@ -32,7 +31,6 @@ Future<ScreenDriver> openRows(
   List<RowSpec> rows, {
   Map<String, Object?>? json,
   List<WorkspaceDocKind> beside = const <WorkspaceDocKind>[],
-  EditorMode mode = EditorMode.advanced,
   double width = 1440,
   MemoryHost? host,
 }) async {
@@ -42,7 +40,6 @@ Future<ScreenDriver> openRows(
       host: host,
     ),
     app: (MemoryHost host) => _RowsApp(host, _RowsSpec(kind, rows)),
-    mode: mode,
     width: width,
   );
   if (json != null) await screen.put(json);
@@ -145,7 +142,6 @@ class _Rows extends StatelessWidget {
       open.workspace.activeId,
       open.store.documentRevision,
       open.locked,
-      session.advanced,
       session.ui.reveal?.number,
       session.catalogs,
       open.images.revision,
@@ -163,7 +159,7 @@ class _Rows extends StatelessWidget {
       return PropertyTable(
         part: parts.whole,
         parts: parts,
-        around: (session.advanced, open.locked, session.catalogs),
+        around: (open.locked, session.catalogs),
       );
     },
   );

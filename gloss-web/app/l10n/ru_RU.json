@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Аддитивное смещение дисплея по оси.",
     "Additive per-axis display rotation.": "Аддитивное вращение дисплея по осям.",
     "Address": "Адрес",
-    "Advanced": "Расширенный",
     "Advanced modifiers": "Расширенные модификаторы",
     "Advancements": "Достижения",
     "Adventure": "Приключение",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Высота, то же умножение uiScale и та же связь с плоскостью щелчка, что и X, плюс одно дополнительное последствие: он масштабирует высоту строки, используемую для размещения многострочного текста и значков изображений, поэтому его изменение приводит к изменению интервалов между строками и смещению вертикальной привязки значка, а не только к растягиванию глифов.",
     "Help": "Помощь",
     "Help and settings": "Помощь и настройки",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Помощь, сочетания клавиш, эта экскурсия и настройки. Простой режим скрывает поля для экспертов, расширенный показывает все.",
+    "Help, shortcuts, this tour and settings.": "Помощь, сочетания клавиш, эта экскурсия и настройки.",
     "Hidden": "Скрытый",
     "Hidden beyond {blocks} blocks": "Скрыто дальше {blocks} блоков",
     "Hidden by \"{setting}\".": "Скрыто настройкой «{setting}».",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Знаковое 32-битное целое; фиксированные значения не могут быть отрицательными.",
     "Signs and colors of the health bar.": "Знаки и цвета полосы здоровья.",
     "Signs in the health bar, 1 through 40.": "Знаков в полосе здоровья, от 1 до 40.",
-    "Simple": "Простой",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Простой режим скрывает экспертные типы и поля. Расширенный показывает всё.",
     "Simulate request selection": "Симулировать выбор по запросу",
     "Simulated server state": "Симулируемое состояние сервера",
     "Simulation": "Моделирование",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Меняет картинку только для этой записи, поэтому случайный выбор меняет значок вместе с текстом. Оставьте пустым, чтобы вернуться к значку документа. Действует то же правило PNG и 64x64.",
     "Sweep duration": "Продолжительность развертки",
     "Switch": "По случаям",
-    "Switch to Advanced": "Перейти в расширенный режим",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Переключитесь на FIXED, чтобы использовать оба угла, на VERTICAL, чтобы сохранить угол тангажа, или на HORIZONTAL, чтобы сохранить рыскание.",
     "Switched off": "Выключено",
     "Sync": "Синхронизировать",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name}: изменено и на сервере.",
     "{name} changed while its text was not applied.": "{name}: изменено, пока текст не был применен.",
     "{name} expects exactly one argument, got {count}": "{name} ожидает ровно один аргумент; получено: {count}",
-    "{name} is in Advanced.": "{name} находится в расширенном режиме.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} не публикуется во время предварительного просмотра этой категории; там это читается как нерешенное.",
     "{name} is taken.": "{name} уже занято.",
     "{name} is the server copy now": "{name}: теперь копия с сервера",
@@ -4631,12 +4626,6 @@
       "one": "{count} кликабельное перекрытие",
       "other": "{count} кликабельных перекрытия"
     },
-    "contents.in_advanced": {
-      "few": "{count} части в расширенном режиме",
-      "many": "{count} частей в расширенном режиме",
-      "one": "{count} часть в расширенном режиме",
-      "other": "{count} части в расширенном режиме"
-    },
     "custom_items.storage_failure": {
       "few": "Загружено {count} предмета, но браузер отказался их сохранять, поэтому после перезагрузки они исчезнут.",
       "many": "Загружено {count} предметов, но браузер отказался их сохранять, поэтому после перезагрузки они исчезнут.",
@@ -4648,12 +4637,6 @@
       "many": "{count} игровых тиков",
       "one": "{count} игровой тик",
       "other": "{count} игровых тика"
-    },
-    "empty.advanced": {
-      "few": "{count} документа в расширенном режиме.",
-      "many": "{count} документов в расширенном режиме.",
-      "one": "{count} документ в расширенном режиме.",
-      "other": "{count} документа в расширенном режиме."
     },
     "export.errors": {
       "few": "Gloss может не загрузить этот файл: {count} ошибки.",
@@ -4793,47 +4776,17 @@
       "one": "Папка {folder} удалена, {count} документ перемещён выше",
       "other": "Папка {folder} удалена, {count} документа перемещены выше"
     },
-    "library.in_advanced": {
-      "few": "{count} в расширенном режиме",
-      "many": "{count} в расширенном режиме",
-      "one": "{count} в расширенном режиме",
-      "other": "{count} в расширенном режиме"
-    },
     "library.moved": {
       "few": "Перемещено в {folder}: {count}",
       "many": "Перемещено в {folder}: {count}",
       "one": "Перемещено в {folder}: {count}",
       "other": "Перемещено в {folder}: {count}"
     },
-    "mode.imported_in_advanced": {
-      "few": "{count} импортированных документа находятся в расширенном режиме.",
-      "many": "{count} импортированных документов находятся в расширенном режиме.",
-      "one": "{count} импортированный документ находится в расширенном режиме.",
-      "other": "{count} импортированного документа находятся в расширенном режиме."
-    },
-    "mode.imported_some_in_advanced": {
-      "few": "{count} из {total} импортированных документов находятся в расширенном режиме.",
-      "many": "{count} из {total} импортированных документов находятся в расширенном режиме.",
-      "one": "{count} из {total} импортированных документов находится в расширенном режиме.",
-      "other": "{count} из {total} импортированных документов находятся в расширенном режиме."
-    },
-    "mode.new_in_advanced": {
-      "few": "{count} новых документа находятся в расширенном режиме.",
-      "many": "{count} новых документов находятся в расширенном режиме.",
-      "one": "{count} новый документ находится в расширенном режиме.",
-      "other": "{count} нового документа находятся в расширенном режиме."
-    },
     "motd.readout.excess-lines": {
       "few": "Строк в записи: {count}; Gloss отклоняет записи с более чем {maximum} строками",
       "many": "Строк в записи: {count}; Gloss отклоняет записи с более чем {maximum} строками",
       "one": "Строк в записи: {count}; Gloss отклоняет записи с более чем {maximum} строками",
       "other": "Строк в записи: {count}; Gloss отклоняет записи с более чем {maximum} строками"
-    },
-    "new_document.in_advanced": {
-      "few": "{count} типа в расширенном режиме",
-      "many": "{count} типов в расширенном режиме",
-      "one": "{count} тип в расширенном режиме",
-      "other": "{count} типа в расширенном режиме"
     },
     "play.log.dropped": {
       "few": "Удалены {count} старые записи",
@@ -4876,12 +4829,6 @@
       "many": "Программа изменила {count} документов",
       "one": "Программа изменила {count} документ",
       "other": "Программа изменила {count} документа"
-    },
-    "properties.in_advanced": {
-      "few": "{count} настройки в расширенном режиме",
-      "many": "{count} настроек в расширенном режиме",
-      "one": "{count} настройка в расширенном режиме",
-      "other": "{count} настройки в расширенном режиме"
     },
     "rename.flow_maps": {
       "few": "{count} карты потоков",

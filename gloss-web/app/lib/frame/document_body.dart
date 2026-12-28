@@ -74,7 +74,7 @@ class DocumentBody extends StatelessWidget {
 
   static Widget _tab(EditorView view) => switch (view) {
     EditorView.visual => const StageView.stage(),
-    EditorView.properties => const PropertyPage(maxWidth: 760),
+    EditorView.properties => const PropertyPage(),
     EditorView.preview => const StageView.play(),
     EditorView.code => const CodeView(),
   };

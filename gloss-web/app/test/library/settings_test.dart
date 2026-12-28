@@ -2,7 +2,6 @@
 library;
 
 import 'package:gloss_editor/dialogs/dialogs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/services/catalogs.dart';
 import 'package:gloss_editor/services/server/server_profiles.dart';
@@ -38,11 +37,6 @@ void main() {
         ..expectText('Allows')
         ..expectText('Fingerprint')
         ..expectText('Token');
-      screen.session.setMode(EditorMode.simple);
-      await screen.settle();
-      expect(screen.shows('Fingerprint'), isFalse);
-      expect(screen.shows('Path'), isFalse);
-      expect(screen.shows('Token'), isFalse);
     });
 
     test('Disconnect and Reconnect', () async {

@@ -23,15 +23,21 @@ void main() {
       'assets/brand/favicon-16x16.png',
       'assets/brand/favicon-32x32.png',
       'assets/brand/apple-touch-icon.png',
-      'assets/brand/icon-512x512.png',
       'favicon.ico',
     ];
     for (final String asset in linked) {
       expect(index, contains('"$asset"'));
     }
+    // A shared link needs the whole address of its picture.
+    expect(
+      index,
+      contains('"https://gloss.volmitsoftware.com/assets/brand/preview.jpg"'),
+    );
     for (final String asset in <String>[
       ...linked,
+      'assets/brand/preview.jpg',
       'assets/brand/icon-192x192.png',
+      'assets/brand/icon-512x512.png',
       'assets/brand/logo.png',
     ]) {
       expect(File('$_web/$asset').lengthSync(), greaterThan(0), reason: asset);

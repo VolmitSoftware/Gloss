@@ -10,7 +10,6 @@ import '../doctype/doctype.dart';
 import '../frame/document_body.dart' show column;
 import '../frame/document_menu.dart';
 import '../frame/document_words.dart';
-import '../frame/empty_editor.dart';
 import '../frame/kit_words.dart';
 import '../frame/places.dart';
 import '../l10n/hui_localizations.dart';
@@ -83,34 +82,20 @@ class _LibraryViewState extends State<LibraryView> {
           _query,
           folder: paths[doc.folderId] ??= folderPath(workspace, doc.folderId),
         );
-    bool hidden(WorkspaceDoc doc) =>
-        !listedInMode(doc, advanced: session.advanced);
     return switch (open.store.library) {
       LibraryOrder.kinds => kindLines(<WorkspaceDoc>[
         for (final WorkspaceDoc doc in workspace.docs)
-          if (!hidden(doc) && matches(doc)) doc,
+          if (matches(doc)) doc,
       ], isOpen: _openIn(session.ui, folders: false)),
       LibraryOrder.folders => folderLines(
         folders: workspace.folders,
         docs: workspace.docs,
         listed: matches,
-        elsewhere: hidden,
         filtering: searching,
         isOpen: _openIn(session.ui, folders: true),
       ),
     };
   }
-
-  /// How many documents only Advanced lists.
-  int _hiddenIn(EditorSession session, OpenWorkspace open) => session.advanced
-      ? 0
-      : open.workspace.docs
-            .where(
-              (WorkspaceDoc doc) =>
-                  kindIsAdvanced(doc.kind) &&
-                  libraryDocumentMatches(doc, _query),
-            )
-            .length;
 
   // --- following what happens elsewhere ---------------------------------------------
 
@@ -229,7 +214,6 @@ class _LibraryViewState extends State<LibraryView> {
       open.workspace.activeId,
       session.ui.inWorld,
       open.store.library,
-      session.advanced,
       open.readOnly,
       session.ui.groupRevision,
       session.ui.renaming,
@@ -249,13 +233,6 @@ class _LibraryViewState extends State<LibraryView> {
     _follow(session, active);
     final List<LibraryLine> lines = _linesOf(session, open);
     final bool searching = _query.trim().isNotEmpty;
-    // Beside the list the middle says it when nothing else is there.
-    final int hidden =
-        !searching &&
-            !session.ui.sideCovers &&
-            EmptyEditor.pointsToAdvanced(session, open)
-        ? 0
-        : _hiddenIn(session, open);
     final LibraryLine? hit = lines
         .where((LibraryLine line) => line.doc != null)
         .firstOrNull;
@@ -318,7 +295,7 @@ class _LibraryViewState extends State<LibraryView> {
         WorkTabPanel(
           tabs: LibraryView.orderId,
           label: folders ? huiText('Folders') : huiText('Kinds'),
-          child: searching && lines.isEmpty && hidden == 0 && !_hasWorld
+          child: searching && lines.isEmpty && !_hasWorld
               ? WorkEmpty(
                   title: huiText('Nothing matches'),
                   icon: ArcaneIcon.search,
@@ -335,14 +312,13 @@ class _LibraryViewState extends State<LibraryView> {
                 )
               : StyledBox(
                   styles: const <BoxStyle>[listRoom],
-                  children: <Widget>[_list(session, open, lines, hidden)],
+                  children: <Widget>[_list(session, open, lines)],
                 ),
         ),
       ],
     );
   }
 
-  static const String _advancedLine = 'library-advanced';
   static const String _worldLine = 'library-world';
 
   /// Everything of the workspace in one place, over its documents.
@@ -363,7 +339,6 @@ class _LibraryViewState extends State<LibraryView> {
     EditorSession session,
     OpenWorkspace open,
     List<LibraryLine> lines,
-    int hidden,
   ) {
     final bool moves =
         open.store.library == LibraryOrder.folders && !open.readOnly;
@@ -383,13 +358,10 @@ class _LibraryViewState extends State<LibraryView> {
       ids: <String>[
         if (first > 0) _worldLine,
         for (final LibraryLine line in lines) line.id,
-        if (hidden > 0) _advancedLine,
       ],
       row: (int index) => index < first
           ? _world(session)
-          : index - first < lines.length
-          ? _row(session, open, lines[index - first])
-          : _advanced(session, hidden),
+          : _row(session, open, lines[index - first]),
       onDrop: moves
           ? (List<String> rows, String? onto) =>
                 folders.move(targets(rows), byId[onto]?.folder?.id)
@@ -496,9 +468,7 @@ class _LibraryViewState extends State<LibraryView> {
                   sameWords(doc.title, doc.runtimeId ?? '')
               ? null
               : doc.title)
-        : session.advanced
-        ? idBeside(doc)
-        : null;
+        : idBeside(doc);
     return WorkRow(
       id: line.id,
       depth: line.depth,
@@ -521,17 +491,6 @@ class _LibraryViewState extends State<LibraryView> {
       renameLabel: huiText('Name'),
     );
   }
-
-  WorkRow _advanced(EditorSession session, int hidden) => advancedRow(
-    session,
-    id: _advancedLine,
-    text: huiPlural(
-      'library.in_advanced',
-      hidden,
-      oneEnglish: '{count} in Advanced',
-      otherEnglish: '{count} in Advanced',
-    ),
-  );
 }
 
 /// How far the first reading of a server is.

@@ -26,12 +26,11 @@ const JsonPath _radius = JsonPath('channel.radius');
 bool _hasPermission(PropertyContext channel) =>
     channel.text(_audience) == 'permission' ||
     channel.text(_permission).isNotEmpty ||
-    channel.advanced && channel.isWritten(_permission);
+    channel.isWritten(_permission);
 
 /// The other audiences leave the number in the file.
 bool _hasRadius(PropertyContext channel) =>
-    channel.text(_audience) == 'radius' ||
-    channel.advanced && channel.isWritten(_radius);
+    channel.text(_audience) == 'radius' || channel.isWritten(_radius);
 
 final class ChannelSpec extends KindSpec {
   const ChannelSpec();
@@ -77,13 +76,11 @@ final class ChannelSpec extends KindSpec {
           JsonPath('channel.priority'),
           Words('Priority'),
           rule: NumberRule(whole: true),
-          advanced: true,
         ),
         TimeRow(
           JsonPath('channel.cooldownTicks'),
           Words('Cooldown'),
           rule: NumberRule(min: 0, whole: true),
-          advanced: true,
         ),
       ],
     ),
@@ -215,7 +212,6 @@ final class ChannelSpec extends KindSpec {
     GroupSpec(
       id: 'filters',
       label: Words('Message filters'),
-      advanced: true,
       count: JsonPath('filters'),
       rows: <RowSpec>[
         FiltersRow(JsonPath('filters'), Words('Message filters')),
@@ -224,7 +220,6 @@ final class ChannelSpec extends KindSpec {
     GroupSpec(
       id: 'policy',
       label: Words('Filter policy'),
-      advanced: true,
       rows: <RowSpec>[
         SyntaxRow(JsonPath('filtering.syntax'), Words('Pattern syntax')),
         NumberRow(

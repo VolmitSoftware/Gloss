@@ -14,7 +14,7 @@ import 'property_row.dart';
 /// A part is known by it, so it is written when the field is left and the part
 /// stays open under its new name.
 final class NameRow extends RowSpec {
-  const NameRow.id({Words label = const Words('Id'), super.advanced})
+  const NameRow.id({Words label = const Words('Id')})
     : inMap = false,
       rename = null,
       check = null,
@@ -27,7 +27,6 @@ final class NameRow extends RowSpec {
     Words label = const Words('Name'),
     this.check,
     this.rename,
-    super.advanced,
   }) : inMap = true,
        super(const JsonPath('["name"]'), label);
 

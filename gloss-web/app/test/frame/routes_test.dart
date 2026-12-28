@@ -10,7 +10,6 @@ import 'package:gloss_editor/frame/side_column.dart';
 import 'package:gloss_editor/server/pair_page.dart';
 import 'package:gloss_editor/server/start_page.dart';
 import 'package:gloss_editor/services/storage_service.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:gloss_editor/state/workspace_repository.dart';
@@ -204,30 +203,6 @@ void main() {
     expect(screen.shows(text), isTrue);
     await screen.press('Close');
     expect(screen.shows(text), isFalse);
-  });
-
-  test('a link to a document that Simple hides says where it is', () async {
-    final ScreenDriver screen = await ScreenDriver.open(
-      host: await fixtureHost(
-        kinds: const <WorkspaceDocKind>[
-          WorkspaceDocKind.menu,
-          WorkspaceDocKind.panel,
-        ],
-      ),
-    );
-    final Workspace workspace = screen.session.open!.workspace;
-    final String flow = fixtureId(workspace, WorkspaceDocKind.panel);
-    screen.session.setMode(EditorMode.simple);
-    await screen.settle();
-    screen.session.go('#/workspace/${workspace.id}/document/$flow');
-    await screen.settle();
-    expect(workspace.active!.kind, WorkspaceDocKind.menu);
-    screen.expectText('panel is in Advanced.');
-    // Back would lead to a document that leaves by itself again.
-    expect(screen.session.open!.previous, isNull);
-    await screen.press('Switch to Advanced');
-    expect(workspace.activeId, flow);
-    screen.expectText('Back to menu');
   });
 
   test('a document that is gone leaves the workspace open', () async {

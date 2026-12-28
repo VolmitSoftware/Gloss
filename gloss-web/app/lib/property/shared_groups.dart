@@ -7,7 +7,6 @@ import 'specs.dart';
 const GroupSpec visibilityGroup = GroupSpec(
   id: 'visibility',
   label: Words('Visibility'),
-  advanced: true,
   rows: <RowSpec>[ConditionRow(JsonPath('show'), Words('Show condition'))],
 );
 
@@ -21,7 +20,6 @@ const GroupSpec selectionGroup = GroupSpec(
       JsonPath('select.priority'),
       Words('Priority'),
       rule: NumberRule(whole: true),
-      advanced: true,
     ),
   ],
 );
@@ -41,9 +39,8 @@ const GroupSpec assignmentGroup = GroupSpec(
       JsonPath('select.priority'),
       Words('Priority'),
       rule: NumberRule(whole: true, min: -1000, max: 1000),
-      advanced: true,
     ),
-    ConditionRow(JsonPath('select.when'), Words('Condition'), advanced: true),
+    ConditionRow(JsonPath('select.when'), Words('Condition')),
   ],
 );
 
@@ -70,7 +67,6 @@ const List<GroupSpec> displayGroups = <GroupSpec>[
   GroupSpec(
     id: 'refresh',
     label: Words('Display refresh'),
-    advanced: true,
     rows: <RowSpec>[RefreshRows(JsonPath('refresh'), Words('Display refresh'))],
   ),
 ];
@@ -79,6 +75,5 @@ const List<GroupSpec> displayGroups = <GroupSpec>[
 const GroupSpec inheritanceGroup = GroupSpec(
   id: 'inheritance',
   label: Words('Inheritance'),
-  advanced: true,
   rows: <RowSpec>[PresetRow(JsonPath('preset'), Words('Preset'))],
 );

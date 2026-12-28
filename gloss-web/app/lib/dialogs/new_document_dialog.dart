@@ -178,11 +178,8 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
   @override
   Widget build(BuildContext context) => WatchOpen<Object>(
     also: (EditorSession _, OpenWorkspace open) => <Listenable>[open.workspace],
-    pick: (EditorSession session, OpenWorkspace open) => (
-      session.advanced,
-      session.ui.sideCovers,
-      open.workspace.contentRevision,
-    ),
+    pick: (EditorSession session, OpenWorkspace open) =>
+        (session.ui.sideCovers, open.workspace.contentRevision),
     builder: (BuildContext context, OpenWorkspace open, Object _) =>
         _dialog(EditorScope.of(context), open),
   );
@@ -192,7 +189,6 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
     final List<NewDocumentGroup> groups = <NewDocumentGroup>[
       for (final NewDocumentGroup group in newDocumentGroups(
         NewDocumentStart.blank,
-        advanced: session.advanced,
       ))
         if (group.types.any(_matches))
           NewDocumentGroup(group.group, group.types.where(_matches).toList()),
@@ -239,15 +235,6 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
     List<WorkspaceDocKind> listed,
     WorkspaceDocKind? chosen,
   ) {
-    final int hidden = session.advanced
-        ? 0
-        : kindInfos
-              .where(
-                (KindInfo info) =>
-                    info.advanced &&
-                    _matches(DocumentTypeRegistry.of(info.kind)),
-              )
-              .length;
     final bool toStarts = !session.isRightToLeft;
     return DialogRoom(
       height: 470,
@@ -276,7 +263,7 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
           ),
           Fills(
             child: WorkScroll(
-              child: groups.isEmpty && hidden == 0
+              child: groups.isEmpty
                   ? WorkEmpty(
                       title: huiText('Nothing matches'),
                       icon: ArcaneIcon.search,
@@ -316,17 +303,6 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
                               onTap: () => _choose(type.kind, moves: true),
                             ),
                         ],
-                        if (hidden > 0)
-                          advancedRow(
-                            session,
-                            id: 'new-kinds-advanced',
-                            text: huiPlural(
-                              'new_document.in_advanced',
-                              hidden,
-                              oneEnglish: '{count} kind in Advanced',
-                              otherEnglish: '{count} kinds in Advanced',
-                            ),
-                          ),
                       ],
                     ),
             ),
@@ -344,10 +320,8 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
   }) {
     final DocumentTypeAdapter type = DocumentTypeRegistry.of(kind);
     final WorkspaceDoc? existing = _existing(open, type);
-    final bool random = newDocumentGroups(
-      NewDocumentStart.random,
-      advanced: true,
-    ).any((NewDocumentGroup group) => group.types.contains(type));
+    final bool random = newDocumentGroups(NewDocumentStart.random)
+        .any((NewDocumentGroup group) => group.types.contains(type));
     final bool toKinds = !session.isRightToLeft;
     int place = 0;
     String next() => 'new-start-${place++}';
@@ -447,7 +421,7 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
                         ),
                       ),
                   ],
-                  if (random)
+                  if (random) ...<Widget>[
                     WorkRow(
                       id: next(),
                       name: huiText('Random'),
@@ -455,13 +429,9 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
                       onTap: () => _create(
                         session,
                         open,
-                        NewDocumentChoice(
-                          type,
-                          seed: session.advanced ? _seed : _freshSeed(),
-                        ),
+                        NewDocumentChoice(type, seed: _seed),
                       ),
                     ),
-                  if (random && session.advanced)
                     WorkProperties(
                       depth: 1,
                       children: <Widget>[
@@ -494,6 +464,7 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
                         ),
                       ],
                     ),
+                  ],
                 ],
               ),
             ),

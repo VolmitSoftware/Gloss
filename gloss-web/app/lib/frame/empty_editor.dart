@@ -1,7 +1,6 @@
 import 'package:arcane_ui/arcane_ui.dart';
 import 'package:arcane_ui/workbench.dart';
 
-import '../config/kind_groups.dart';
 import '../l10n/hui_localizations.dart';
 import '../session/editor_scope.dart';
 import '../session/editor_session.dart';
@@ -9,20 +8,10 @@ import '../session/editor_ui.dart';
 import '../session/open_workspace.dart';
 import '../session/watch.dart';
 import '../state/notifier.dart';
-import '../state/workspace.dart';
 
 /// The middle while no document is open, with what can be done about it.
 class EmptyEditor extends StatelessWidget {
   const EmptyEditor({super.key});
-
-  /// Whether it stands there because every document is only in Advanced.
-  static bool pointsToAdvanced(EditorSession session, OpenWorkspace open) =>
-      !session.advanced &&
-      open.workspace.active == null &&
-      open.workspace.docs.isNotEmpty &&
-      open.workspace.docs.every(
-        (WorkspaceDoc document) => kindIsAdvanced(document.kind),
-      );
 
   @override
   Widget build(BuildContext context) => WatchOpen<Object>(
@@ -34,7 +23,6 @@ class EmptyEditor extends StatelessWidget {
     pick: (EditorSession session, OpenWorkspace open) => (
       open.workspace.contentRevision,
       open.readOnly,
-      session.advanced,
       session.ui.sideShown,
       open.sync?.progress,
       open.sync?.activeLoading,
@@ -51,8 +39,7 @@ class EmptyEditor extends StatelessWidget {
           }),
         );
       }
-      final int hidden = open.workspace.docs.length;
-      if (hidden == 0) {
+      if (open.workspace.docs.isEmpty) {
         return WorkEmpty(
           title: huiText('No documents yet'),
           icon: ArcaneIcon.fileText,
@@ -75,24 +62,6 @@ class EmptyEditor extends StatelessWidget {
                   onPressed: session.documents.openExamples,
                 ),
             ],
-          ],
-        );
-      }
-      if (pointsToAdvanced(session, open)) {
-        return WorkEmpty(
-          title: huiPlural(
-            'empty.advanced',
-            hidden,
-            oneEnglish: '{count} document is in Advanced.',
-            otherEnglish: '{count} documents are in Advanced.',
-          ),
-          icon: ArcaneIcon.layers,
-          actions: <Widget>[
-            Button.outline(
-              label: huiText('Switch to Advanced'),
-              size: ButtonSize.sm,
-              onPressed: () => session.showInAdvanced(session.arrival?.landing),
-            ),
           ],
         );
       }

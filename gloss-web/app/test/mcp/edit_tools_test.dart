@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:arcane_ui/arcane_ui.dart';
 import 'package:gloss_editor/doctype/doctype.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:mcp_link/mcp_link.dart';
@@ -494,21 +493,6 @@ void main() {
     expect(<String>[
       for (final WorkspaceDoc each in workspace().docs) each.id,
     ], order);
-  });
-
-  test('should say in Simple where a new document went', () async {
-    screen = await screenWith(
-      <String, (WorkspaceDocKind, Json)>{
-        'shop/main': fixture(WorkspaceDocKind.menu),
-      },
-      access: Access.edit,
-      mode: EditorMode.simple,
-    );
-    await screen.call('create', <String, Object?>{
-      'revision': await screen.revision(),
-      'path': 'behaviors/greet.json',
-    });
-    expect(screen.session.arrival, isNotNull);
   });
 
   test('should change every kind of document', () async {

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Additive Anzeigeverschiebung pro Achse.",
     "Additive per-axis display rotation.": "Additive Anzeigedrehung pro Achse.",
     "Address": "Adresse",
-    "Advanced": "Erweitert",
     "Advanced modifiers": "Erweiterte Modifikatoren",
     "Advancements": "Fortschritte",
     "Adventure": "Abenteuer",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Höhe, dieselbe uiScale-Multiplikation und dieselbe Klickebenenverknüpfung wie X – plus eine zusätzliche Konsequenz: Es skaliert die Zeilenhöhe, die zum Anordnen von mehrzeiligen Text- und Bildsymbolen verwendet wird. Wenn Sie ihn also ändern, werden die Zeilen neu angeordnet und der vertikale Anker des Symbols verschoben, anstatt nur die Glyphen zu strecken.",
     "Help": "Hilfe",
     "Help and settings": "Hilfe und Einstellungen",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Hilfe, Tastenkürzel, diese Tour und Einstellungen. Der einfache Modus blendet Expertenfelder aus; der erweiterte zeigt alle.",
+    "Help, shortcuts, this tour and settings.": "Hilfe, Tastenkürzel, diese Tour und Einstellungen.",
     "Hidden": "Verborgen",
     "Hidden beyond {blocks} blocks": "Ab {blocks} Blöcken nicht mehr sichtbar",
     "Hidden by \"{setting}\".": "Durch „{setting}“ verborgen.",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Vorzeichenbehaftete 32-Bit-Ganzzahl; feste Werte dürfen nicht negativ sein.",
     "Signs and colors of the health bar.": "Zeichen und Farben des Lebensbalkens.",
     "Signs in the health bar, 1 through 40.": "Zeichen im Lebensbalken, 1 bis 40.",
-    "Simple": "Einfach",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Der einfache Modus blendet Expertenarten und -felder aus. Erweitert zeigt alles.",
     "Simulate request selection": "Anfrageauswahl simulieren",
     "Simulated server state": "Simulierter Serverzustand",
     "Simulation": "Simulation",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Tauscht das Bild nur für diesen Eintrag, sodass die Zufallsauswahl das Symbol zusammen mit dem Text wechselt. Lassen Sie es leer, um auf das Symbol des Dokuments zurückzufallen. Es gilt dieselbe Regel aus PNG und 64x64.",
     "Sweep duration": "Sweep-Dauer",
     "Switch": "Fallunterscheidung",
-    "Switch to Advanced": "Zum erweiterten Modus wechseln",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Wechseln Sie zu FIXED, um beide Winkel zu verwenden, VERTICAL, um die Neigung beizubehalten, oder HORIZONTAL, um das Gier beizubehalten.",
     "Switched off": "Ausgeschaltet",
     "Sync": "Synchronisieren",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} wurde auch auf dem Server geändert.",
     "{name} changed while its text was not applied.": "{name} wurde geändert, während der Text nicht übernommen war.",
     "{name} expects exactly one argument, got {count}": "{name} erwartet genau ein Argument, erhalten Sie {count}",
-    "{name} is in Advanced.": "{name} ist unter „Erweitert“.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} wird während der Vorschau dieser Kategorie nicht veröffentlicht; dort liest es sich als ungelöst.",
     "{name} is taken.": "{name} ist vergeben.",
     "{name} is the server copy now": "{name} ist jetzt die Serverkopie",
@@ -4621,10 +4616,6 @@
       "one": "{count} klickbarer Überlapp",
       "other": "{count} klickbare Überlappungen"
     },
-    "contents.in_advanced": {
-      "one": "{count} Teil unter Erweitert",
-      "other": "{count} Teile unter Erweitert"
-    },
     "custom_items.storage_failure": {
       "one": "{count} Gegenstand wurde geladen, aber dieser Browser konnte ihn nicht speichern. Nach einem Neuladen ist er daher nicht mehr vorhanden.",
       "other": "{count} Gegenstände wurden geladen, aber dieser Browser konnte sie nicht speichern. Nach einem Neuladen sind sie daher nicht mehr vorhanden."
@@ -4632,10 +4623,6 @@
     "duration.tick_count": {
       "one": "{count} Spieltick",
       "other": "{count} Spielticks"
-    },
-    "empty.advanced": {
-      "one": "{count} Dokument ist unter „Erweitert“.",
-      "other": "{count} Dokumente sind unter „Erweitert“."
     },
     "export.errors": {
       "one": "Gloss lädt diese Datei womöglich nicht: {count} Fehler.",
@@ -4729,33 +4716,13 @@
       "one": "Ordner {folder} gelöscht, {count} Dokument eine Ebene höher",
       "other": "Ordner {folder} gelöscht, {count} Dokumente eine Ebene höher"
     },
-    "library.in_advanced": {
-      "one": "{count} unter Erweitert",
-      "other": "{count} unter Erweitert"
-    },
     "library.moved": {
       "one": "{count} Eintrag nach {folder} verschoben",
       "other": "{count} Einträge nach {folder} verschoben"
     },
-    "mode.imported_in_advanced": {
-      "one": "{count} importiertes Dokument ist im erweiterten Modus.",
-      "other": "{count} importierte Dokumente sind im erweiterten Modus."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "{count} von {total} importierten Dokumenten ist im erweiterten Modus.",
-      "other": "{count} von {total} importierten Dokumenten sind im erweiterten Modus."
-    },
-    "mode.new_in_advanced": {
-      "one": "{count} neues Dokument ist im erweiterten Modus.",
-      "other": "{count} neue Dokumente sind im erweiterten Modus."
-    },
     "motd.readout.excess-lines": {
       "one": "Eintrag hat {count} Zeile; Gloss lehnt mehr als {maximum} ab",
       "other": "Eintrag hat {count} Zeilen; Gloss lehnt mehr als {maximum} ab"
-    },
-    "new_document.in_advanced": {
-      "one": "{count} Art unter Erweitert",
-      "other": "{count} Arten unter Erweitert"
     },
     "play.log.dropped": {
       "one": "{count} älterer Eintrag ist weg",
@@ -4784,10 +4751,6 @@
     "program.changed": {
       "one": "Ein Programm hat {count} Dokument geändert",
       "other": "Ein Programm hat {count} Dokumente geändert"
-    },
-    "properties.in_advanced": {
-      "one": "{count} Einstellung unter „Erweitert“",
-      "other": "{count} Einstellungen unter „Erweitert“"
     },
     "rename.flow_maps": {
       "one": "{count} Flusskarte",

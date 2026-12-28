@@ -16,7 +16,6 @@ final class PresetRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen = _hasCollection,
     super.onWrite,
   });

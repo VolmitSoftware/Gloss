@@ -8,18 +8,15 @@ import '../state/editor_store.dart';
   T Function() change,
 ) {
   final EditorMessageSink? onError = store.onError, onInfo = store.onInfo;
-  final EditorImportSink? onImported = store.onImported;
   String? problem;
   store
     ..onError = ((String text) => problem = text)
-    ..onInfo = null
-    ..onImported = null;
+    ..onInfo = null;
   try {
     return (result: change(), problem: problem);
   } finally {
     store
       ..onError = onError
-      ..onInfo = onInfo
-      ..onImported = onImported;
+      ..onInfo = onInfo;
   }
 }

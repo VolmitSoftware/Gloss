@@ -1,7 +1,6 @@
 import 'package:arcane_ui/workbench.dart';
 import 'package:gloss_editor/property/json_path.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/editor_store.dart' show EditorView;
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:gloss_editor/value/value_rows.dart';
@@ -15,13 +14,11 @@ const String _list = 'components[0].data.actions';
 Future<ScreenDriver> _open(
   List<Object?> actions, {
   ActionScope scope = ActionScope.menu,
-  EditorMode mode = EditorMode.advanced,
 }) => openRows(
   WorkspaceDocKind.menu,
   <RowSpec>[
     ActionRows(const JsonPath(_list), const Words('Actions'), scope: scope),
   ],
-  mode: mode,
   json: <String, Object?>{
     'components': <Object?>[
       <String, Object?>{
@@ -137,21 +134,6 @@ void main() {
     await screen.choose('Mode', 'Push');
     await screen.edit('Target menu', 'shops/main');
     expect(screen.value('$_list[0].target'), 'shops/main');
-  });
-
-  test('Simple offers no flow, Advanced does', () async {
-    final ScreenDriver simple = await _open(
-      <Object?>[],
-      mode: EditorMode.simple,
-    );
-    await simple.press('Add action');
-    expect(simple.menuItems, isNot(contains('Flow')));
-    final ScreenDriver advanced = await _open(<Object?>[]);
-    await advanced.press('Add action');
-    expect(advanced.menuItems, contains('Flow'));
-    await advanced.press('Flow');
-    await advanced.press('If');
-    expect(advanced.value('$_list[0].type'), 'if');
   });
 
   test(

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Desplazamiento de visualización aditivo por eje.",
     "Additive per-axis display rotation.": "Rotación de visualización aditiva por eje.",
     "Address": "Dirección",
-    "Advanced": "Avanzado",
     "Advanced modifiers": "Modificadores avanzados",
     "Advancements": "Progresos",
     "Adventure": "Aventura",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Altura, la misma multiplicación de uiScale y el mismo enlace de plano de clic que X, más una consecuencia adicional: escala la altura de la línea utilizada para diseñar iconos de imágenes y texto de varias líneas, por lo tanto, cambiarlo vuelve a espaciar las líneas y cambia el ancla vertical del ícono en lugar de solo estirar los glifos.",
     "Help": "Ayuda",
     "Help and settings": "Ayuda y configuración",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Ayuda, atajos, este recorrido y la configuración. El modo sencillo oculta los campos expertos; el avanzado los muestra todos.",
+    "Help, shortcuts, this tour and settings.": "Ayuda, atajos, este recorrido y la configuración.",
     "Hidden": "Oculto",
     "Hidden beyond {blocks} blocks": "Oculto a más de {blocks} bloques",
     "Hidden by \"{setting}\".": "Oculto por «{setting}».",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Entero de 32 bits con signo; los valores fijos no pueden ser negativos.",
     "Signs and colors of the health bar.": "Signos y colores de la barra de vida.",
     "Signs in the health bar, 1 through 40.": "Signos de la barra de vida, de 1 a 40.",
-    "Simple": "Sencillo",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "El modo sencillo oculta los tipos y campos avanzados. El avanzado lo muestra todo.",
     "Simulate request selection": "Simular selección de solicitudes",
     "Simulated server state": "Estado simulado del servidor",
     "Simulation": "Simulación",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Cambia la imagen solo para esta entrada, así que la selección aleatoria cambia el icono junto con el texto. Déjelo en blanco para recurrir al icono del documento. Se aplica la misma regla de PNG y 64x64.",
     "Sweep duration": "Duración del barrido",
     "Switch": "Según el caso",
-    "Switch to Advanced": "Cambiar al modo avanzado",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Cambie a FIXED para usar ambos ángulos, VERTICAL para mantener el cabeceo o HORIZONTAL para mantener la guiñada.",
     "Switched off": "Desactivado",
     "Sync": "Sincronizar",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} también cambió en el servidor.",
     "{name} changed while its text was not applied.": "{name} cambió mientras su texto estaba sin aplicar.",
     "{name} expects exactly one argument, got {count}": "{name} espera exactamente un argumento, obtuvo {count}",
-    "{name} is in Advanced.": "{name} está en Avanzado.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} no se publica mientras se obtiene una vista previa de esta categoría; allí se lee como no resuelto.",
     "{name} is taken.": "{name} ya está en uso.",
     "{name} is the server copy now": "{name} es ahora la copia del servidor",
@@ -4626,11 +4621,6 @@
       "one": "Superposición clicable {count}",
       "other": "Solapamientos clicables {count}"
     },
-    "contents.in_advanced": {
-      "many": "{count} de partes en Avanzado",
-      "one": "{count} parte en Avanzado",
-      "other": "{count} partes en Avanzado"
-    },
     "custom_items.storage_failure": {
       "many": "Se cargaron {count} objetos, pero el navegador no pudo guardarlos, por lo que desaparecerán al recargar.",
       "one": "Se cargó {count} objeto, pero el navegador no pudo guardarlo, por lo que desaparecerá al recargar.",
@@ -4640,11 +4630,6 @@
       "many": "{count} tics",
       "one": "{count} tic",
       "other": "{count} tics"
-    },
-    "empty.advanced": {
-      "many": "{count} documentos están en Avanzado.",
-      "one": "{count} documento está en Avanzado.",
-      "other": "{count} documentos están en Avanzado."
     },
     "export.errors": {
       "many": "Gloss puede negarse a cargar este archivo: {count} de errores.",
@@ -4761,40 +4746,15 @@
       "one": "Carpeta {folder} eliminada, {count} documento subió un nivel",
       "other": "Carpeta {folder} eliminada, {count} documentos subieron un nivel"
     },
-    "library.in_advanced": {
-      "many": "{count} en Avanzado",
-      "one": "{count} en Avanzado",
-      "other": "{count} en Avanzado"
-    },
     "library.moved": {
       "many": "{count} de entradas movidas a {folder}",
       "one": "{count} entrada movida a {folder}",
       "other": "{count} entradas movidas a {folder}"
     },
-    "mode.imported_in_advanced": {
-      "many": "{count} documentos importados están en el modo avanzado.",
-      "one": "{count} documento importado está en el modo avanzado.",
-      "other": "{count} documentos importados están en el modo avanzado."
-    },
-    "mode.imported_some_in_advanced": {
-      "many": "{count} de {total} documentos importados están en el modo avanzado.",
-      "one": "{count} de {total} documentos importados está en el modo avanzado.",
-      "other": "{count} de {total} documentos importados están en el modo avanzado."
-    },
-    "mode.new_in_advanced": {
-      "many": "{count} documentos nuevos están en el modo avanzado.",
-      "one": "{count} documento nuevo está en el modo avanzado.",
-      "other": "{count} documentos nuevos están en el modo avanzado."
-    },
     "motd.readout.excess-lines": {
       "many": "la entrada tiene líneas {count}; Gloss rechaza el pasado {maximum}",
       "one": "la entrada tiene la línea {count}; Gloss rechaza el pasado {maximum}",
       "other": "la entrada tiene líneas {count}; Gloss rechaza el pasado {maximum}"
-    },
-    "new_document.in_advanced": {
-      "many": "{count} de tipos en Avanzado",
-      "one": "{count} tipo en Avanzado",
-      "other": "{count} tipos en Avanzado"
     },
     "play.log.dropped": {
       "many": "Faltan {count} entradas anteriores",
@@ -4830,11 +4790,6 @@
       "many": "Un programa cambió {count} de documentos",
       "one": "Un programa cambió {count} documento",
       "other": "Un programa cambió {count} documentos"
-    },
-    "properties.in_advanced": {
-      "many": "{count} ajustes en Avanzado",
-      "one": "{count} ajuste en Avanzado",
-      "other": "{count} ajustes en Avanzado"
     },
     "rename.flow_maps": {
       "many": "{count} de mapas de flujo",

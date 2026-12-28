@@ -3,7 +3,6 @@ library;
 
 import 'package:mcp_link/mcp_link.dart';
 
-import '../config/kind_groups.dart';
 import '../kinds/flow_map/panel_document.dart' show panelRoot;
 import '../logic/validation.dart';
 import '../problems/problems_panel.dart' show showProblem;
@@ -40,7 +39,6 @@ final class ViewTools {
           : open == null
           ? 'nothing'
           : 'document',
-      'mode': _session.mode.name,
       if (_ui.sideShown) 'side': _ui.side.name,
       if (open != null) ...<String, Object?>{
         'document': _files.pathOf(open),
@@ -94,11 +92,6 @@ final class ViewTools {
     final WorkspaceDoc document = await _files.documentAt(path);
     call.check();
     if (_busy) throw Refusal.busy;
-    if (!listedInMode(document, advanced: _session.advanced)) {
-      throw Refusal(
-        'Simple does not show $path. Ask the person to switch to Advanced.',
-      );
-    }
     final String? at = call.text('at'), tab = call.text('tab');
     final Json? file = at == null ? null : _files.neededFile(document);
     if (at != null) readAt(file, at);

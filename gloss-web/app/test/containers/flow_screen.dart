@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:gloss_editor/kinds/flow_map/flow_board.dart';
 import 'package:gloss_editor/logic/world/panel_place.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:gloss_editor/state/workspace_panel.dart';
 
@@ -48,7 +47,6 @@ Future<ScreenDriver> openFlow({
   Map<String, Object?>? board,
   bool draws = true,
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
 }) async {
   final MemoryHost host = MemoryHost();
   host.pagePictures.draws = draws;
@@ -95,7 +93,6 @@ Future<ScreenDriver> openFlow({
     host: host,
     width: width,
     touch: width < 500,
-    mode: mode,
   );
   await screen.settle();
   return screen;

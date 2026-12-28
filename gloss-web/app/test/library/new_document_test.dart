@@ -4,7 +4,6 @@ library;
 
 import 'package:arcane_ui_test/arcane_ui_test.dart' show PageFind;
 import 'package:gloss_editor/doctype/doctype.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_ui.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -15,10 +14,7 @@ import '../support/memory_host.dart';
 import '../support/screen_driver.dart';
 
 void main() {
-  Future<ScreenDriver> open({
-    double width = 1440,
-    EditorMode mode = EditorMode.advanced,
-  }) async {
+  Future<ScreenDriver> open({double width = 1440}) async {
     final ScreenDriver screen = await ScreenDriver.open(
       host: await fixtureHost(
         kinds: const <WorkspaceDocKind>[
@@ -27,7 +23,6 @@ void main() {
         ],
       ),
       width: width,
-      mode: mode,
     );
     screen.page.run(screen.session.dialogs.newDocument);
     await screen.settle();
@@ -159,15 +154,6 @@ void main() {
     screen.page.run(screen.session.dialogs.newDocument);
     await screen.settle();
     expect(await random(), first);
-  });
-
-  test('Simple has no seed and counts the kinds it leaves out', () async {
-    final ScreenDriver screen = await open(mode: EditorMode.simple);
-    await screen.press('Hologram');
-    expect(screen.control('Seed'), isNull);
-    expect(screen.control('Flow map'), isNull);
-    await screen.press('7 kinds in Advanced');
-    expect(screen.control('Flow map'), isNotNull);
   });
 
   test('New document here puts it into the folder', () async {

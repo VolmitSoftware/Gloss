@@ -20,7 +20,7 @@ const documents = [
   json: JSON.stringify(fixture(file), null, 2), updatedAt: 1766000000000, folderId,
 }));
 const storage = {
-  'gloss.migrated.v1': '1', 'gloss.mode': 'simple',
+  'gloss.migrated.v1': '1',
   'gloss.workspace.v2': JSON.stringify({
     schemaVersion: 2, workspaceId, folders: [folder], documents, activeDocumentId: documents[0].id, revision: 1,
   }),
@@ -70,8 +70,7 @@ async function visit(where, options, work) {
   }
 }
 
-// Nobody was here before: the tour by keys only, then a first document of the
-// kinds that Simple knows.
+// Nobody was here before: the tour by keys only, then a first document.
 async function firstVisit(width) {
   const where = `first visit at ${width}`;
   await visit(where, {hosted: true, width, height: 900, tour: true}, async page => {
@@ -87,7 +86,6 @@ async function firstVisit(width) {
 
     await page.keyboard.press('n');
     await opened(page, where, 'New document');
-    if ((await dialog(page).innerText()).includes('Animation')) fault(where, 'Simple offers a kind of Advanced');
     if (await focused(page) !== 'Search kinds') fault(where, `New document starts at "${await focused(page)}"`);
     await look(page, `${where}, New document`);
     await page.keyboard.type('hologram');
@@ -148,12 +146,12 @@ async function list(where, options) {
   });
 }
 
-// A file of a kind that Simple leaves out is counted and one press away.
+// A file is read, and one that is broken says so; a document is saved again.
 async function files(where, options) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gloss-library-'));
-  const advanced = path.join(folder, 'wave.json');
+  const animation = path.join(folder, 'wave.json');
   const broken = path.join(folder, 'broken.json');
-  fs.writeFileSync(advanced, JSON.stringify(fixture('animation')));
+  fs.writeFileSync(animation, JSON.stringify(fixture('animation')));
   fs.writeFileSync(broken, '{"components": [');
   try {
     await visit(where, {width: 1440, storage, ...options}, async page => {
@@ -161,17 +159,14 @@ async function files(where, options) {
       await page.getByRole('button', {name: 'Import', exact: true}).first().click();
       await opened(page, where, 'Import');
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), dialog(page).getByRole('button', {name: 'Choose files'}).click()]);
-      await chooser.setFiles([advanced, broken]);
+      await chooser.setFiles([animation, broken]);
       await says(page, where, 'broken.json');
       await page.waitForTimeout(300);
       await look(page, `${where}, Import`);
       await dialog(page).getByRole('button', {name: 'Import 1 file'}).click();
       await page.waitForTimeout(600);
       if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
-      await says(page, where, '1 in Advanced');
-      await page.getByText('1 in Advanced', {exact: true}).first().click();
-      await until(page, `${where}: Advanced shows the animation`, () => document.querySelector('nav, aside').innerText.includes('Shared resources'));
-      if (await page.evaluate(() => localStorage.getItem('gloss.mode')) !== 'advanced') fault(where, 'the mode is not kept');
+      await until(page, `${where}: the library lists the animation`, () => document.querySelector('nav, aside').innerText.includes('Shared resources'));
 
       // The folder of the plugin has another name than the kind.
       await page.locator('nav, aside').getByText('Shulker', {exact: true}).first().click();
@@ -184,14 +179,14 @@ async function files(where, options) {
       if (download.suggestedFilename() !== 'shulker.json') fault(where, `saves ${download.suggestedFilename()}`);
     });
   } finally {
-    for (const file of [advanced, broken]) fs.unlinkSync(file);
+    for (const file of [animation, broken]) fs.unlinkSync(file);
     fs.rmdirSync(folder);
   }
 }
 
 // Every other dialog opens by its name, holds the focus and closes by Escape.
 async function dialogs(where, options) {
-  await visit(where, {width: 1440, storage: {...storage, 'gloss.mode': 'advanced'}, ...options}, async page => {
+  await visit(where, {width: 1440, storage, ...options}, async page => {
     await says(page, where, 'Market');
     const t = english => say(page.words, english);
     for (const [words, title] of [
@@ -233,8 +228,8 @@ async function start(where, options) {
   await files('files from disk', {});
   await dialogs('dialogs', {hosted: true});
   await dialogs('dialogs in light', {hosted: true, dark: false, width: 768, height: 1024});
-  await dialogs('dialogs by finger', {...finger, storage: {...storage, 'gloss.mode': 'advanced'}});
-  await dialogs('dialogs in Hebrew', {hosted: true, storage: {...hebrew, 'gloss.mode': 'advanced'}});
+  await dialogs('dialogs by finger', {...finger, storage});
+  await dialogs('dialogs in Hebrew', {hosted: true, storage: hebrew});
   await start('start', {hosted: true});
   await start('start from disk', {});
   await start('start by finger in Hebrew', {...finger, storage: hebrew});

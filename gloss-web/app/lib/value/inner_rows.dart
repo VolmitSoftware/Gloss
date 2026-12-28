@@ -37,9 +37,7 @@ class InnerRows extends StatelessWidget {
   static List<RowSpec> shown(PropertyContext part, List<RowSpec> rows) =>
       <RowSpec>[
         for (final RowSpec row in rows)
-          if ((part.advanced || !row.advanced) &&
-              (row.shownWhen?.call(part) ?? true))
-            row,
+          if (row.shownWhen?.call(part) ?? true) row,
       ];
 
   @override
@@ -225,17 +223,15 @@ HuiIssue? worstBelow(BuildContext context, JsonPath path) =>
     ]);
 
 /// A row for every key of the object [at] a place in [part] that no control
-/// knows, so that Advanced shows all that the file has. Without [advanced] they
-/// show always, for a value that has no controls at all.
+/// knows, so that everything the file has can be seen.
 List<RowSpec> otherKeys(
   PropertyContext part,
   Set<String> known, {
   JsonPath at = JsonPath.document,
-  bool advanced = true,
 }) => switch (part.value(at)) {
-  final Map<String, Object?> map when part.advanced || !advanced => <RowSpec>[
+  final Map<String, Object?> map => <RowSpec>[
     for (final String key in map.keys)
-      if (!known.contains(key)) RawRow(at.key(key), null, advanced: advanced),
+      if (!known.contains(key)) RawRow(at.key(key), null),
   ],
   _ => const <RowSpec>[],
 };

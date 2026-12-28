@@ -1,8 +1,8 @@
 /// How a kind of document is described: its parts, its pages and its rows.
 ///
 /// A kind writes these down once in `kinds/<kind>/<kind>_spec.dart`. Contents,
-/// Properties, Search, Problems, reset, undo names and Simple or Advanced all
-/// read the same description.
+/// Properties, Search, Problems, reset and undo names all read the same
+/// description.
 library;
 
 import 'package:arcane_ui/arcane_ui.dart' show IconData, Widget;
@@ -110,7 +110,6 @@ final class PartGroup {
     this.add = const <PartAdd>[],
     this.actions = const <PartAction>[],
     this.ordered = true,
-    this.advanced = false,
     this.fixed = false,
     this.below = const <PartGroup>[],
     this.jsonOf,
@@ -134,7 +133,6 @@ final class PartGroup {
 
   /// Whether the order in the file counts, so that parts can be moved.
   final bool ordered;
-  final bool advanced;
 
   /// Parts that always exist, such as Join and Leave: no add, no delete.
   final bool fixed;
@@ -196,7 +194,6 @@ final class PartAdd {
     required Object? Function(PropertyContext holder) this.make,
     this.name,
     this.icon,
-    this.advanced = false,
   }) : run = null;
 
   /// Adds it by itself and answers the key of the new part, or null when
@@ -205,7 +202,6 @@ final class PartAdd {
     this.label, {
     required String? Function(PropertyContext holder) this.run,
     this.icon,
-    this.advanced = false,
   }) : make = null,
        name = null;
 
@@ -214,22 +210,14 @@ final class PartAdd {
   final String Function(PropertyContext holder)? name;
   final String? Function(PropertyContext holder)? run;
   final IconData? icon;
-  final bool advanced;
 }
 
 /// An entry in the "..." menu of a part.
 final class PartAction {
-  const PartAction(
-    this.label,
-    this.run, {
-    this.icon,
-    this.advanced = false,
-    this.shownWhen,
-  });
+  const PartAction(this.label, this.run, {this.icon, this.shownWhen});
 
   final Words label;
   final IconData? icon;
-  final bool advanced;
   final bool Function(PropertyContext part)? shownWhen;
   final void Function(PropertyContext part) run;
 }
@@ -314,7 +302,6 @@ final class GroupSpec {
     required this.label,
     required this.rows,
     this.open = false,
-    this.advanced = false,
     this.actions = const <GroupAction>[],
     this.shownWhen,
     this.count,
@@ -337,7 +324,6 @@ final class GroupSpec {
        label = group.label,
        rows = group.rows,
        open = group.open,
-       advanced = group.advanced,
        actions = group.actions,
        shownWhen = group.shownWhen,
        count = group.count;
@@ -354,7 +340,6 @@ final class GroupSpec {
 
   /// Whether it is unfolded before the person decides.
   final bool open;
-  final bool advanced;
   final List<GroupAction> actions;
   final bool Function(PropertyContext context)? shownWhen;
 
@@ -381,7 +366,6 @@ abstract class RowSpec {
     this.path,
     this.label, {
     this.help,
-    this.advanced = false,
     this.shownWhen,
     this.onWrite,
     this.within,
@@ -396,7 +380,6 @@ abstract class RowSpec {
 
   /// Key of `field_docs`. Null takes the key of the JSON model at [path].
   final String? help;
-  final bool advanced;
   final bool Function(PropertyContext context)? shownWhen;
 
   /// For values whose change means more than one key. Null when done, else why
@@ -452,11 +435,10 @@ final class DockPage {
 
 /// A value of the sample that only one kind needs.
 sealed class SampleRow {
-  const SampleRow(this.id, this.label, {this.advanced = false, this.within});
+  const SampleRow(this.id, this.label, {this.within});
 
   final String id;
   final Words label;
-  final bool advanced;
 
   /// Shows only while this one is on.
   final SampleSwitch? within;
@@ -470,7 +452,6 @@ final class SampleText extends SampleRow {
     super.id,
     super.label,
     this.fallback, {
-    super.advanced,
     super.within,
     this.placeholder,
     this.check,
@@ -488,13 +469,7 @@ final class SampleText extends SampleRow {
 
 /// Something that follows from the sample and that nobody sets.
 final class SampleFact extends SampleRow {
-  const SampleFact(
-    super.id,
-    super.label,
-    this.read, {
-    super.advanced,
-    super.within,
-  });
+  const SampleFact(super.id, super.label, this.read, {super.within});
 
   final String Function(EditorSession session) read;
 
@@ -507,7 +482,6 @@ final class SampleNumber extends SampleRow {
     super.id,
     super.label,
     this.fallback, {
-    super.advanced,
     super.within,
     this.min = 0,
     this.max = 1000000,
@@ -526,7 +500,6 @@ final class SampleSwitch extends SampleRow {
   const SampleSwitch(
     super.id,
     super.label, {
-    super.advanced,
     super.within,
     this.fallback = false,
   });
@@ -541,7 +514,6 @@ final class SampleChoice extends SampleRow {
     super.label,
     this.fallback,
     this.options, {
-    super.advanced,
     super.within,
   });
 

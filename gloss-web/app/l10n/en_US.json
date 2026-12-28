@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Additive per-axis display displacement.",
     "Additive per-axis display rotation.": "Additive per-axis display rotation.",
     "Address": "Address",
-    "Advanced": "Advanced",
     "Advanced modifiers": "Advanced modifiers",
     "Advancements": "Advancements",
     "Adventure": "Adventure",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.",
     "Help": "Help",
     "Help and settings": "Help and settings",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.",
+    "Help, shortcuts, this tour and settings.": "Help, shortcuts, this tour and settings.",
     "Hidden": "Hidden",
     "Hidden beyond {blocks} blocks": "Hidden beyond {blocks} blocks",
     "Hidden by \"{setting}\".": "Hidden by \"{setting}\".",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Signed 32-bit integer; fixed values must not be negative.",
     "Signs and colors of the health bar.": "Signs and colors of the health bar.",
     "Signs in the health bar, 1 through 40.": "Signs in the health bar, 1 through 40.",
-    "Simple": "Simple",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Simple mode hides expert kinds and fields. Advanced shows all.",
     "Simulate request selection": "Simulate request selection",
     "Simulated server state": "Simulated server state",
     "Simulation": "Simulation",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.",
     "Sweep duration": "Sweep duration",
     "Switch": "Switch",
-    "Switch to Advanced": "Switch to Advanced",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.",
     "Switched off": "Switched off",
     "Sync": "Sync",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} changed on the server too.",
     "{name} changed while its text was not applied.": "{name} changed while its text was not applied.",
     "{name} expects exactly one argument, got {count}": "{name} expects exactly one argument, got {count}",
-    "{name} is in Advanced.": "{name} is in Advanced.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} is not published while previewing this category; it reads as unresolved there.",
     "{name} is taken.": "{name} is taken.",
     "{name} is the server copy now": "{name} is the server copy now",
@@ -4621,10 +4616,6 @@
       "one": "{count} clickable overlap",
       "other": "{count} clickable overlaps"
     },
-    "contents.in_advanced": {
-      "one": "{count} part in Advanced",
-      "other": "{count} parts in Advanced"
-    },
     "custom_items.storage_failure": {
       "one": "Loaded {count} item, but this browser refused to save it, so it will be gone after a reload.",
       "other": "Loaded {count} items, but this browser refused to save them, so they will be gone after a reload."
@@ -4632,10 +4623,6 @@
     "duration.tick_count": {
       "one": "{count} tick",
       "other": "{count} ticks"
-    },
-    "empty.advanced": {
-      "one": "{count} document is in Advanced.",
-      "other": "{count} documents are in Advanced."
     },
     "export.errors": {
       "one": "Gloss may refuse to load this file: {count} error.",
@@ -4729,33 +4716,13 @@
       "one": "Deleted folder {folder}, {count} document moved up",
       "other": "Deleted folder {folder}, {count} documents moved up"
     },
-    "library.in_advanced": {
-      "one": "{count} in Advanced",
-      "other": "{count} in Advanced"
-    },
     "library.moved": {
       "one": "Moved {count} entry to {folder}",
       "other": "Moved {count} entries to {folder}"
     },
-    "mode.imported_in_advanced": {
-      "one": "{count} imported document is in Advanced.",
-      "other": "{count} imported documents are in Advanced."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "{count} of {total} imported documents is in Advanced.",
-      "other": "{count} of {total} imported documents are in Advanced."
-    },
-    "mode.new_in_advanced": {
-      "one": "{count} new document is in Advanced.",
-      "other": "{count} new documents are in Advanced."
-    },
     "motd.readout.excess-lines": {
       "one": "entry has {count} line; Gloss rejects past {maximum}",
       "other": "entry has {count} lines; Gloss rejects past {maximum}"
-    },
-    "new_document.in_advanced": {
-      "one": "{count} kind in Advanced",
-      "other": "{count} kinds in Advanced"
     },
     "play.log.dropped": {
       "one": "{count} older entry is gone",
@@ -4784,10 +4751,6 @@
     "program.changed": {
       "one": "A program changed {count} document",
       "other": "A program changed {count} documents"
-    },
-    "properties.in_advanced": {
-      "one": "{count} setting in Advanced",
-      "other": "{count} settings in Advanced"
     },
     "rename.flow_maps": {
       "one": "{count} flow map",

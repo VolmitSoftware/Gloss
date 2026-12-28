@@ -224,14 +224,8 @@ class _ImportDialogState extends State<ImportDialog> {
       ).row(context),
       if (open)
         for (final HuiIssue issue in entry.problems.take(50))
-          WorkRow(
-            name: issue.message,
-            depth: 1,
-            content: ProblemText(issue, path: true),
-          ),
-      if (entry.text != null &&
-          widget.handover?.json == entry.text &&
-          _session!.advanced)
+          WorkRow(name: issue.message, depth: 1, content: ProblemText(issue)),
+      if (entry.text != null && widget.handover?.json == entry.text)
         StyledBox(
           styles: const <BoxStyle>[
             BoxStyle(padding: Insets.symmetric(vertical: Length.px(4))),

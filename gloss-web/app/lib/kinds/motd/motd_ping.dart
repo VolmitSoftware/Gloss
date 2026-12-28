@@ -96,7 +96,7 @@ final class MotdPing extends ChangeNotifier {
 }
 
 /// A request that a person describes in the sample, and what it is answered
-/// with. Only Advanced has it.
+/// with.
 abstract final class MotdRequest {
   // Names of programs, in every language the same.
   static const String _paper = 'Paper';
@@ -109,7 +109,6 @@ abstract final class MotdRequest {
   static const SampleSwitch _simulate = SampleSwitch(
     'simulate',
     Words('Simulate request selection'),
-    advanced: true,
   );
   static const SampleChoice _platform = SampleChoice(
     'platform',
@@ -120,14 +119,12 @@ abstract final class MotdRequest {
       ('spigot', Words(_spigot)),
       ('velocity', Words(_velocity)),
     ],
-    advanced: true,
     within: _simulate,
   );
   static const SampleText _hostname = SampleText(
     'hostname',
     Words('Requested hostname'),
     'play.example.org',
-    advanced: true,
     within: _simulate,
   );
   static const SampleText _protocol = SampleText(
@@ -136,7 +133,6 @@ abstract final class MotdRequest {
     '$_game',
     placeholder: Words('Unknown'),
     check: _isProtocol,
-    advanced: true,
     within: _simulate,
   );
   static const SampleText _time = SampleText(
@@ -145,7 +141,6 @@ abstract final class MotdRequest {
     '',
     placeholder: Words('Now'),
     check: _isTime,
-    advanced: true,
     within: _simulate,
   );
   static const SampleText _state = SampleText(
@@ -153,14 +148,12 @@ abstract final class MotdRequest {
     Words('Simulated server state'),
     '',
     placeholder: Words('As in the document'),
-    advanced: true,
     within: _simulate,
   );
   static const SampleSwitch _enabled = SampleSwitch(
     'enabled',
     Words('MOTD feature enabled'),
     fallback: true,
-    advanced: true,
     within: _simulate,
   );
 
@@ -172,34 +165,15 @@ abstract final class MotdRequest {
     _time,
     _state,
     _enabled,
-    SampleFact(
-      'entry',
-      Words('Entry'),
-      _entryFact,
-      advanced: true,
-      within: _simulate,
-    ),
-    SampleFact(
-      'icon',
-      Words('Server icon'),
-      _iconFact,
-      advanced: true,
-      within: _simulate,
-    ),
-    SampleFact(
-      'links',
-      Words('Server links'),
-      _linksFact,
-      advanced: true,
-      within: _simulate,
-    ),
+    SampleFact('entry', Words('Entry'), _entryFact, within: _simulate),
+    SampleFact('icon', Words('Server icon'), _iconFact, within: _simulate),
+    SampleFact('links', Words('Server links'), _linksFact, within: _simulate),
   ];
 
   static T _of<T extends Object?>(EditorSession session, SampleRow row) =>
       session.sample.extra<T>(WorkspaceDocKind.motd, row);
 
-  static bool isOn(EditorSession session) =>
-      session.advanced && _of<bool>(session, _simulate);
+  static bool isOn(EditorSession session) => _of<bool>(session, _simulate);
 
   /// Whether the server speaks another version than the one who asks.
   static bool isOther(EditorSession session) =>

@@ -32,7 +32,7 @@ function stored(documents) {
   };
 
   const storage = (active = names[0], more = {}) => ({
-    'gloss.migrated.v1': '1', 'gloss.mode': 'advanced',
+    'gloss.migrated.v1': '1',
     'gloss.workspace.v2': text({
       schemaVersion: 2, workspaceId, folders: [], activeDocumentId: idOf(active), revision: 1,
       documents: names.map(name => {

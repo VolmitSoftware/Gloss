@@ -15,7 +15,6 @@ final class RefreshRows extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
   });
@@ -56,7 +55,6 @@ final class IntervalRow extends RowSpec {
   const IntervalRow(
     super.path,
     super.label, {
-    super.advanced,
     this.start = 2,
     this.rule = const NumberRule(min: 1, max: 1200, whole: true),
     this.usual,

@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:gloss_editor/attention/connection_words.dart';
-import 'package:gloss_editor/logic/advanced_notice.dart';
 import 'package:gloss_editor/services/editor_sync.dart';
 import 'package:gloss_editor/services/editor_sync_controller.dart';
 import 'package:gloss_editor/services/image_library.dart';
@@ -95,9 +94,6 @@ final class Tab {
   final Map<String, String> bindingStorage;
   final List<String> toasts = <String>[];
 
-  /// Each batch of new documents the server wrote into the workspace.
-  final List<List<ArrivedDocument>> arrivals = <List<ArrivedDocument>>[];
-
   late final Workspace workspace;
   late final ImageLibrary images;
   late final EditorStore store;
@@ -144,7 +140,6 @@ final class Tab {
       ),
       toast: (String message, {bool error = false, bool review = false}) =>
           toasts.add(message),
-      onArrived: arrivals.add,
       confirm:
           ({
             required String title,

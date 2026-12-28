@@ -5,13 +5,11 @@ import 'package:arcane_ui/arcane_ui.dart';
 
 import '../attention/attention.dart';
 import '../commands/commands.dart';
-import '../config/kind_groups.dart';
 import '../frame/places.dart';
 import '../host/editor_host.dart';
 import '../l10n/hui_locale_loader.dart';
 import '../l10n/hui_locale_preferences.dart';
 import '../l10n/hui_localizations.dart';
-import '../logic/advanced_notice.dart';
 import '../logic/preview_sim.dart' show PreviewLangCatalog;
 import '../mcp/gloss_mcp.dart';
 import '../property/part_tree.dart';
@@ -23,7 +21,6 @@ import '../services/image_library.dart';
 import '../services/local_data_reset.dart';
 import '../services/server/server_hub.dart';
 import '../services/server/server_profiles.dart';
-import '../services/storage_service.dart';
 import '../services/tab_lock.dart';
 import '../stage/playback.dart';
 import '../stage/sample.dart';
@@ -36,7 +33,6 @@ import '../state/workspace_route.dart';
 import 'document_actions.dart';
 import 'document_view.dart';
 import 'editor_dialogs.dart';
-import 'editor_mode.dart';
 import 'editor_ui.dart';
 import 'messages.dart';
 import 'open_workspace.dart';
@@ -51,7 +47,7 @@ part 'session_workspaces.dart';
 enum Place { waiting, failed, start, pair, opening, editor }
 
 /// Everything that lives as long as the page: which place it shows, the open
-/// workspace, language, colours, mode, and the shared parts of the screens.
+/// workspace, language, colours, and the shared parts of the screens.
 ///
 /// It tells its listeners when one of those changed. A change inside the open
 /// document is told by its store, so nobody who listens here builds the whole
@@ -123,16 +119,6 @@ final class EditorSession extends ChangeNotifier {
   void dismissLinkProblem() {
     if (_linkProblem == null) return;
     _linkProblem = null;
-    notifyListeners();
-  }
-
-  /// Documents that arrived and that Simple does not list.
-  AdvancedNotice? get arrival => _arrival;
-  AdvancedNotice? _arrival;
-
-  void dismissArrival() {
-    if (_arrival == null) return;
-    _arrival = null;
     notifyListeners();
   }
 
@@ -263,9 +249,6 @@ final class EditorSession extends ChangeNotifier {
       return;
     }
     if (_disposed) return;
-    final String? storedMode = StorageService.read(modeStorageKey);
-    _mode = initialMode(stored: storedMode, hasWorkspace: !_local!.isEmpty);
-    if (storedMode == null) StorageService.write(modeStorageKey, _mode.name);
     if (!_listening) _listen();
     _openAddress(_address);
     unawaited(_loadCatalogs());
@@ -499,82 +482,6 @@ final class EditorSession extends ChangeNotifier {
         : '$name, $editor';
   }
 
-  // --- Simple and Advanced ----------------------------------------------------------------
-
-  EditorMode get mode => _mode;
-  EditorMode _mode = EditorMode.simple;
-  bool get advanced => _mode == EditorMode.advanced;
-
-  void setMode(EditorMode mode) {
-    if (mode == _mode) return;
-    _mode = mode;
-    StorageService.write(modeStorageKey, mode.name);
-    if (mode == EditorMode.advanced) _arrival = null;
-    _leaveHiddenDocument(says: false);
-    notifyListeners();
-  }
-
-  /// Switches to Advanced and opens [documentId] there.
-  void showInAdvanced(String? documentId) {
-    setMode(EditorMode.advanced);
-    if (documentId != null && _open != null) documents.open(documentId);
-  }
-
-  /// Simple never shows a document that it does not list: it goes to the
-  /// nearest one that it lists, or to the empty middle, and [says] where the
-  /// other one is. It waits for the end of the change it hears of. The World
-  /// shows the documents of both modes.
-  void _leaveHiddenDocument({bool says = true}) {
-    final EditorStore? store = _open?.store;
-    if (store == null || advanced || ui.inWorld) return;
-    final WorkspaceDoc? active = store.workspace.active;
-    if (active == null || !kindIsAdvanced(active.kind)) return;
-    scheduleMicrotask(() {
-      if (_disposed || advanced || !identical(_open?.store, store)) return;
-      final Workspace workspace = store.workspace;
-      final String? target = simpleLanding(workspace.docs, workspace.activeId);
-      if (target == workspace.activeId) return;
-      if (says && _arrival == null) {
-        _arrival = AdvancedNotice(
-          huiText('{name} is in Advanced.', <String, Object?>{
-            'name': active.title,
-          }),
-          active.id,
-        );
-        notifyListeners();
-      }
-      if (target == null) {
-        store.closeDocument();
-      } else {
-        store.openDocument(target);
-      }
-    });
-  }
-
-  final ArrivalNotices _arrivals = ArrivalNotices(
-    window: const Duration(seconds: 1),
-  );
-
-  /// Says what arrived. In Simple, documents that only Advanced lists get one
-  /// notice with their count; else [message] shows as a toast. True when the
-  /// notice took its place.
-  bool announce(
-    Arrival arrival,
-    List<ArrivedDocument> documents, [
-    String? message,
-  ]) {
-    final AdvancedNotice? notice = advanced
-        ? null
-        : _arrivals.add(arrival, documents);
-    if (notice == null) {
-      if (message != null) messages.note(message);
-      return false;
-    }
-    _arrival = notice;
-    notifyListeners();
-    return true;
-  }
-
   // --- the whole browser --------------------------------------------------------------------
 
   /// Settings > Storage > Erase all local data: the workspace of this browser,
@@ -597,7 +504,6 @@ final class EditorSession extends ChangeNotifier {
       theme: _themeChoice,
     );
     if (!result.success) return result;
-    StorageService.write(modeStorageKey, _mode.name);
     setCatalogs(_catalogs.withCustomItems(HuiCustomItemCatalog.empty()));
     ui.forgetPanes();
     return result;

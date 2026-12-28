@@ -6,18 +6,10 @@ import 'code_hover.dart';
 
 /// Explains a key of the text, beside it.
 class CodeCard extends StatelessWidget {
-  const CodeCard({
-    required this.doc,
-    required this.area,
-    required this.advanced,
-    super.key,
-  });
+  const CodeCard({required this.doc, required this.area, super.key});
 
   final HuiCodeKeyDoc doc;
   final BoxArea? Function() area;
-
-  /// Whether the source of the text is named as well.
-  final bool advanced;
 
   static const BoxStyle _box = BoxStyle(
     display: BoxDisplay.flex,
@@ -73,13 +65,12 @@ class CodeCard extends StatelessWidget {
               tag: BoxTag.div,
               styles: <BoxStyle>[quiet],
             ),
-          if (advanced)
-            if (doc.citation case final String citation)
-              StyledBox.text(
-                citation,
-                tag: BoxTag.div,
-                styles: <BoxStyle>[letters, quiet],
-              ),
+          if (doc.citation case final String citation)
+            StyledBox.text(
+              citation,
+              tag: BoxTag.div,
+              styles: <BoxStyle>[letters, quiet],
+            ),
         ],
       ),
     );

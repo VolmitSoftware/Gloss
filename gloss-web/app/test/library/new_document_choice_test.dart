@@ -33,10 +33,9 @@ List<WorkspaceDocKind> _kinds(List<NewDocumentGroup> groups) =>
 
 void main() {
   group('newDocumentGroups', () {
-    test('blank in Advanced offers every kind in group order', () {
+    test('blank offers every kind in group order', () {
       final List<NewDocumentGroup> groups = newDocumentGroups(
         NewDocumentStart.blank,
-        advanced: true,
       );
       expect(<KindGroup>[
         for (final NewDocumentGroup group in groups) group.group,
@@ -46,25 +45,9 @@ void main() {
       ]);
     });
 
-    test('Simple leaves out Advanced kinds and Shared resources', () {
-      final List<NewDocumentGroup> groups = newDocumentGroups(
-        NewDocumentStart.blank,
-        advanced: false,
-      );
-      expect(
-        groups.map((NewDocumentGroup group) => group.group),
-        isNot(contains(KindGroup.shared)),
-      );
-      expect(_kinds(groups), isNot(contains(WorkspaceDocKind.panel)));
-      expect(
-        _kinds(groups).every((WorkspaceDocKind kind) => !kindIsAdvanced(kind)),
-        isTrue,
-      );
-    });
-
     test('template lists only kinds that ship templates', () {
       final List<WorkspaceDocKind> kinds = _kinds(
-        newDocumentGroups(NewDocumentStart.template, advanced: true),
+        newDocumentGroups(NewDocumentStart.template),
       );
       expect(kinds, isNot(contains(WorkspaceDocKind.panel)));
       expect(kinds, isNot(contains(WorkspaceDocKind.presets)));
@@ -80,7 +63,7 @@ void main() {
 
     test('random lists only kinds the randomizer can fill', () {
       final List<WorkspaceDocKind> kinds = _kinds(
-        newDocumentGroups(NewDocumentStart.random, advanced: true),
+        newDocumentGroups(NewDocumentStart.random),
       );
       expect(kinds, isNot(contains(WorkspaceDocKind.panel)));
       expect(kinds, contains(WorkspaceDocKind.scoreboard));

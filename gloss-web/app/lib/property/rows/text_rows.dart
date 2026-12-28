@@ -16,7 +16,6 @@ final class TextRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.preview = false,
@@ -76,7 +75,6 @@ final class TextAreaRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.preview = false,

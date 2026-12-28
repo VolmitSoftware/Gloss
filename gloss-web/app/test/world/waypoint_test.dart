@@ -1,5 +1,4 @@
 import 'package:gloss_editor/kinds/waypoint/style_row.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
 
@@ -74,13 +73,6 @@ void main() {
     await screen.pressGroup('Audience');
     await screen.edit('Viewer condition', "inGroup('viewer', 'vip')");
     expect(screen.value('audience.when'), "inGroup('viewer', 'vip')");
-
-    final ScreenDriver simple = await openKind(
-      WorkspaceDocKind.waypoint,
-      mode: EditorMode.simple,
-    );
-    expect(simple.shows('Fallback style'), isTrue);
-    expect(simple.shows('Audience'), isFalse);
   });
 
   test('on a phone', () async {

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Dodatek przemieszczenia wyświetlania na oś.",
     "Additive per-axis display rotation.": "Dodatkowa rotacja wyświetlania na oś.",
     "Address": "Adres",
-    "Advanced": "Zaawansowany",
     "Advanced modifiers": "Zaawansowane modyfikatory",
     "Advancements": "Postępy",
     "Adventure": "Przygoda",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Wysokość, to samo mnożenie uiScale i to samo łącze płaszczyzny kliknięcia co X, plus jedna dodatkowa konsekwencja: skaluje wysokość linii używanej do układania wieloliniowego tekstu i ikon graficznych, więc zmiana powoduje ponowne rozmieszczenie linii i przesuwa pionową kotwicę ikony, a nie tylko rozciąganie glifów.",
     "Help": "Pomoc",
     "Help and settings": "Pomoc i ustawienia",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Pomoc, skróty, ten przewodnik i ustawienia. Tryb prosty ukrywa pola eksperckie; zaawansowany pokazuje wszystkie.",
+    "Help, shortcuts, this tour and settings.": "Pomoc, skróty, ten przewodnik i ustawienia.",
     "Hidden": "Ukryty",
     "Hidden beyond {blocks} blocks": "Ukryte dalej niż {blocks} bloków",
     "Hidden by \"{setting}\".": "Ukryte przez „{setting}”.",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "32-bitowa liczba całkowita ze znakiem; wartości stałe nie mogą być ujemne.",
     "Signs and colors of the health bar.": "Znaki i kolory paska zdrowia.",
     "Signs in the health bar, 1 through 40.": "Znaki w pasku zdrowia, od 1 do 40.",
-    "Simple": "Prosty",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Tryb prosty ukrywa rodzaje i pola dla ekspertów. Zaawansowany pokazuje wszystko.",
     "Simulate request selection": "Symuluj wybór według żądania",
     "Simulated server state": "Symulowany stan serwera",
     "Simulation": "Symulacja",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Podmienia obrazek tylko dla tego wpisu, więc losowy wybór zmienia ikonę razem z tekstem. Zostaw puste, aby wrócić do ikony dokumentu. Obowiązuje ta sama zasada PNG i 64x64.",
     "Sweep duration": "Czas trwania przemiatania",
     "Switch": "Zależnie od przypadku",
-    "Switch to Advanced": "Przełącz na tryb zaawansowany",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Przełącz na FIXED, aby używać obu kątów, VERTICAL, aby zachować nachylenie, lub HORIZONTAL, aby zachować odchylenie.",
     "Switched off": "Wyłączone",
     "Sync": "Synchronizuj",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} zmienił się także na serwerze.",
     "{name} changed while its text was not applied.": "{name} zmienił się, gdy tekst nie był zastosowany.",
     "{name} expects exactly one argument, got {count}": "{name} oczekuje dokładnie jednego argumentu, otrzymał {count}",
-    "{name} is in Advanced.": "{name} jest w trybie zaawansowanym.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} nie jest publikowany podczas przeglądania tej kategorii; jest tam napisane jako nierozwiązane.",
     "{name} is taken.": "{name} jest już zajęte.",
     "{name} is the server copy now": "{name} to teraz kopia z serwera",
@@ -4631,12 +4626,6 @@
       "one": "{count} nakładający się klikalny obszar",
       "other": "{count} nakładającego się klikalnego obszaru"
     },
-    "contents.in_advanced": {
-      "few": "{count} części w trybie zaawansowanym",
-      "many": "{count} części w trybie zaawansowanym",
-      "one": "{count} część w trybie zaawansowanym",
-      "other": "{count} części w trybie zaawansowanym"
-    },
     "custom_items.storage_failure": {
       "few": "Wczytano {count} przedmioty, ale przeglądarka odmówiła ich zapisania, więc znikną po ponownym wczytaniu.",
       "many": "Wczytano {count} przedmiotów, ale przeglądarka odmówiła ich zapisania, więc znikną po ponownym wczytaniu.",
@@ -4648,12 +4637,6 @@
       "many": "{count} ticków gry",
       "one": "{count} tick gry",
       "other": "{count} ticka gry"
-    },
-    "empty.advanced": {
-      "few": "{count} dokumenty są w trybie zaawansowanym.",
-      "many": "{count} dokumentów jest w trybie zaawansowanym.",
-      "one": "{count} dokument jest w trybie zaawansowanym.",
-      "other": "{count} dokumentu jest w trybie zaawansowanym."
     },
     "export.errors": {
       "few": "Gloss może nie wczytać tego pliku: {count} błędy.",
@@ -4793,47 +4776,17 @@
       "one": "Usunięto folder {folder}, {count} dokument przeniesiono wyżej",
       "other": "Usunięto folder {folder}, {count} dokumentu przeniesiono wyżej"
     },
-    "library.in_advanced": {
-      "few": "{count} w trybie zaawansowanym",
-      "many": "{count} w trybie zaawansowanym",
-      "one": "{count} w trybie zaawansowanym",
-      "other": "{count} w trybie zaawansowanym"
-    },
     "library.moved": {
       "few": "Przeniesiono {count} pozycje do {folder}",
       "many": "Przeniesiono {count} pozycji do {folder}",
       "one": "Przeniesiono {count} pozycję do {folder}",
       "other": "Przeniesiono {count} pozycji do {folder}"
     },
-    "mode.imported_in_advanced": {
-      "few": "{count} zaimportowane dokumenty są w trybie zaawansowanym.",
-      "many": "{count} zaimportowanych dokumentów jest w trybie zaawansowanym.",
-      "one": "{count} zaimportowany dokument jest w trybie zaawansowanym.",
-      "other": "{count} zaimportowanych dokumentów jest w trybie zaawansowanym."
-    },
-    "mode.imported_some_in_advanced": {
-      "few": "{count} z {total} zaimportowanych dokumentów są w trybie zaawansowanym.",
-      "many": "{count} z {total} zaimportowanych dokumentów jest w trybie zaawansowanym.",
-      "one": "{count} z {total} zaimportowanych dokumentów jest w trybie zaawansowanym.",
-      "other": "{count} z {total} zaimportowanych dokumentów jest w trybie zaawansowanym."
-    },
-    "mode.new_in_advanced": {
-      "few": "{count} nowe dokumenty są w trybie zaawansowanym.",
-      "many": "{count} nowych dokumentów jest w trybie zaawansowanym.",
-      "one": "{count} nowy dokument jest w trybie zaawansowanym.",
-      "other": "{count} nowych dokumentów jest w trybie zaawansowanym."
-    },
     "motd.readout.excess-lines": {
       "few": "Wpis ma {count} linie; Gloss odrzuca linie powyżej {maximum}",
       "many": "Wpis ma {count} linii; Gloss odrzuca linie powyżej {maximum}",
       "one": "Wpis ma {count} linię; Gloss odrzuca linie powyżej {maximum}",
       "other": "Wpis ma {count} linii; Gloss odrzuca linie powyżej {maximum}"
-    },
-    "new_document.in_advanced": {
-      "few": "{count} rodzaje w trybie zaawansowanym",
-      "many": "{count} rodzajów w trybie zaawansowanym",
-      "one": "{count} rodzaj w trybie zaawansowanym",
-      "other": "{count} rodzaju w trybie zaawansowanym"
     },
     "play.log.dropped": {
       "few": "Usunięto {count} starsze wpisy",
@@ -4876,12 +4829,6 @@
       "many": "Program zmienił {count} dokumentów",
       "one": "Program zmienił {count} dokument",
       "other": "Program zmienił {count} dokumentu"
-    },
-    "properties.in_advanced": {
-      "few": "{count} ustawienia w trybie zaawansowanym",
-      "many": "{count} ustawień w trybie zaawansowanym",
-      "one": "{count} ustawienie w trybie zaawansowanym",
-      "other": "{count} ustawienia w trybie zaawansowanym"
     },
     "rename.flow_maps": {
       "few": "{count} mapy przepływu",

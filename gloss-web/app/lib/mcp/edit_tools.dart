@@ -8,7 +8,6 @@ import '../config/defaults.dart' show validateMenuId;
 import '../dialogs/new_document_choice.dart';
 import '../doctype/doctype.dart';
 import '../l10n/hui_localizations.dart';
-import '../logic/advanced_notice.dart';
 import '../logic/validation.dart';
 import '../model/json_codec.dart' show huiWriteJson;
 import '../state/editor_store.dart';
@@ -366,12 +365,6 @@ final class EditTools {
     );
     _steps.add(old, now, from: old.revision, to: now.revision);
     _say(old, now, said);
-    _files.session.announce(Arrival.imported, <ArrivedDocument>[
-      for (final MapEntry<String, WorkspaceDoc?> each in now.documents.entries)
-        if (each.value case final WorkspaceDoc made
-            when before[each.key] == null)
-          (id: made.id, kind: made.kind),
-    ]);
     if (workspace.lastError case final String problem) {
       throw Refusal('Changed, but the browser did not store it. $problem');
     }

@@ -1,8 +1,7 @@
 /// The six groups every document kind belongs to, in the order the library,
 /// its kind filter, the New dialog and the command palette list them. One
-/// entry per kind: its group, its plural and singular labels, a one-line tip
-/// and whether it is an Advanced kind (Simple leaves it out of New, the
-/// filter and the library).
+/// entry per kind: its group, its plural and singular labels and a one-line
+/// tip.
 library;
 
 import '../doctype/doctype.dart';
@@ -25,9 +24,6 @@ enum KindGroup {
     KindGroup.players => huiText('Players'),
     KindGroup.shared => huiText('Shared resources'),
   };
-
-  /// Every kind of this group is Advanced.
-  bool get advanced => this == KindGroup.shared;
 }
 
 /// What the shell knows about one document kind.
@@ -38,14 +34,10 @@ class KindInfo {
     required this.labelOf,
     required this.singularOf,
     required this.tipOf,
-    this.advanced = false,
   });
 
   final WorkspaceDocKind kind;
   final KindGroup group;
-
-  /// Shown in New and the kind filter only in Advanced.
-  final bool advanced;
   final String Function() labelOf;
   final String Function() singularOf;
   final String Function() tipOf;
@@ -90,7 +82,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.panel.kind,
     KindGroup.screens,
-    advanced: true,
     labelOf: () => huiText('Flow maps'),
     singularOf: () => huiText('Flow map'),
     tipOf: () => huiText('An editor-only map of how your menus link together.'),
@@ -218,7 +209,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.animation.kind,
     KindGroup.shared,
-    advanced: true,
     labelOf: () => huiText('Animations'),
     singularOf: () => huiText('Animation'),
     tipOf: () => huiText('Reusable text animations other documents play.'),
@@ -226,7 +216,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.strings.kind,
     KindGroup.shared,
-    advanced: true,
     labelOf: () => huiText('Strings'),
     singularOf: () => huiText('Strings'),
     tipOf: () => huiText('Translated text other documents use by key.'),
@@ -234,7 +223,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.names.kind,
     KindGroup.shared,
-    advanced: true,
     labelOf: () => huiText('Names'),
     singularOf: () => huiText('Names'),
     tipOf: () =>
@@ -243,7 +231,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.glyph.kind,
     KindGroup.shared,
-    advanced: true,
     labelOf: () => huiText('Glyphs'),
     singularOf: () => huiText('Glyphs'),
     tipOf: () => huiText(
@@ -253,7 +240,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.behavior.kind,
     KindGroup.shared,
-    advanced: true,
     labelOf: () => huiText('Behaviors'),
     singularOf: () => huiText('Behavior'),
     tipOf: () => huiText('Shared states and events other documents react to.'),
@@ -261,7 +247,6 @@ final List<KindInfo> kindInfos = <KindInfo>[
   KindInfo(
     DocumentTypes.presets.kind,
     KindGroup.shared,
-    advanced: true,
     labelOf: () => huiText('Presets'),
     singularOf: () => huiText('Presets'),
     tipOf: () =>
@@ -277,35 +262,10 @@ KindInfo kindInfo(WorkspaceDocKind kind) => _byKind[kind]!;
 
 KindGroup groupOf(WorkspaceDocKind kind) => kindInfo(kind).group;
 
-bool kindIsAdvanced(WorkspaceDocKind kind) => kindInfo(kind).advanced;
-
-/// Whether the library and the palette list [doc] in this mode.
-bool listedInMode(WorkspaceDoc doc, {required bool advanced}) =>
-    advanced || !kindIsAdvanced(doc.kind);
-
-/// The document Simple opens in place of [activeId]: [activeId] itself when
-/// Simple lists its kind, else the newest document Simple lists, else null.
-String? simpleLanding(List<WorkspaceDoc> docs, String? activeId) {
-  WorkspaceDoc? newest;
-  for (final WorkspaceDoc doc in docs) {
-    if (!listedInMode(doc, advanced: false)) continue;
-    if (doc.id == activeId) return activeId;
-    if (newest == null || doc.updatedAt > newest.updatedAt) newest = doc;
-  }
-  return newest?.id;
-}
-
-/// The kinds of [group] offered in New and the filter; in Simple the
-/// Advanced kinds are left out.
-List<KindInfo> kindsIn(KindGroup group, {required bool advanced}) => <KindInfo>[
+/// The kinds of [group], in display order.
+List<KindInfo> kindsIn(KindGroup group) => <KindInfo>[
   for (final KindInfo info in kindInfos)
-    if (info.group == group && (advanced || !info.advanced)) info,
-];
-
-/// The groups that offer at least one kind in this mode.
-List<KindGroup> groupsFor({required bool advanced}) => <KindGroup>[
-  for (final KindGroup group in KindGroup.values)
-    if (kindsIn(group, advanced: advanced).isNotEmpty) group,
+    if (info.group == group) info,
 ];
 
 String kindLabel(WorkspaceDocKind kind) => kindInfo(kind).label;

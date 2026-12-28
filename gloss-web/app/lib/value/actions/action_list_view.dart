@@ -316,7 +316,7 @@ class _AddAction extends StatelessWidget {
     items: <ArcaneMenuItem>[
       for (final ActionKind kind in ActionKind.plain)
         if (calls || kind.type != 'call') _item(kind),
-      if (fires || part.advanced) const MenuItemSeparator(),
+      const MenuItemSeparator(),
       if (fires)
         MenuItemSubmenu(
           label: huiText('Presets'),
@@ -330,14 +330,13 @@ class _AddAction extends StatelessWidget {
               ),
           ],
         ),
-      if (part.advanced)
-        MenuItemSubmenu(
-          label: huiText('Flow'),
-          backLabel: huiText('Back'),
-          children: <ArcaneMenuItem>[
-            for (final ActionKind kind in ActionKind.flows) _item(kind),
-          ],
-        ),
+      MenuItemSubmenu(
+        label: huiText('Flow'),
+        backLabel: huiText('Back'),
+        children: <ArcaneMenuItem>[
+          for (final ActionKind kind in ActionKind.flows) _item(kind),
+        ],
+      ),
     ],
   );
 

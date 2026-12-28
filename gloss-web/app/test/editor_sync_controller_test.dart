@@ -8,10 +8,8 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:gloss_editor/doctype/doctype.dart';
-import 'package:gloss_editor/logic/advanced_notice.dart';
 import 'package:gloss_editor/attention/connection_words.dart';
 import 'package:gloss_editor/services/editor_sync.dart';
 import 'package:gloss_editor/services/editor_sync_controller.dart';
@@ -242,60 +240,6 @@ void main() {
         isNull,
       );
     });
-
-    test(
-      'should report the documents the listing and a server change bring',
-      () async {
-        final String id = await pair();
-        final Tab browser = await tab(id);
-        await browser.settled();
-        expect(
-          <String>{
-            for (final List<ArrivedDocument> batch in browser.arrivals)
-              for (final ArrivedDocument document in batch) document.id,
-          },
-          <String>{
-            for (final WorkspaceDoc doc in browser.workspace.docs) doc.id,
-          },
-          reason: 'the listing writes every server document once',
-        );
-        browser.arrivals.clear();
-        await control(server, 'edit', <String, Object?>{
-          'kind': 'animation',
-          'id': 'arrived-pulse',
-          'json': File('test/demo/fixtures/animation.json').readAsStringSync(),
-        });
-        await waitFor(() => browser.doc('animation', 'arrived-pulse') != null);
-        await browser.settled();
-        final List<ArrivedDocument> arrived = <ArrivedDocument>[
-          for (final List<ArrivedDocument> batch in browser.arrivals) ...batch,
-        ];
-        expect(arrived, <ArrivedDocument>[
-          (
-            id: browser.doc('animation', 'arrived-pulse')!.id,
-            kind: DocumentTypes.animation.kind,
-          ),
-        ]);
-        await control(server, 'edit', <String, Object?>{
-          'kind': 'animation',
-          'id': 'arrived-pulse',
-          'json': File('test/demo/fixtures/animation.json')
-              .readAsStringSync()
-              .replaceFirst('Market', 'Bazaar'),
-        });
-        await waitFor(
-          () => browser
-              .doc('animation', 'arrived-pulse')!
-              .json
-              .contains('Bazaar'),
-        );
-        expect(
-          browser.arrivals,
-          hasLength(1),
-          reason: 'an update is no arrival',
-        );
-      },
-    );
 
     test(
       'should list a document created on the server and drop a deleted one',

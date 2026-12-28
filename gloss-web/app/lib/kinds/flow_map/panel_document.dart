@@ -261,8 +261,6 @@ final class PanelContext implements PropertyContext {
   @override
   PartRef get part => _part.part;
   @override
-  bool get advanced => _part.advanced;
-  @override
   bool get locked => _part.locked;
   @override
   PropertyContext below(JsonPath path) => PanelContext(_part.below(path));

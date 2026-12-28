@@ -2,12 +2,10 @@ import 'package:arcane_ui/arcane_ui.dart';
 import 'package:arcane_ui/workbench.dart';
 
 import '../attention/finding.dart';
-import '../commands/key_handler.dart';
 import '../commands/key_table.dart';
 import '../frame/kit_words.dart';
 import '../frame/places.dart';
 import '../l10n/hui_localizations.dart';
-import '../library/row_parts.dart';
 import '../logic/validation.dart';
 import '../session/editor_session.dart';
 import '../session/editor_ui.dart';
@@ -26,7 +24,6 @@ class PropertyTable extends StatefulWidget {
     required this.part,
     required this.parts,
     required this.around,
-    this.maxWidth,
     super.key,
   });
 
@@ -35,7 +32,6 @@ class PropertyTable extends StatefulWidget {
 
   /// What every row is drawn from beside its value.
   final Object around;
-  final double? maxWidth;
 
   /// From this many settings on they can be searched.
   static const int searchFrom = 13;
@@ -129,15 +125,24 @@ class _PropertyTableState extends State<PropertyTable> {
         ],
         children: <Widget>[
           for (final HuiIssue issue in page.loose) _LooseProblem(issue),
-          for (final PageGroup group in page.groups)
-            _Group(
-              group: group,
-              open: _isOpen(group),
-              around: widget.around,
-              reveal: reveal,
-              onToggle: (bool open) => _toggle(group, open),
-              key: ValueKey<String>('group-${group.spec.id}'),
-            ),
+          WorkColumns(
+            gap: 4,
+            heights: <int>[
+              for (final PageGroup group in page.groups)
+                1 + (_isOpen(group) ? group.rows.length : 0),
+            ],
+            children: <Widget>[
+              for (final PageGroup group in page.groups)
+                _Group(
+                  group: group,
+                  open: _isOpen(group),
+                  around: widget.around,
+                  reveal: reveal,
+                  onToggle: (bool open) => _toggle(group, open),
+                  key: ValueKey<String>('group-${group.spec.id}'),
+                ),
+            ],
+          ),
           if (page.groups.isEmpty)
             WorkEmpty(
               title: filtered
@@ -156,31 +161,6 @@ class _PropertyTableState extends State<PropertyTable> {
                       _onlySet = false;
                     }),
                   ),
-              ],
-            ),
-          if (page.inAdvanced > 0)
-            StyledBox(
-              styles: const <BoxStyle>[
-                BoxStyle(padding: Insets.all(Length.px(6))),
-              ],
-              children: <Widget>[
-                WorkList(
-                  label: huiText('Advanced'),
-                  onKey: (KeyPress press, String _) =>
-                      KeyCommands(_session).letter(press),
-                  children: <Widget>[
-                    advancedRow(
-                      _session,
-                      id: 'settings-advanced',
-                      text: huiPlural(
-                        'properties.in_advanced',
-                        page.inAdvanced,
-                        oneEnglish: '{count} setting in Advanced',
-                        otherEnglish: '{count} settings in Advanced',
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
         ],
@@ -202,13 +182,11 @@ class _PropertyTableState extends State<PropertyTable> {
             query: _query,
             onlySet: _onlySet,
             page: page,
-            maxWidth: widget.maxWidth,
             onQuery: (String query) => setState(() => _query = query),
             onOnlySet: (bool set) => setState(() => _onlySet = set),
           ),
         WorkScroll(
           id: Places.settings,
-          maxWidth: widget.maxWidth,
           child: HeldTexts(_ui.heldTexts = _held, child: list),
         ),
       ],
@@ -224,7 +202,6 @@ class _Filter extends StatelessWidget {
     required this.page,
     required this.onQuery,
     required this.onOnlySet,
-    this.maxWidth,
   });
 
   final String query;
@@ -232,12 +209,11 @@ class _Filter extends StatelessWidget {
   final PageRows page;
   final ValueChanged<String> onQuery;
   final ValueChanged<bool> onOnlySet;
-  final double? maxWidth;
 
   @override
   Widget build(BuildContext context) => StyledBox(
-    styles: <BoxStyle>[
-      const BoxStyle(
+    styles: const <BoxStyle>[
+      BoxStyle(
         display: BoxDisplay.flex,
         align: BoxAlign.center,
         wrap: true,
@@ -250,8 +226,6 @@ class _Filter extends StatelessWidget {
           vertical: Length.px(6),
         ),
       ),
-      if (maxWidth case final double width)
-        BoxStyle(maxWidth: Length.px(width), alignSelf: BoxAlign.center),
     ],
     children: <Widget>[
       StyledBox(

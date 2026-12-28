@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "축별 디스플레이 변위를 추가합니다.",
     "Additive per-axis display rotation.": "축별 디스플레이 회전을 추가합니다.",
     "Address": "주소",
-    "Advanced": "고급",
     "Advanced modifiers": "고급 수정자",
     "Advancements": "발전 과제",
     "Adventure": "모험",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "높이, 동일한 uiScale 곱셈 및 X와 동일한 클릭 평면 링크, 그리고 하나의 추가 결과: 여러 줄의 텍스트와 이미지 아이콘을 배치하는 데 사용되는 줄 높이의 크기를 조정합니다. 따라서 이를 변경하면 글리프만 늘리는 것이 아니라 선 간격을 다시 지정하고 아이콘의 수직 앵커를 이동합니다.",
     "Help": "도움말",
     "Help and settings": "도움말 및 설정",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "도움말, 단축키, 이 둘러보기와 설정입니다. 간단 모드는 전문가 필드를 숨기고, 고급 모드는 모두 보여 줍니다.",
+    "Help, shortcuts, this tour and settings.": "도움말, 단축키, 이 둘러보기와 설정입니다.",
     "Hidden": "숨겨진",
     "Hidden beyond {blocks} blocks": "{blocks}블록보다 멀면 숨김",
     "Hidden by \"{setting}\".": "\"{setting}\" 설정으로 숨겨졌습니다.",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "부호 있는 32비트 정수이며 고정값은 음수일 수 없습니다.",
     "Signs and colors of the health bar.": "체력 막대의 기호와 색입니다.",
     "Signs in the health bar, 1 through 40.": "체력 막대의 기호 수, 1부터 40까지.",
-    "Simple": "간단히",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "간단히 모드는 전문가용 종류와 필드를 숨깁니다. 고급 모드는 모두 표시합니다.",
     "Simulate request selection": "요청별 선택 시뮬레이션",
     "Simulated server state": "시뮬레이션 서버 상태",
     "Simulation": "시뮬레이션",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "이 항목만 그림을 바꾸므로 무작위 선택에 따라 글과 함께 아이콘도 달라집니다. 비워 두면 문서 아이콘으로 돌아갑니다. PNG와 64x64라는 같은 규칙이 그대로 적용됩니다.",
     "Sweep duration": "스윕 기간",
     "Switch": "경우에 따라",
-    "Switch to Advanced": "고급 모드로 전환",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "두 각도를 모두 사용하려면 FIXED로 전환하고 피치를 유지하려면 VERTICAL로 전환하세요. 또는 HORIZONTAL을 사용하여 요를 유지합니다.",
     "Switched off": "꺼짐",
     "Sync": "동기화",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name}이(가) 서버에서도 변경되었습니다.",
     "{name} changed while its text was not applied.": "텍스트가 적용되지 않은 동안 {name}이(가) 변경되었습니다.",
     "{name} expects exactly one argument, got {count}": "{name}는 정확히 하나의 인수를 기대했지만, {count}를 받았습니다.",
-    "{name} is in Advanced.": "{name}은(는) 고급에 있습니다.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "이 카테고리를 미리 보는 동안에는 {name}이(가) 게시되지 않았습니다. 거기에는 해결되지 않은 것으로 읽혀집니다.",
     "{name} is taken.": "{name}은(는) 이미 사용 중입니다.",
     "{name} is the server copy now": "{name}은(는) 이제 서버 사본입니다",
@@ -4616,17 +4611,11 @@
     "canvas.clickable_overlaps": {
       "other": "{count} 클릭 가능한 중복"
     },
-    "contents.in_advanced": {
-      "other": "고급에 부분 {count}개"
-    },
     "custom_items.storage_failure": {
       "other": "로드 {count} 게임 아이템, 그러나이 브라우저는 저장 거부, 그래서 그들은 다시로드 후 사라질 것입니다."
     },
     "duration.tick_count": {
       "other": "{count} 틱"
-    },
-    "empty.advanced": {
-      "other": "문서 {count}개가 고급에 있습니다."
     },
     "export.errors": {
       "other": "Gloss가 이 파일을 불러오지 않을 수 있습니다: 오류 {count}개."
@@ -4697,26 +4686,11 @@
     "library.folder_deleted": {
       "other": "폴더 {folder} 삭제됨, 문서 {count}개가 위로 이동함"
     },
-    "library.in_advanced": {
-      "other": "고급에 {count}개"
-    },
     "library.moved": {
       "other": "{count}개를 {folder}(으)로 옮김"
     },
-    "mode.imported_in_advanced": {
-      "other": "가져온 문서 {count}개는 고급 모드에 있습니다."
-    },
-    "mode.imported_some_in_advanced": {
-      "other": "가져온 문서 {total}개 중 {count}개는 고급 모드에 있습니다."
-    },
-    "mode.new_in_advanced": {
-      "other": "새 문서 {count}개는 고급 모드에 있습니다."
-    },
     "motd.readout.excess-lines": {
       "other": "입력에는 {count} 선이 있습니다; Gloss 과거 {maximum} 거부"
-    },
-    "new_document.in_advanced": {
-      "other": "고급에 종류 {count}개"
     },
     "play.log.dropped": {
       "other": "이전 항목 {count}개가 지워짐"
@@ -4738,9 +4712,6 @@
     },
     "program.changed": {
       "other": "프로그램이 문서 {count}개를 변경했습니다"
-    },
-    "properties.in_advanced": {
-      "other": "고급에 설정 {count}개"
     },
     "rename.flow_maps": {
       "other": "흐름 맵 {count}개"

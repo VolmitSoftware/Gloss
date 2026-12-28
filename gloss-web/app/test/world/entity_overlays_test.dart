@@ -2,7 +2,6 @@ import 'package:block_stage/block_stage.dart' show Vector3, WorldText;
 import 'package:gloss_editor/kinds/entity_overlays/entity_overlays_spec.dart';
 import 'package:gloss_editor/kinds/entity_overlays/target.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/sample.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
@@ -10,16 +9,8 @@ import 'package:test/test.dart';
 import '../support/screen_driver.dart';
 import 'world_reading.dart';
 
-Future<ScreenDriver> _open({
-  double width = 1440,
-  bool touch = false,
-  EditorMode? mode,
-}) => openKind(
-  WorkspaceDocKind.entityOverlays,
-  width: width,
-  touch: touch,
-  mode: mode,
-);
+Future<ScreenDriver> _open({double width = 1440, bool touch = false}) =>
+    openKind(WorkspaceDocKind.entityOverlays, width: width, touch: touch);
 
 void main() {
   test('a creature with the lines over its head', () async {
@@ -199,13 +190,7 @@ void main() {
     expect(screen.shows('variant, by its condition'), isTrue);
   });
 
-  test('the health bar and the limits are in Advanced', () async {
-    final ScreenDriver simple = await _open(mode: EditorMode.simple);
-    expect(simple.shows('Health segments'), isTrue);
-    expect(simple.shows('Limits'), isFalse);
-    expect(simple.shows('Health bar'), isFalse);
-    expect(simple.shows('Pane visibility'), isFalse);
-
+  test('the health bar and the limits', () async {
     final ScreenDriver screen = await _open();
     await screen.pressGroup('Health bar');
     await screen.edit('Filled sign', '#');

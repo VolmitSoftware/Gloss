@@ -313,8 +313,6 @@ final class PresetContext implements PropertyContext {
   @override
   OpenWorkspace get workspace => _page.workspace;
   @override
-  bool get advanced => _page.advanced;
-  @override
   bool get locked => _page.locked;
 
   @override

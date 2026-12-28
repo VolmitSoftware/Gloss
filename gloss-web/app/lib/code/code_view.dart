@@ -49,7 +49,6 @@ class CodeView extends StatelessWidget {
       wrong: open.problems.refusedIn(open.workspace.activeId ?? ''),
       reveal: session.ui.reveal,
       locked: open.locked,
-      advanced: session.advanced,
     ),
     builder: (BuildContext context, OpenWorkspace open, _Seen seen) =>
         seen.id == null
@@ -74,7 +73,6 @@ typedef _Seen = ({
   UnreadReason? wrong,
   Reveal? reveal,
   bool locked,
-  bool advanced,
 });
 
 /// Where somebody was in the texts of a workspace.
@@ -453,11 +451,7 @@ class _CodeState extends State<_Code> {
           ),
         ),
         if (_card case (doc: final HuiCodeKeyDoc doc, asked: _))
-          CodeCard(
-            doc: doc,
-            area: () => _control.areaAt(doc.start),
-            advanced: widget.seen.advanced,
-          ),
+          CodeCard(doc: doc, area: () => _control.areaAt(doc.start)),
         StyledBox(
           semantics: const BoxSemantics(role: BoxRole.status),
           styles: const <BoxStyle>[BoxStyle.spokenOnly],

@@ -68,7 +68,6 @@ final class AnchorRows extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.kinds = const <AnchorKind>{...AnchorKind.values},

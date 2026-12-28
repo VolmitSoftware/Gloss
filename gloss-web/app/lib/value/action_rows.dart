@@ -35,15 +35,13 @@ final class ActionRows extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     ActionScope this.scope = ActionScope.menu,
   });
 
   /// A list inside an action, which knows what the outer one knows.
-  const ActionRows.inside(super.path, super.label, {super.advanced})
-    : scope = null;
+  const ActionRows.inside(super.path, super.label) : scope = null;
 
   final ActionScope? scope;
 

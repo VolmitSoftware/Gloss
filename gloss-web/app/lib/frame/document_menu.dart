@@ -42,7 +42,7 @@ List<ArcaneMenuItem> documentMenu(
         shortcut: 'F2',
         onSelect: () => session.ui.rename(id, at: at),
       ),
-      if (session.advanced && type.hasRuntimeId && type.fixedRuntimeId == null)
+      if (type.hasRuntimeId && type.fixedRuntimeId == null)
         MenuItemAction(
           label: huiText('Change runtime id'),
           icon: ArcaneIcon.idCard(size: IconSize.sm),

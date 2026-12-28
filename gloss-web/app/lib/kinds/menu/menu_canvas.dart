@@ -34,7 +34,6 @@ typedef _Seen = ({
   (HuiBackdropMode, double, double) view,
   bool moves,
   bool hidden,
-  bool advanced,
   bool locked,
   String? look,
 });
@@ -187,7 +186,6 @@ class _MenuCanvasState extends State<MenuCanvas> {
       view: (_store.backdrop, _store.gridSize, _store.previewUiScale),
       moves: _run.moves,
       hidden: _run.scene.items.isEmpty,
-      advanced: _session.advanced,
       locked: _session.open?.locked ?? true,
       look: _store.openLookId,
     );
@@ -306,12 +304,11 @@ class _MenuCanvasState extends State<MenuCanvas> {
             names,
             (bool on) => _store.showNames = on,
           ),
-          if (seen.advanced)
-            ViewSwitch(
-              huiText('Real positions'),
-              real,
-              (bool on) => _store.trueRender = on,
-            ),
+          ViewSwitch(
+            huiText('Real positions'),
+            real,
+            (bool on) => _store.trueRender = on,
+          ),
         ],
         viewItems: canvasViewItems(_session, _store),
         picture: _CanvasPicture(

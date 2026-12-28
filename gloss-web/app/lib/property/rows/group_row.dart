@@ -17,7 +17,6 @@ final class GroupRow extends RowSpec {
     super.label,
     this.rows, {
     super.help,
-    super.advanced,
     super.shownWhen,
   });
 
@@ -66,9 +65,7 @@ class _Group extends StatelessWidget {
         : RowProblems.worst(RowProblems.under(tree, context, spec));
     final List<RowSpec> shown = <RowSpec>[
       for (final RowSpec row in rows)
-        if ((context.advanced || !row.advanced) &&
-            (row.shownWhen?.call(context) ?? true))
-          row,
+        if (row.shownWhen?.call(context) ?? true) row,
     ];
     final int set = shown
         .where((RowSpec row) => row.paths.any(context.isWritten))

@@ -1,6 +1,5 @@
-/// Hidden never means lost: an edit in Simple writes one key, so the fields
-/// Simple hides and the keys no editor knows come back out of the save
-/// untouched.
+/// An edit writes one key: the other fields and the keys no editor knows come
+/// back out of the save untouched.
 ///
 /// Each test loads a document holding both, makes one edit through the store,
 /// and compares the saved text with the store's own text from before the edit:
@@ -158,9 +157,9 @@ void _expectOnlyKeyChanged(
   );
 }
 
-/// A menu whose `buy` button carries what the menu and component inspectors
-/// hide in Simple, plus unknown keys on the menu, the component, its data
-/// and the hitbox the edit writes into.
+/// A menu whose `buy` button carries conditions, motion and a tooltip, plus
+/// unknown keys on the menu, the component, its data and the hitbox the edit
+/// writes into.
 Map<String, Object?> _menuSource({required List<double> hitboxOffset}) {
   final HuiMenu menu = createDefaultMenu();
   menu.components.add(
@@ -180,13 +179,11 @@ Map<String, Object?> _menuSource({required List<double> hitboxOffset}) {
     ),
   );
   final Map<String, Object?> source = menu.toJson();
-  // Only in Advanced: the show condition and unknown keys.
   source['show'] = 'viewer.level >= 5';
   source['futureMenuKey'] = <String, Object?>{
     'kept': true,
     'list': <Object?>[1, 'two'],
   };
-  // Only in Advanced: id, priority and components of a variant.
   source['variants'] = <Object?>[
     <String, Object?>{
       'id': 'night',
@@ -198,7 +195,6 @@ Map<String, Object?> _menuSource({required List<double> hitboxOffset}) {
   ];
   final Map<String, Object?> button =
       (source['components']! as List<Object?>)[1]! as Map<String, Object?>;
-  // Only in Advanced: visibility, easing ticks and unknown keys of a component.
   button['show'] = 'viewer.money >= 10';
   button['motion'] = <String, Object?>{
     'y': 'sin(tick / 10) * 0.05',
@@ -207,7 +203,6 @@ Map<String, Object?> _menuSource({required List<double> hitboxOffset}) {
   };
   button['futureComponentKey'] = 7;
   final Map<String, Object?> data = button['data']! as Map<String, Object?>;
-  // Only in Advanced: the tooltip of a button.
   data['tooltip'] = <String, Object?>{
     'delayTicks': 10,
     'lines': <Object?>['&7Costs 10 coins'],
@@ -218,9 +213,9 @@ Map<String, Object?> _menuSource({required List<double> hitboxOffset}) {
   return source;
 }
 
-/// A scoreboard with the Advanced-only layout, objectives, variant id and
-/// priority, and unknown keys on the root, the selection, the default
-/// presentation the edit writes into, and a variant.
+/// A scoreboard with a layout, objectives, a variant id and priority, and
+/// unknown keys on the root, the selection, the default presentation the edit
+/// writes into, and a variant.
 Map<String, Object?> _scoreboardSource() => <String, Object?>{
   'schemaVersion': glossScoreboardCurrentSchemaVersion,
   'revision': 7,
@@ -236,7 +231,6 @@ Map<String, Object?> _scoreboardSource() => <String, Object?>{
       <String, Object?>{'text': '&fCoins', 'value': '%coins%', 'id': 'coins'},
     ],
     'hideNumbers': false,
-    // Only in Advanced: the layout.
     'layout': <String, Object?>{
       'pages': <Object?>[
         <String, Object?>{
@@ -252,7 +246,6 @@ Map<String, Object?> _scoreboardSource() => <String, Object?>{
   },
   'variants': <Object?>[
     <String, Object?>{
-      // Only in Advanced: id and priority of a variant.
       'id': 'low-health',
       'priority': 5,
       'when': 'viewer.healthPercent <= 25',
@@ -264,9 +257,7 @@ Map<String, Object?> _scoreboardSource() => <String, Object?>{
       'futureVariantKey': true,
     },
   ],
-  // Only in Advanced: the show condition.
   'show': 'viewer.world == "world"',
-  // Only in Advanced: the objectives.
   'objectives': <String, Object?>{
     'playerList': <String, Object?>{'title': 'Kills', 'value': '%kills%'},
   },
@@ -277,9 +268,9 @@ Map<String, Object?> _scoreboardSource() => <String, Object?>{
   ],
 };
 
-/// A marker with the Advanced-only show condition and Settings block
-/// (beam style, edge, trail, icon, lifetime), keys no editor shows, and
-/// unknown keys on the root and inside the beam the edit writes into.
+/// A marker with a show condition, the Settings block (beam style, edge,
+/// trail, icon, lifetime), and unknown keys on the root and inside the beam
+/// the edit writes into.
 Map<String, Object?> _markerSource() {
   final Map<String, Object?> source = GlossMarkerDoc(
     revision: 4,
@@ -288,7 +279,6 @@ Map<String, Object?> _markerSource() {
     distanceScale: 'distance / 16',
     hideWithin: 3,
     maxDistance: 128,
-    // Only `enabled` of the beam shows in Simple.
     beam: GlossMarkerBeam(
       glowColor: '#FF55FF',
       height: 64,
@@ -303,23 +293,20 @@ Map<String, Object?> _markerSource() {
     lifetimeTicks: 1200,
     waypoint: true,
   ).toJson();
-  // Only in Advanced: the show condition and the icon.
   source['show'] = 'viewer.permission("spawn.marker")';
   source['icon'] = <String, Object?>{'type': 'text', 'text': '&e*'};
   source['futureRootKey'] = <String, Object?>{'kept': 'yes'};
   return source;
 }
 
-/// A behavior catalog with the Advanced-only matching limits and trigger
-/// options (keys a trigger does not accept), and unknown keys on the root,
-/// the limits and the trigger entry the edit rebuilds.
+/// A behavior catalog with matching limits, and unknown keys on the root, the
+/// limits and the trigger entry the edit rebuilds.
 Map<String, Object?> _behaviorSource() => <String, Object?>{
   'futureRootKey': 'kept',
   'schemaVersion': 2,
   'revision': 3,
   'enabled': true,
   'allowServerCommands': false,
-  // Only in Advanced: chat matching.
   'matching': <String, Object?>{
     'futureMatchingKey': 9,
     'syntax': 're2',
@@ -334,7 +321,6 @@ Map<String, Object?> _behaviorSource() => <String, Object?>{
   },
   'on': <Object?>[
     <String, Object?>{
-      // Only in Advanced: keys an interval trigger does not accept.
       'futureTriggerKey': <String, Object?>{'jitter': 5},
       'trigger': 'interval',
       'scope': 'player',
@@ -348,7 +334,7 @@ Map<String, Object?> _behaviorSource() => <String, Object?>{
 };
 
 void main() {
-  group('a Simple-mode edit keeps hidden and unknown keys', () {
+  group('an edit keeps the other and unknown keys', () {
     test('menu: moving a button hitbox writes only its offset', () {
       final Map<String, Object?> source = _menuSource(
         hitboxOffset: <double>[0.1, 0, 0],

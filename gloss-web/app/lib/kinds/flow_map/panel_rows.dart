@@ -23,8 +23,6 @@ final class PanelRow extends RowSpec {
   @override
   String? get help => row.help;
   @override
-  bool get advanced => row.advanced;
-  @override
   bool Function(PropertyContext context)? get shownWhen => row.shownWhen;
   @override
   List<JsonPath> get paths => row.paths;

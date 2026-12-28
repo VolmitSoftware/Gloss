@@ -199,7 +199,6 @@ void main() {
         folders: folders,
         docs: docs,
         listed: (WorkspaceDoc doc) => libraryDocumentMatches(doc, query),
-        elsewhere: (WorkspaceDoc _) => false,
         filtering: query.isNotEmpty,
         isOpen: (String id, int _) =>
             query.isNotEmpty ||
@@ -236,34 +235,6 @@ void main() {
       ]);
     });
 
-    test('a folder with nothing but kinds of the other mode is left out', () {
-      expect(
-        _shape(
-          folderLines(
-            folders: <WorkspaceFolder>[
-              _folder('Animations'),
-              _folder('Empty'),
-              _folder('Mixed'),
-            ],
-            docs: <WorkspaceDoc>[
-              _doc(
-                'Spin',
-                kind: WorkspaceDocKind.animation,
-                folderId: 'Animations',
-              ),
-              _doc('Glow', kind: WorkspaceDocKind.animation, folderId: 'Mixed'),
-              _doc('Store', folderId: 'Mixed'),
-            ],
-            listed: (WorkspaceDoc _) => true,
-            elsewhere: (WorkspaceDoc doc) => kindIsAdvanced(doc.kind),
-            filtering: false,
-            isOpen: (String _, int _) => false,
-          ),
-        ),
-        <String>['0f:Empty', '0f:Mixed'],
-      );
-    });
-
     test('a folder inside of itself does not hang the list', () {
       expect(
         folderLines(
@@ -273,7 +244,6 @@ void main() {
           ],
           docs: const <WorkspaceDoc>[],
           listed: (WorkspaceDoc _) => true,
-          elsewhere: (WorkspaceDoc _) => false,
           filtering: false,
           isOpen: (String _, int _) => true,
         ),

@@ -4,23 +4,8 @@ import 'package:arcane_ui/workbench.dart';
 import '../attention/attention.dart';
 import '../frame/code_letters.dart';
 import '../l10n/hui_localizations.dart';
-import '../session/editor_mode.dart';
 import '../session/editor_session.dart';
 import '../session/open_workspace.dart';
-
-/// The line under a list that says how much of it only Advanced shows, and
-/// switches to it.
-WorkRow advancedRow(
-  EditorSession session, {
-  required String id,
-  required String text,
-}) => WorkRow(
-  id: id,
-  name: text,
-  content: RowText(text, muted: true),
-  leading: ArcaneIcon.layers(size: IconSize.sm),
-  onTap: () => session.setMode(EditorMode.advanced),
-);
 
 /// The words of a row: its name and, muted after it, what tells it from others
 /// or when it counts. Both are cut at the end of the row.

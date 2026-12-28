@@ -4,7 +4,6 @@ import 'package:block_stage/block_stage.dart';
 import 'package:gloss_editor/kinds/hologram/hologram_boxes.dart';
 import 'package:gloss_editor/model/gloss_hologram.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/parts/chat.dart';
 import 'package:gloss_editor/stage/hud/parts/chest.dart';
 import 'package:gloss_editor/stage/sample.dart';
@@ -16,12 +15,8 @@ import '../support/editor_fixture.dart' show fixtureText;
 import '../support/screen_driver.dart';
 import 'world_reading.dart';
 
-Future<ScreenDriver> _open({
-  double width = 1440,
-  bool touch = false,
-  EditorMode? mode,
-}) =>
-    openKind(WorkspaceDocKind.hologram, width: width, touch: touch, mode: mode);
+Future<ScreenDriver> _open({double width = 1440, bool touch = false}) =>
+    openKind(WorkspaceDocKind.hologram, width: width, touch: touch);
 
 const Map<String, Object?> _night = <String, Object?>{
   'id': 'night',
@@ -433,18 +428,6 @@ void main() {
       expect(screen.thing('hologram/click-1'), isNotNull);
       expect(screen.all('hologram/box-'), hasLength(plates));
     });
-  });
-
-  test('Simple hides what only Advanced has', () async {
-    final ScreenDriver screen = await _open(mode: EditorMode.simple);
-    for (final String group in const <String>[
-      'Actions',
-      'Hitbox',
-      'Display refresh',
-      'Visibility',
-    ]) {
-      expect(screen.shows(group), isFalse, reason: group);
-    }
   });
 
   test('a menu names a key only where there is a keyboard', () async {

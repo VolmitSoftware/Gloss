@@ -312,7 +312,7 @@ class _PropertyRowState extends State<PropertyRow> {
             ? null
             : huiText(field.summary));
     // A row that writes nothing itself has no place in the file.
-    if (!context.advanced || spec.paths.isEmpty) return body;
+    if (spec.paths.isEmpty) return body;
     final String place = context.modelPath.join(spec.path).text;
     return <String>[?body, place, ?doc?.citation].join('\n');
   }

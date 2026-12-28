@@ -82,11 +82,9 @@ GroupSpec? _others(_KindPage page, Object? stored, JsonPath values) {
       : GroupSpec(
           id: 'other',
           label: const Words('Other keys'),
-          advanced: true,
           base: values,
           rows: <RowSpec>[
-            for (final JsonPath path in found)
-              RawRow(path, Words(path.text), advanced: true),
+            for (final JsonPath path in found) RawRow(path, Words(path.text)),
           ],
         );
 }
@@ -153,7 +151,6 @@ final class _KindPage {
       id: '${kind.name}-${group.id}',
       label: group.label,
       open: group.open,
-      advanced: group.advanced,
       count: group.count,
       base: values.join(group.base),
       shownWhen: switch (group.shownWhen) {
@@ -199,7 +196,6 @@ final class _KindPage {
           label: label ?? group.label,
           rows: rows,
           open: group.open,
-          advanced: group.advanced,
           actions: group.actions,
           shownWhen: group.shownWhen,
           count: group.count,
@@ -290,8 +286,6 @@ final class InheritedRow extends RowSpec {
   Words? get label => row.label;
   @override
   String? get help => row.help;
-  @override
-  bool get advanced => row.advanced;
   @override
   List<JsonPath> get paths => row.paths;
   @override

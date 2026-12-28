@@ -10,7 +10,6 @@ import 'package:gloss_editor/library/contents_view.dart';
 import 'package:gloss_editor/library/library_view.dart';
 import 'package:gloss_editor/problems/problems_panel.dart';
 import 'package:gloss_editor/property/property_page.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -24,11 +23,9 @@ void main() {
   Future<ScreenDriver> open(
     WorkspaceDocKind kind, {
     double width = 1440,
-    EditorMode mode = EditorMode.advanced,
   }) async => ScreenDriver.open(
     host: await fixtureHost(kinds: <WorkspaceDocKind>[kind]),
     width: width,
-    mode: mode,
   );
 
   EditorView view(ScreenDriver screen) => screen.session.open!.store.view;
@@ -137,7 +134,7 @@ void main() {
       await screen.press('More');
       expect(
         screen.menuItems,
-        containsAll(<String>['New document', 'Import', 'Images', 'Simple']),
+        containsAll(<String>['New document', 'Import', 'Images']),
       );
       await screen.press('Images');
       expect(screen.page.widgets<ImagesDialog>(), hasLength(1));
@@ -168,12 +165,8 @@ void main() {
   });
 
   group('Menu', () {
-    test('switches the mode, the colours and the language', () async {
+    test('switches the colours and the language', () async {
       final ScreenDriver screen = await open(WorkspaceDocKind.scoreboard);
-      await screen.press('Menu');
-      await screen.press('Simple');
-      expect(screen.session.advanced, isFalse);
-
       await screen.press('Menu');
       await screen.press('Light');
       expect(screen.session.isDark, isFalse);
@@ -203,21 +196,6 @@ void main() {
     screen.page.run(() => screen.session.go('#/'));
     await screen.settle();
     expect(title(), 'Gloss Editor');
-  });
-
-  test('a kind of Advanced leaves with the mode', () async {
-    final ScreenDriver screen = await ScreenDriver.open(
-      host: await fixtureHost(
-        kinds: <WorkspaceDocKind>[
-          WorkspaceDocKind.strings,
-          WorkspaceDocKind.scoreboard,
-        ],
-      ),
-    );
-    expect(screen.session.open!.workspace.active!.title, 'strings');
-    await screen.press('Menu');
-    await screen.press('Simple');
-    expect(screen.session.open!.workspace.active!.title, 'scoreboard');
   });
 
   test('an empty workspace offers the first steps', () async {

@@ -42,7 +42,6 @@ final class BehaviorSpec extends KindSpec {
     const GroupSpec(
       id: 'matching',
       label: Words('Chat matching'),
-      advanced: true,
       rows: <RowSpec>[
         // Gloss knows one syntax, so the row is only there to put it right.
         TextRow(_syntax, Words('Syntax'), code: true, shownWhen: _isForeign),

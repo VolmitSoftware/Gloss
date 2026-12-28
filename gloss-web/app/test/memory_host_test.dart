@@ -13,10 +13,10 @@ import 'support/memory_host.dart';
 void main() {
   test('should be the storage of the editor', () {
     final MemoryHost host = MemoryHost();
-    expect(StorageService.write('gloss.mode', 'simple'), isTrue);
-    expect(host.storage.values['gloss.mode'], 'simple');
-    expect(host.local.read('gloss.mode'), 'simple');
-    expect(host.session.read('gloss.mode'), isNull);
+    expect(StorageService.write('gloss.theme', 'light'), isTrue);
+    expect(host.storage.values['gloss.theme'], 'light');
+    expect(host.local.read('gloss.theme'), 'light');
+    expect(host.session.read('gloss.theme'), isNull);
   });
 
   test('should tell what another tab wrote', () async {

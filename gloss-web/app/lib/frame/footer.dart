@@ -42,7 +42,7 @@ class Footer extends StatelessWidget {
               ],
             )
           : WorkBar.footer(
-              start: const <Widget>[_Build(always: true)],
+              start: const <Widget>[_Build()],
               end: <Widget>[
                 for (final HuiLink link in huiLinks.take(3))
                   FooterButton(huiText(link.label), href: link.url),
@@ -167,13 +167,12 @@ class _Pointer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final EditorSession session = EditorScope.of(context);
-    final StageReading reading = session.reading;
+    final StageReading reading = EditorScope.of(context).reading;
     return Watch<String>(
-      on: <Listenable>[reading, session],
+      on: <Listenable>[reading],
       pick: () {
         final double? x = reading.pointerX, y = reading.pointerY;
-        return !session.advanced || x == null || y == null
+        return x == null || y == null
             ? ''
             : 'x ${x.toStringAsFixed(2)} y ${y.toStringAsFixed(2)}';
       },
@@ -234,31 +233,21 @@ class _Saved extends StatelessWidget {
 }
 
 class _Build extends StatelessWidget {
-  const _Build({this.always = false});
-
-  /// Shows it in Simple as well, without the commit.
-  final bool always;
+  const _Build();
 
   @override
   Widget build(BuildContext context) {
-    final EditorSession session = EditorScope.of(context);
-    return Watch<bool>(
-      on: <Listenable>[session],
-      pick: () => session.advanced,
-      builder: (BuildContext context, bool advanced) {
-        final String text = <String>[
-          if (huiBuildVersion.isNotEmpty) huiBuildVersion,
-          if (advanced) huiBuildCommit,
-        ].join(' ');
-        return text.isEmpty || !advanced && !always
-            ? const SizedBox.shrink()
-            : StyledBox.text(
-                text,
-                reading: BoxReading.leftToRight,
-                styles: const <BoxStyle>[_figures],
-              );
-      },
-    );
+    final String text = <String>[
+      if (huiBuildVersion.isNotEmpty) huiBuildVersion,
+      huiBuildCommit,
+    ].join(' ');
+    return text.isEmpty
+        ? const SizedBox.shrink()
+        : StyledBox.text(
+            text,
+            reading: BoxReading.leftToRight,
+            styles: const <BoxStyle>[_figures],
+          );
   }
 }
 

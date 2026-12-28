@@ -57,7 +57,6 @@ final class EntriesRow extends RowSpec {
     required this.empty,
     this.limit,
     super.help,
-    super.advanced,
     super.shownWhen,
   });
 

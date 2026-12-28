@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Dịch chuyển hiển thị phụ gia trên mỗi trục.",
     "Additive per-axis display rotation.": "Xoay hiển thị phụ gia trên mỗi trục.",
     "Address": "Địa chỉ",
-    "Advanced": "Nâng cao",
     "Advanced modifiers": "Công cụ sửa đổi nâng cao",
     "Advancements": "Tiến trình",
     "Adventure": "Phiêu lưu",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Chiều cao, cùng phép nhân uiScale và cùng liên kết mặt phẳng nhấp chuột như X, cộng thêm một hệ quả bổ sung: nó chia tỷ lệ chiều cao của dòng được sử dụng để sắp xếp các biểu tượng hình ảnh và văn bản nhiều dòng, do đó, việc thay đổi nó sẽ giãn cách các dòng và dịch chuyển neo dọc của biểu tượng thay vì chỉ kéo dài các nét tượng hình.",
     "Help": "Trợ giúp",
     "Help and settings": "Trợ giúp và cài đặt",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Trợ giúp, phím tắt, chuyến tham quan này và cài đặt. Chế độ đơn giản ẩn các trường chuyên sâu; Nâng cao hiện tất cả.",
+    "Help, shortcuts, this tour and settings.": "Trợ giúp, phím tắt, chuyến tham quan này và cài đặt.",
     "Hidden": "Ẩn",
     "Hidden beyond {blocks} blocks": "Ẩn khi xa hơn {blocks} khối",
     "Hidden by \"{setting}\".": "Bị ẩn bởi \"{setting}\".",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Số nguyên 32 bit có dấu; giá trị cố định không được âm.",
     "Signs and colors of the health bar.": "Ký hiệu và màu của thanh máu.",
     "Signs in the health bar, 1 through 40.": "Số ký hiệu trong thanh máu, từ 1 đến 40.",
-    "Simple": "Đơn giản",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Chế độ đơn giản ẩn các loại và trường dành cho chuyên gia. Nâng cao hiện tất cả.",
     "Simulate request selection": "Mô phỏng lựa chọn theo yêu cầu",
     "Simulated server state": "Trạng thái máy chủ mô phỏng",
     "Simulation": "Mô phỏng",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Đổi ảnh riêng cho mục này, nên lượt chọn ngẫu nhiên sẽ đổi cả biểu tượng lẫn văn bản. Bỏ trống để quay về biểu tượng của tài liệu. Vẫn áp dụng quy tắc PNG và 64x64.",
     "Sweep duration": "Thời gian quét",
     "Switch": "Theo trường hợp",
-    "Switch to Advanced": "Chuyển sang chế độ nâng cao",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Chuyển sang FIXED để sử dụng cả hai góc, VERTICAL để giữ cao độ hoặc HORIZONTAL để giữ độ nghiêng.",
     "Switched off": "Đã tắt",
     "Sync": "Đồng bộ",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} cũng đã thay đổi trên máy chủ.",
     "{name} changed while its text was not applied.": "{name} đã thay đổi khi văn bản chưa được áp dụng.",
     "{name} expects exactly one argument, got {count}": "{name} Mong đợi chính xác một đối số, nhận được {count}",
-    "{name} is in Advanced.": "{name} nằm trong Nâng cao.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} không được xuất bản khi xem trước danh mục này; nó đọc là chưa được giải quyết ở đó.",
     "{name} is taken.": "{name} đã được dùng.",
     "{name} is the server copy now": "{name} hiện là bản trên máy chủ",
@@ -4621,10 +4616,6 @@
       "one": "{count} vùng nhấp chồng nhau",
       "other": "{count} vùng nhấp chồng nhau"
     },
-    "contents.in_advanced": {
-      "one": "{count} phần trong Nâng cao",
-      "other": "{count} phần trong Nâng cao"
-    },
     "custom_items.storage_failure": {
       "one": "Đã tải {count} vật phẩm nhưng trình duyệt từ chối lưu, nên vật phẩm sẽ mất sau khi tải lại trang.",
       "other": "Đã tải {count} vật phẩm nhưng trình duyệt từ chối lưu, nên chúng sẽ mất sau khi tải lại trang."
@@ -4632,10 +4623,6 @@
     "duration.tick_count": {
       "one": "{count} tick",
       "other": "{count} tick"
-    },
-    "empty.advanced": {
-      "one": "{count} tài liệu nằm trong Nâng cao.",
-      "other": "{count} tài liệu nằm trong Nâng cao."
     },
     "export.errors": {
       "one": "Gloss có thể từ chối tải tệp này: {count} lỗi.",
@@ -4729,33 +4716,13 @@
       "one": "Đã xóa thư mục {folder}, {count} tài liệu chuyển lên trên",
       "other": "Đã xóa thư mục {folder}, {count} tài liệu chuyển lên trên"
     },
-    "library.in_advanced": {
-      "one": "{count} trong Nâng cao",
-      "other": "{count} trong Nâng cao"
-    },
     "library.moved": {
       "one": "Đã chuyển {count} mục vào {folder}",
       "other": "Đã chuyển {count} mục vào {folder}"
     },
-    "mode.imported_in_advanced": {
-      "one": "{count} tài liệu đã nhập nằm trong chế độ nâng cao.",
-      "other": "{count} tài liệu đã nhập nằm trong chế độ nâng cao."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "{count} trong {total} tài liệu đã nhập nằm trong chế độ nâng cao.",
-      "other": "{count} trong {total} tài liệu đã nhập nằm trong chế độ nâng cao."
-    },
-    "mode.new_in_advanced": {
-      "one": "{count} tài liệu mới nằm trong chế độ nâng cao.",
-      "other": "{count} tài liệu mới nằm trong chế độ nâng cao."
-    },
     "motd.readout.excess-lines": {
       "one": "mục có {count} dòng; Gloss từ chối nếu vượt quá {maximum}",
       "other": "mục có {count} dòng; Gloss từ chối nếu vượt quá {maximum}"
-    },
-    "new_document.in_advanced": {
-      "one": "{count} loại trong Nâng cao",
-      "other": "{count} loại trong Nâng cao"
     },
     "play.log.dropped": {
       "one": "{count} mục cũ hơn đã mất",
@@ -4784,10 +4751,6 @@
     "program.changed": {
       "one": "Một chương trình đã thay đổi {count} tài liệu",
       "other": "Một chương trình đã thay đổi {count} tài liệu"
-    },
-    "properties.in_advanced": {
-      "one": "{count} cài đặt trong Nâng cao",
-      "other": "{count} cài đặt trong Nâng cao"
     },
     "rename.flow_maps": {
       "one": "{count} sơ đồ luồng",

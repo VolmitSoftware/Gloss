@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:arcane_ui_test/arcane_ui_test.dart' show PageFind;
 import 'package:block_stage/block_stage.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/hud_view.dart';
 import 'package:gloss_editor/stage/hud/parts/hotbar.dart';
 import 'package:gloss_editor/stage/sample.dart';
@@ -15,11 +14,8 @@ import '../support/mesh_reading.dart';
 import '../support/screen_driver.dart';
 import 'world_reading.dart';
 
-Future<ScreenDriver> _open({
-  double width = 1440,
-  bool touch = false,
-  EditorMode? mode,
-}) => openKind(WorkspaceDocKind.marker, width: width, touch: touch, mode: mode);
+Future<ScreenDriver> _open({double width = 1440, bool touch = false}) =>
+    openKind(WorkspaceDocKind.marker, width: width, touch: touch);
 
 const String _label = 'marker/label', _beam = 'marker/beam';
 
@@ -151,7 +147,7 @@ void main() {
     expect(screen.value('anchor.world'), 'nether');
   });
 
-  test('edge arrow, trail and lifetime are in Advanced', () async {
+  test('edge arrow and trail', () async {
     final ScreenDriver screen = await _open();
     await screen.pressGroup('Edge arrow');
     await screen.edit('Arrow', '&c>');
@@ -161,12 +157,6 @@ void main() {
     expect(screen.value('trail.maxPoints'), 48);
     await screen.edit('Spacing', '.5');
     expect(screen.value('trail.spacing'), .5);
-
-    final ScreenDriver simple = await _open(mode: EditorMode.simple);
-    expect(simple.shows('Hide within'), isTrue);
-    for (final String group in <String>['Edge arrow', 'Trail', 'Lifetime']) {
-      expect(simple.shows(group), isFalse);
-    }
   });
 
   test('a trail leads from the viewer to the marker', () async {

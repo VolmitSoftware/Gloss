@@ -83,7 +83,6 @@ final class MarkerSpec extends KindSpec {
     const GroupSpec(
       id: 'visibility',
       label: Words('Visibility'),
-      advanced: true,
       rows: <RowSpec>[
         ConditionRow(
           JsonPath('show'),
@@ -174,7 +173,6 @@ final class MarkerSpec extends KindSpec {
   static const GroupSpec _edge = GroupSpec(
     id: 'edge',
     label: Words('Edge arrow'),
-    advanced: true,
     rows: <RowSpec>[
       SwitchRow(JsonPath('edge.enabled'), Words('Enabled')),
       TextRow(JsonPath('edge.arrow'), Words('Arrow'), preview: true),
@@ -191,7 +189,6 @@ final class MarkerSpec extends KindSpec {
   static const GroupSpec _trail = GroupSpec(
     id: 'trail',
     label: Words('Trail'),
-    advanced: true,
     rows: <RowSpec>[
       SwitchRow(JsonPath('trail.enabled'), Words('Enabled')),
       PickRow(

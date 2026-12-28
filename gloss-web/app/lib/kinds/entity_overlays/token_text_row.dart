@@ -30,7 +30,6 @@ final class TokenTextRow extends RowSpec {
     this.now,
     this.limit,
     super.help,
-    super.advanced,
     super.shownWhen,
   });
 

@@ -77,7 +77,7 @@ async function typing(page, text) {
   const server = glossServer({hologram: many('sign', hologram), menu: many('shop', menu)});
   let talks = 0;
   const {browser, page, problems} = await open({
-    hosted: true, at: '/#/pair', width, height: 1000, coarse: width <= 390, storage: {'gloss.mode': 'advanced'}, socket: server.socket,
+    hosted: true, at: '/#/pair', width, height: 1000, coarse: width <= 390, socket: server.socket,
     api: (url, request) => {
       const answer = server.api(url, request);
       if (answer) talks++;

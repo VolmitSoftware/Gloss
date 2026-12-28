@@ -204,7 +204,7 @@ const GroupSpec _component = GroupSpec(
   rows: <RowSpec>[
     ComponentIdRow(),
     FactRow(Words('Type'), _typeName, code: false, copies: false),
-    ConditionRow(JsonPath('show'), Words('Show condition'), advanced: true),
+    ConditionRow(JsonPath('show'), Words('Show condition')),
   ],
 );
 
@@ -294,7 +294,6 @@ const GroupSpec _highlight = GroupSpec(
 const GroupSpec _tooltip = GroupSpec(
   id: 'tooltip',
   label: Words('Tooltip'),
-  advanced: true,
   count: JsonPath('data.tooltip.lines'),
   rows: <RowSpec>[
     LinesRow(JsonPath('data.tooltip.lines'), Words('Lines')),
@@ -332,7 +331,6 @@ const GroupSpec _motion = GroupSpec(
       JsonPath('motion.ticks'),
       Words('Easing ticks'),
       result: ExpressionKind.number,
-      advanced: true,
     ),
   ],
 );

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Spostamento del display additivo per asse.",
     "Additive per-axis display rotation.": "Rotazione del display additiva per asse.",
     "Address": "Indirizzo",
-    "Advanced": "Avanzata",
     "Advanced modifiers": "Modificatori avanzati",
     "Advancements": "Progressi",
     "Adventure": "Avventura",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Altezza, stessa moltiplicazione uiScale e stesso collegamento al piano di clic di X, più una conseguenza extra: ridimensiona l'altezza della linea utilizzata per disporre testo su più righe e icone di immagini, quindi modificandolo si ri-spaziano le linee e si sposta l'ancora verticale dell'icona anziché allungare solo i glifi.",
     "Help": "Aiuto",
     "Help and settings": "Aiuto e impostazioni",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Aiuto, scorciatoie, questo tour e le impostazioni. La modalità semplice nasconde i campi esperti; quella avanzata li mostra tutti.",
+    "Help, shortcuts, this tour and settings.": "Aiuto, scorciatoie, questo tour e le impostazioni.",
     "Hidden": "Nascosto",
     "Hidden beyond {blocks} blocks": "Nascosto oltre {blocks} blocchi",
     "Hidden by \"{setting}\".": "Nascosto da \"{setting}\".",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Intero a 32 bit con segno; i valori fissi non possono essere negativi.",
     "Signs and colors of the health bar.": "Segni e colori della barra della vita.",
     "Signs in the health bar, 1 through 40.": "Segni nella barra della vita, da 1 a 40.",
-    "Simple": "Semplice",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "La modalità semplice nasconde tipi e campi avanzati. Avanzata mostra tutto.",
     "Simulate request selection": "Simula selezione delle richieste",
     "Simulated server state": "Stato simulato del server",
     "Simulation": "Simulazione",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Scambia l'immagine solo per questa voce, così la scelta casuale cambia l'icona insieme al testo. Lascialo vuoto per ricadere sull'icona del documento. Vale la stessa regola PNG e 64x64.",
     "Sweep duration": "Durata della scansione",
     "Switch": "Secondo il caso",
-    "Switch to Advanced": "Passa alla modalità avanzata",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Passa a FIXED per utilizzare entrambi gli angoli, VERTICAL per mantenere il beccheggio o HORIZONTAL per mantenere l'imbardata.",
     "Switched off": "Disattivato",
     "Sync": "Sincronizza",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} è cambiato anche sul server.",
     "{name} changed while its text was not applied.": "{name} è cambiato mentre il suo testo non era applicato.",
     "{name} expects exactly one argument, got {count}": "{name} si aspetta esattamente un argomento, ha ricevuto {count}",
-    "{name} is in Advanced.": "{name} è in Avanzata.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} non è pubblicato durante l'anteprima di questa categoria; lì sembra irrisolto.",
     "{name} is taken.": "{name} è già in uso.",
     "{name} is the server copy now": "{name} è ora la copia del server",
@@ -4626,11 +4621,6 @@
       "one": "{count} sovrapposizione cliccabile",
       "other": "Sovrapposizioni cliccabili {count}"
     },
-    "contents.in_advanced": {
-      "many": "{count} di parti in Avanzata",
-      "one": "{count} parte in Avanzata",
-      "other": "{count} parti in Avanzata"
-    },
     "custom_items.storage_failure": {
       "many": "Sono stati caricati {count} oggetti, ma il browser non è riuscito a salvarli, quindi scompariranno dopo un ricaricamento.",
       "one": "È stato caricato {count} oggetto, ma il browser non è riuscito a salvarlo, quindi scomparirà dopo un ricaricamento.",
@@ -4640,11 +4630,6 @@
       "many": "{count} tic",
       "one": "{count} tic",
       "other": "{count} tic"
-    },
-    "empty.advanced": {
-      "many": "{count} documenti sono in Avanzata.",
-      "one": "{count} documento è in Avanzata.",
-      "other": "{count} documenti sono in Avanzata."
     },
     "export.errors": {
       "many": "Gloss potrebbe rifiutare questo file: {count} di errori.",
@@ -4761,40 +4746,15 @@
       "one": "Cartella {folder} eliminata, {count} documento salito di un livello",
       "other": "Cartella {folder} eliminata, {count} documenti saliti di un livello"
     },
-    "library.in_advanced": {
-      "many": "{count} in Avanzata",
-      "one": "{count} in Avanzata",
-      "other": "{count} in Avanzata"
-    },
     "library.moved": {
       "many": "{count} di voci spostate in {folder}",
       "one": "{count} voce spostata in {folder}",
       "other": "{count} voci spostate in {folder}"
     },
-    "mode.imported_in_advanced": {
-      "many": "{count} documenti importati sono nella modalità avanzata.",
-      "one": "{count} documento importato è nella modalità avanzata.",
-      "other": "{count} documenti importati sono nella modalità avanzata."
-    },
-    "mode.imported_some_in_advanced": {
-      "many": "{count} dei {total} documenti importati sono nella modalità avanzata.",
-      "one": "{count} dei {total} documenti importati è nella modalità avanzata.",
-      "other": "{count} dei {total} documenti importati sono nella modalità avanzata."
-    },
-    "mode.new_in_advanced": {
-      "many": "{count} nuovi documenti sono nella modalità avanzata.",
-      "one": "{count} nuovo documento è nella modalità avanzata.",
-      "other": "{count} nuovi documenti sono nella modalità avanzata."
-    },
     "motd.readout.excess-lines": {
       "many": "L'ingresso ha le linee {count}; Gloss rifiuta oltre {maximum}",
       "one": "L'ingresso ha la riga {count}; Gloss rifiuta il passato {maximum}",
       "other": "L'ingresso ha le linee {count}; Gloss rifiuta oltre {maximum}"
-    },
-    "new_document.in_advanced": {
-      "many": "{count} di tipi in Avanzata",
-      "one": "{count} tipo in Avanzata",
-      "other": "{count} tipi in Avanzata"
     },
     "play.log.dropped": {
       "many": "{count} voci precedenti non ci sono più",
@@ -4830,11 +4790,6 @@
       "many": "Un programma ha modificato {count} di documenti",
       "one": "Un programma ha modificato {count} documento",
       "other": "Un programma ha modificato {count} documenti"
-    },
-    "properties.in_advanced": {
-      "many": "{count} impostazioni in Avanzata",
-      "one": "{count} impostazione in Avanzata",
-      "other": "{count} impostazioni in Avanzata"
     },
     "rename.flow_maps": {
       "many": "{count} di mappe di flusso",

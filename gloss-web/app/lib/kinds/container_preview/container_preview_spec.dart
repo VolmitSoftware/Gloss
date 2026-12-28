@@ -37,7 +37,6 @@ final class ContainerPreviewSpec extends KindSpec {
           JsonPath('show'),
           Words('Show condition'),
           help: 'preview.show',
-          advanced: true,
         ),
       ],
     ),
@@ -60,7 +59,6 @@ final class ContainerPreviewSpec extends KindSpec {
           JsonPath('card.show'),
           Words('Show condition'),
           help: 'preview.card.show',
-          advanced: true,
           shownWhen: _hasCard,
         ),
         const ExpressionRow(
@@ -116,14 +114,12 @@ final class ContainerPreviewSpec extends KindSpec {
           Words('Content refresh ticks'),
           help: 'preview.contentRefreshTicks',
           rule: _ticks,
-          advanced: true,
         ),
         TimeRow(
           JsonPath('accessCheckTicks'),
           Words('Access check ticks'),
           help: 'preview.accessCheckTicks',
           rule: _ticks,
-          advanced: true,
         ),
       ],
     ),
@@ -196,7 +192,6 @@ final class ContainerPreviewSpec extends KindSpec {
     label,
     help: 'preview.card.$key',
     alpha: true,
-    advanced: true,
     shownWhen: _hasCard,
   );
 
@@ -206,7 +201,6 @@ final class ContainerPreviewSpec extends KindSpec {
         label,
         help: 'preview.card.$key',
         rule: NumberRule(min: 0, max: max, whole: true, optional: true),
-        advanced: true,
         shownWhen: _hasCard,
       );
 

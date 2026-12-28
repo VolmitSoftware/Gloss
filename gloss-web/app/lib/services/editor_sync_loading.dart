@@ -447,12 +447,6 @@ extension EditorSyncLoading on EditorSyncController {
         code: 'storage',
       );
     }
-    if (batch.documents.isNotEmpty) {
-      onArrived(<ArrivedDocument>[
-        for (final WorkspaceDoc doc in batch.documents)
-          (id: doc.id, kind: doc.kind),
-      ]);
-    }
     final String? nowActive = _workspace.activeId;
     if (nowActive != null &&
         (nowActive != active || batch.docIds.containsValue(nowActive))) {

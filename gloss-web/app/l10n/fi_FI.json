@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "Lisäävä akselikohtainen näytön siirtymä.",
     "Additive per-axis display rotation.": "Lisäävä akselikohtainen näytön kierto.",
     "Address": "Osoite",
-    "Advanced": "Laajennettu",
     "Advanced modifiers": "Edistyneet modifioijat",
     "Advancements": "Edistysaskeleet",
     "Adventure": "Seikkailu",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "Korkeus, sama uiScale-kertokerta ja sama napsautustason linkki kuin X - plus yksi ylimääräinen seuraus: se skaalaa rivin korkeuden, jota käytetään monirivisten teksti- ja kuvakuvakkeiden asettamiseen, joten sen muuttaminen siirtää viivoja uudelleen ja siirtää kuvakkeen pystyankkuria sen sijaan, että vain venytettäisiin kuvioita.",
     "Help": "Ohje",
     "Help and settings": "Ohje ja asetukset",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "Ohje, pikanäppäimet, tämä kierros ja asetukset. Yksinkertainen tila piilottaa asiantuntijakentät; laajennettu näyttää kaikki.",
+    "Help, shortcuts, this tour and settings.": "Ohje, pikanäppäimet, tämä kierros ja asetukset.",
     "Hidden": "Piilotettu",
     "Hidden beyond {blocks} blocks": "Piilossa yli {blocks} lohkon päässä",
     "Hidden by \"{setting}\".": "Piilotettu asetuksella ”{setting}”.",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "Etumerkillinen 32-bittinen kokonaisluku; kiinteät arvot eivät saa olla negatiivisia.",
     "Signs and colors of the health bar.": "Elämäpalkin merkit ja värit.",
     "Signs in the health bar, 1 through 40.": "Merkkejä elämäpalkissa, 1–40.",
-    "Simple": "Yksinkertainen",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "Yksinkertainen tila piilottaa asiantuntijatyypit ja -kentät. Laajennettu näyttää kaiken.",
     "Simulate request selection": "Simuloi pyyntövalintaa",
     "Simulated server state": "Simuloitu palvelimen tila",
     "Simulation": "Simulaatio",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "Vaihtaa kuvan vain tälle merkinnälle, joten satunnaisvalinta vaihtaa kuvakkeen tekstin mukana. Jätä tyhjäksi, jolloin käytetään asiakirjan kuvaketta. Sama PNG- ja 64x64-sääntö pätee.",
     "Sweep duration": "Lakaisun kesto",
     "Switch": "Valinta tapauksittain",
-    "Switch to Advanced": "Vaihda laajennettuun tilaan",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "Vaihda muotoon FIXED, jos haluat käyttää molempia kulmia, VERTICAL pitääksesi kaltevuuden tai HORIZONTAL pitääksesi vinon.",
     "Switched off": "Pois päältä",
     "Sync": "Synkronoi",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} muuttui myös palvelimella.",
     "{name} changed while its text was not applied.": "{name} muuttui, kun sen tekstiä ei ollut otettu käyttöön.",
     "{name} expects exactly one argument, got {count}": "{name} odottaa tarkalleen yhtä argumenttia, saimme {count}:n.",
-    "{name} is in Advanced.": "{name} on Laajennetussa.",
     "{name} is not published while previewing this category; it reads as unresolved there.": "{name} ei ole julkaistu tämän luokan esikatselun aikana; siellä se lukee ratkaisemattomana.",
     "{name} is taken.": "{name} on jo käytössä.",
     "{name} is the server copy now": "{name} on nyt palvelimen kopio",
@@ -4621,10 +4616,6 @@
       "one": "{count} napsautettava päällekkäisyys",
       "other": "{count} napsautettavat päällekkäisyydet"
     },
-    "contents.in_advanced": {
-      "one": "{count} osa laajennetussa",
-      "other": "{count} osaa laajennetussa"
-    },
     "custom_items.storage_failure": {
       "one": "{count} esine ladattiin, mutta selain ei voinut tallentaa sitä, joten se katoaa uudelleenlatauksen jälkeen.",
       "other": "{count} esinettä ladattiin, mutta selain ei voinut tallentaa niitä, joten ne katoavat uudelleenlatauksen jälkeen."
@@ -4632,10 +4623,6 @@
     "duration.tick_count": {
       "one": "{count} pelitikki",
       "other": "{count} pelitikkiä"
-    },
-    "empty.advanced": {
-      "one": "{count} asiakirja on Laajennetussa.",
-      "other": "{count} asiakirjaa on Laajennetussa."
     },
     "export.errors": {
       "one": "Gloss ei ehkä lataa tätä tiedostoa: {count} virhe.",
@@ -4729,33 +4716,13 @@
       "one": "Kansio {folder} poistettu, {count} asiakirja siirtyi ylemmäs",
       "other": "Kansio {folder} poistettu, {count} asiakirjaa siirtyi ylemmäs"
     },
-    "library.in_advanced": {
-      "one": "{count} laajennetussa",
-      "other": "{count} laajennetussa"
-    },
     "library.moved": {
       "one": "{count} kohde siirretty kansioon {folder}",
       "other": "{count} kohdetta siirretty kansioon {folder}"
     },
-    "mode.imported_in_advanced": {
-      "one": "{count} tuotu asiakirja on laajennetussa tilassa.",
-      "other": "{count} tuotua asiakirjaa on laajennetussa tilassa."
-    },
-    "mode.imported_some_in_advanced": {
-      "one": "{count}/{total} tuodusta asiakirjasta on laajennetussa tilassa.",
-      "other": "{count}/{total} tuodusta asiakirjasta on laajennetussa tilassa."
-    },
-    "mode.new_in_advanced": {
-      "one": "{count} uusi asiakirja on laajennetussa tilassa.",
-      "other": "{count} uutta asiakirjaa on laajennetussa tilassa."
-    },
     "motd.readout.excess-lines": {
       "one": "merkinnässä on {count} rivi; Gloss hylkää {maximum}",
       "other": "merkinnässä on {count} riviä; Gloss hylkää {maximum}"
-    },
-    "new_document.in_advanced": {
-      "one": "{count} tyyppi laajennetussa",
-      "other": "{count} tyyppiä laajennetussa"
     },
     "play.log.dropped": {
       "one": "{count} vanhempi merkintä on poissa",
@@ -4784,10 +4751,6 @@
     "program.changed": {
       "one": "Ohjelma muutti {count} asiakirjan",
       "other": "Ohjelma muutti {count} asiakirjaa"
-    },
-    "properties.in_advanced": {
-      "one": "{count} asetus Laajennetussa",
-      "other": "{count} asetusta Laajennetussa"
     },
     "rename.flow_maps": {
       "one": "{count} virtauskartta",

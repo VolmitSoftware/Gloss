@@ -191,13 +191,11 @@ List<LibraryLine> kindLines(
 ///
 /// [listed] says which documents show. While [filtering], a folder without
 /// one at any depth is left out; otherwise it stays, because an empty folder
-/// can take documents. [elsewhere] are documents that the mode leaves out: a
-/// folder that holds nothing but those is left out as well.
+/// can take documents.
 List<LibraryLine> folderLines({
   required Iterable<WorkspaceFolder> folders,
   required Iterable<WorkspaceDoc> docs,
   required bool Function(WorkspaceDoc doc) listed,
-  required bool Function(WorkspaceDoc doc) elsewhere,
   required bool filtering,
   required bool Function(String id, int count) isOpen,
 }) {
@@ -216,11 +214,8 @@ List<LibraryLine> folderLines({
   }
   final Map<String?, List<WorkspaceDoc>> listedIn =
       <String?, List<WorkspaceDoc>>{};
-  final Set<String?> hiddenIn = <String?>{};
   for (final WorkspaceDoc doc in docs) {
-    if (elsewhere(doc)) {
-      hiddenIn.add(doc.folderId);
-    } else if (listed(doc)) {
+    if (listed(doc)) {
       listedIn.putIfAbsent(doc.folderId, () => <WorkspaceDoc>[]).add(doc);
     }
   }
@@ -228,27 +223,19 @@ List<LibraryLine> folderLines({
     list.sort(compareLibraryDocuments);
   }
 
-  // Whether something under a folder is so. A damaged workspace can have a
-  // folder inside of itself.
-  bool Function(String id) under(bool Function(String id) own) {
-    final Map<String, bool> known = <String, bool>{};
-    bool look(String id) {
-      if (known[id] case final bool answer) return answer;
-      known[id] = false;
-      return known[id] =
-          own(id) ||
-          (childFolders[id] ?? const <WorkspaceFolder>[]).any(
-            (WorkspaceFolder child) => look(child.id),
-          );
-    }
-
-    return look;
+  // A damaged workspace can have a folder inside of itself.
+  final Map<String, bool> known = <String, bool>{};
+  bool holdsListed(String id) {
+    if (known[id] case final bool answer) return answer;
+    known[id] = false;
+    return known[id] =
+        listedIn.containsKey(id) ||
+        (childFolders[id] ?? const <WorkspaceFolder>[]).any(
+          (WorkspaceFolder child) => holdsListed(child.id),
+        );
   }
 
-  final bool Function(String id) holdsListed = under(listedIn.containsKey);
-  final bool Function(String id) holdsHidden = under(hiddenIn.contains);
-  bool shown(WorkspaceFolder folder) =>
-      holdsListed(folder.id) || (!filtering && !holdsHidden(folder.id));
+  bool shown(WorkspaceFolder folder) => !filtering || holdsListed(folder.id);
 
   final List<LibraryLine> lines = <LibraryLine>[];
   final Set<String> drawn = <String>{};

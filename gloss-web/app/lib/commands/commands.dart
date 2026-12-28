@@ -9,7 +9,6 @@ import '../model/hui_component.dart' show huiEditorComponentTypes;
 import '../property/add_button.dart';
 import '../property/part_tree.dart';
 import '../property/specs.dart';
-import '../session/editor_mode.dart';
 import '../session/editor_session.dart';
 import '../session/editor_ui.dart';
 import '../session/open_workspace.dart';
@@ -293,9 +292,7 @@ final class EditorCommands {
           icon: ArcaneIcon.pencil,
           also: 'title name',
         ),
-        if (_session.advanced &&
-            store.docType.hasRuntimeId &&
-            store.docType.fixedRuntimeId == null)
+        if (store.docType.hasRuntimeId && store.docType.fixedRuntimeId == null)
           Command(
             'edit.runtime_id',
             huiText('Change runtime id'),
@@ -404,15 +401,14 @@ final class EditorCommands {
     return <Command>[
       for (final PartGroup group in parts.groups)
         for (final (int index, PartAdd add) in group.add.indexed)
-          if (_session.advanced || !add.advanced)
-            Command(
-              'add.${group.id}.$index',
-              addText(add.label.text),
-              CommandGroup.add,
-              () => _session.parts?.add(group, add),
-              icon: add.icon ?? ArcaneIcon.plus,
-              also: '${group.label.text} new',
-            ),
+          Command(
+            'add.${group.id}.$index',
+            addText(add.label.text),
+            CommandGroup.add,
+            () => _session.parts?.add(group, add),
+            icon: add.icon ?? ArcaneIcon.plus,
+            also: '${group.label.text} new',
+          ),
     ];
   }
 
@@ -467,16 +463,6 @@ final class EditorCommands {
             () => _session.setTheme(choice),
             icon: choice.icon,
             also: 'theme dark light',
-          ),
-      for (final EditorMode mode in EditorMode.values)
-        if (mode != _session.mode)
-          Command(
-            'view.mode.${mode.name}',
-            '${huiText('Mode')}: ${mode.label}',
-            CommandGroup.view,
-            () => _session.setMode(mode),
-            icon: ArcaneIcon.slidersHorizontal,
-            also: 'simple advanced',
           ),
       for (final HuiLocale locale in huiSupportedLocales)
         if (locale.code != _session.locale)
@@ -537,17 +523,16 @@ final class EditorCommands {
         icon: ArcaneIcon.mousePointer,
         also: 'offset origin',
       ),
-      if (_session.advanced)
-        Command(
-          'canvas.trueRender',
-          store.trueRender
-              ? huiText('Show authored positions')
-              : huiText('Show real in-game positions'),
-          CommandGroup.canvas,
-          () => store.trueRender = !store.trueRender,
-          icon: ArcaneIcon.maximize,
-          also: 'bias offset display entity',
-        ),
+      Command(
+        'canvas.trueRender',
+        store.trueRender
+            ? huiText('Show authored positions')
+            : huiText('Show real in-game positions'),
+        CommandGroup.canvas,
+        () => store.trueRender = !store.trueRender,
+        icon: ArcaneIcon.maximize,
+        also: 'bias offset display entity',
+      ),
     ];
   }
 

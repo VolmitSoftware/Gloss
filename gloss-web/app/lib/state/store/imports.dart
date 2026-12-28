@@ -9,17 +9,6 @@ extension StoreImports on EditorStore {
       _unreadText ??
       (_authored == null ? _docType.exportJson(this) : _snapshot());
 
-  /// Says where an import's documents landed: to [onImported] when the shell
-  /// listens, else [message] as a note.
-  void _imported(List<ArrivedDocument> documents, [String? message]) {
-    final EditorImportSink? sink = onImported;
-    if (sink != null) {
-      sink(documents, message);
-    } else if (message != null) {
-      onInfo?.call(message);
-    }
-  }
-
   /// The Gloss kind [decoded] looks like, or null when it is a menu or
   /// nothing recognizable. The kinds' shape checks are mutually exclusive
   /// (anchor / frames / title+lines under a versioned envelope), so registry
@@ -95,14 +84,9 @@ extension StoreImports on EditorStore {
       json: content,
     );
     if (created) {
-      _imported(
-        <ArrivedDocument>[
-          (id: workspace.activeId!, kind: DocumentTypes.menu.kind),
-        ],
-        huiText('Imported {id} as a new menu', <String, Object?>{
-          'id': runtimeId,
-        }),
-      );
+      _inform('Imported {id} as a new menu', <String, Object?>{
+        'id': runtimeId,
+      });
     }
     return created;
   }
@@ -138,13 +122,12 @@ extension StoreImports on EditorStore {
     if (existing != null) {
       if (!openDocument(existing.id)) return false;
       _replaceImportedGloss(parsed, content);
-      _imported(<ArrivedDocument>[(id: existing.id, kind: type.kind)]);
       return true;
     }
     final String runtimeId =
         type.fixedRuntimeId ?? _availableRuntimeId(type.kind, requestedId);
     flushAutosave();
-    final WorkspaceDoc created = workspace.create(
+    workspace.create(
       title: runtimeId,
       runtimeId: runtimeId,
       json: content,
@@ -152,13 +135,10 @@ extension StoreImports on EditorStore {
       presetContext: workspace.active?.presetContext,
     );
     _adoptActiveDocument();
-    _imported(
-      <ArrivedDocument>[(id: created.id, kind: type.kind)],
-      huiText('Imported {id} as a new {document}', <String, Object?>{
-        'id': runtimeId,
-        'document': type.noun,
-      }),
-    );
+    _inform('Imported {id} as a new {document}', <String, Object?>{
+      'id': runtimeId,
+      'document': type.noun,
+    });
     return true;
   }
 
@@ -199,7 +179,7 @@ extension StoreImports on EditorStore {
       requestedId,
     );
     flushAutosave();
-    final WorkspaceDoc created = workspace.create(
+    workspace.create(
       title: runtimeId,
       runtimeId: runtimeId,
       json: content,
@@ -207,14 +187,9 @@ extension StoreImports on EditorStore {
       presetContext: workspace.active?.presetContext,
     );
     _adoptActiveDocument();
-    _imported(
-      <ArrivedDocument>[
-        (id: created.id, kind: DocumentTypes.containerPreview.kind),
-      ],
-      huiText('Imported {id} as a new preview', <String, Object?>{
-        'id': runtimeId,
-      }),
-    );
+    _inform('Imported {id} as a new preview', <String, Object?>{
+      'id': runtimeId,
+    });
     return true;
   }
 

@@ -4,7 +4,6 @@ library;
 
 import 'package:gloss_editor/host/chat_filters.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/hud_mark.dart';
 import 'package:gloss_editor/stage/hud/hud_text.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -46,15 +45,9 @@ Map<String, Object?> _channel([
 Future<ScreenDriver> _open(
   Map<String, Object?> document, {
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
   ChatFilters filters = const NoChatFilters(),
-}) => openHud(
-  WorkspaceDocKind.channel,
-  document,
-  width: width,
-  mode: mode,
-  filters: filters,
-);
+}) =>
+    openHud(WorkspaceDocKind.channel, document, width: width, filters: filters);
 
 void main() {
   for (final double width in <double>[1440, 390]) {
@@ -316,8 +309,9 @@ void main() {
   group('the channel', () {
     test('asks for what its audience needs', () async {
       final ScreenDriver screen = await _open(
-        _channel(),
-        mode: EditorMode.simple,
+        _channel(<String, Object?>{
+          'channel': <String, Object?>{'name': 'global', 'scope': 'global'},
+        }),
       );
       expect(screen.control('Radius in blocks'), isNull);
       expect(screen.control('Audience permission'), isNull);
@@ -327,6 +321,8 @@ void main() {
       expect(screen.file('channel.radius'), 40);
       await screen.choose('Audience', 'permission');
       await screen.edit('Audience permission', 'chat.staff');
+      // What the file says stays in sight.
+      expect(screen.control('Radius in blocks'), isNotNull);
       await screen.edit('Aliases', 'g, all ,,');
       expect(screen.file('channel.aliases'), <Object?>['g', 'all']);
       expect(screen.file('channel.permission'), 'chat.staff');
@@ -340,22 +336,13 @@ void main() {
       expect(screen.page.outline, isNot(contains('Sound ')));
     });
 
-    test('shows its conditions and its filters only in Advanced', () async {
-      final ScreenDriver screen = await _open(
-        _channel(),
-        mode: EditorMode.simple,
-      );
-      const List<String> advanced = <String>[
+    test('shows its conditions and its filters', () async {
+      final ScreenDriver screen = await _open(_channel());
+      for (final String group in const <String>[
         'Visibility',
         'Message filters',
         'Filter policy',
-      ];
-      for (final String group in advanced) {
-        expect(screen.group(group), isNull, reason: group);
-      }
-      screen.page.run(() => screen.session.setMode(EditorMode.advanced));
-      await screen.settle();
-      for (final String group in advanced) {
+      ]) {
         expect(screen.group(group), isNotNull, reason: group);
       }
       await screen.pressGroup('Filter policy');

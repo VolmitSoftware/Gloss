@@ -1,6 +1,5 @@
 import '../config/gloss_json_schema.dart';
 import '../logic/json_schema.dart';
-import '../session/editor_mode.dart';
 import '../session/editor_session.dart';
 import '../session/open_workspace.dart';
 import '../state/workspace.dart' show WorkspaceDocKind;
@@ -31,7 +30,6 @@ abstract interface class PropertyContext {
   /// The part itself, for what is remembered per part.
   PartRef get part;
   PropertyContext below(JsonPath path);
-  bool get advanced;
   bool get locked;
 }
 
@@ -102,7 +100,6 @@ final class PartContext implements PropertyContext {
     required this.session,
     required this.workspace,
     required this.kind,
-    required this.advanced,
     required this.locked,
     this.part = PartRef.document,
     this.root = JsonPath.document,
@@ -118,7 +115,6 @@ final class PartContext implements PropertyContext {
     session: session,
     workspace: workspace,
     kind: workspace.store.docType.kind,
-    advanced: session.mode == EditorMode.advanced,
     locked: workspace.locked,
   );
 
@@ -136,8 +132,6 @@ final class PartContext implements PropertyContext {
   final JsonPath partRoot;
   @override
   final JsonPath modelPath;
-  @override
-  final bool advanced;
   @override
   final bool locked;
 
@@ -158,7 +152,6 @@ final class PartContext implements PropertyContext {
     session: session,
     workspace: workspace,
     kind: kind ?? this.kind,
-    advanced: advanced,
     locked: locked,
     part: part ?? this.part,
     partRoot: part == null ? partRoot : root,

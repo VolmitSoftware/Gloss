@@ -4,7 +4,6 @@ library;
 
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/hud_text.dart';
 import 'package:gloss_editor/stage/hud/parts/tab_list.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -99,8 +98,7 @@ Map<String, Object?> _layoutBlock(
 Future<ScreenDriver> _open(
   Map<String, Object?> document, {
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
-}) => openHud(WorkspaceDocKind.tablist, document, width: width, mode: mode);
+}) => openHud(WorkspaceDocKind.tablist, document, width: width);
 
 const PartRef _headers = PartRef('headerFooter', LookSpec.defaultKey);
 const PartRef _names = PartRef('listNames', LookSpec.defaultKey);

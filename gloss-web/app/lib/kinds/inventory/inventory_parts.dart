@@ -373,7 +373,6 @@ final PageSpec _listPage = PageSpec(<GroupSpec>[
         null,
         unit: HuiDurationUnit.ticks,
         rule: NumberRule(min: 0, max: 1200, whole: true),
-        advanced: true,
         shownWhen: _isOn,
       ),
     ],

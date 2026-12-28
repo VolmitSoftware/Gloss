@@ -9,7 +9,6 @@ import 'package:gloss_editor/property/json_path.dart';
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
 import 'package:gloss_editor/session/document_view.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/hud_mark.dart';
 import 'package:gloss_editor/stage/hud/hud_pack.dart';
 import 'package:gloss_editor/stage/hud/hud_state.dart';
@@ -29,7 +28,6 @@ Future<ScreenDriver> openHud(
   WorkspaceDocKind kind,
   Map<String, Object?> document, {
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
   ChatFilters filters = const NoChatFilters(),
   HostImages images = const NoHostImages(),
   bool lessMotion = false,
@@ -67,7 +65,6 @@ Future<ScreenDriver> openHud(
     host: host,
     width: width,
     touch: width < 500,
-    mode: mode,
   );
   // The things on the screen have a place once the font is read.
   await screen.until(() => HudPack.of(host).font != null);

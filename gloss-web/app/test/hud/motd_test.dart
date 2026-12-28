@@ -12,7 +12,6 @@ import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
 import 'package:gloss_editor/session/document_view.dart';
 import 'package:gloss_editor/services/image_library.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/stage/hud/hud_mark.dart';
 import 'package:gloss_editor/stage/hud/hud_text.dart';
 import 'package:gloss_editor/stage/hud/parts/dialog.dart';
@@ -50,12 +49,10 @@ List<String> _answer(ScreenDriver screen) =>
 Future<ScreenDriver> _open(
   Map<String, Object?> document, {
   double width = 1440,
-  EditorMode mode = EditorMode.advanced,
 }) => openHud(
   WorkspaceDocKind.motd,
   document,
   width: width,
-  mode: mode,
   images: const _Pictures(),
 );
 
@@ -387,18 +384,6 @@ void main() {
       );
       await screen.edit('Client protocol number', 'new');
       screen.expectText('Enter a whole number');
-    });
-
-    test('is only there in Advanced', () async {
-      final ScreenDriver screen = await _open(document);
-      await screen.press('Sample');
-      await screen.press('Simulate request selection');
-      await screen.key('Escape');
-      screen.page.run(() => screen.session.setMode(EditorMode.simple));
-      await screen.settle();
-      await screen.press('Sample');
-      expect(screen.control('Simulate request selection'), isNull);
-      expect(screen.page.outline, contains('For the event'));
     });
   });
 

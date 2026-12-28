@@ -50,16 +50,12 @@ bool _offers(DocumentTypeAdapter type, NewDocumentStart start) =>
     };
 
 /// The kinds offered for [start], under their groups in display order.
-/// Simple ([advanced] false) leaves out the Advanced kinds; a group with
-/// nothing to offer is left out.
-List<NewDocumentGroup> newDocumentGroups(
-  NewDocumentStart start, {
-  required bool advanced,
-}) {
+/// A group with nothing to offer is left out.
+List<NewDocumentGroup> newDocumentGroups(NewDocumentStart start) {
   final List<NewDocumentGroup> groups = <NewDocumentGroup>[];
-  for (final KindGroup group in groupsFor(advanced: advanced)) {
+  for (final KindGroup group in KindGroup.values) {
     final List<DocumentTypeAdapter> types = <DocumentTypeAdapter>[
-      for (final KindInfo info in kindsIn(group, advanced: advanced))
+      for (final KindInfo info in kindsIn(group))
         if (_offers(DocumentTypeRegistry.of(info.kind), start))
           DocumentTypeRegistry.of(info.kind),
     ];

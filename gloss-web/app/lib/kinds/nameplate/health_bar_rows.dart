@@ -49,7 +49,6 @@ const GroupRow healthBarRow = GroupRow(
       fallback: 1,
     ),
   ],
-  advanced: true,
 );
 
 const NumberRule _share = NumberRule(min: 0, max: 1, step: .05, decimals: 2);

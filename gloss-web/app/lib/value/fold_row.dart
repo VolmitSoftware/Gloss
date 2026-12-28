@@ -14,8 +14,7 @@ import 'inner_rows.dart';
 /// A value with many settings that few people change. It stays folded until
 /// somebody opens it, or until a problem or a search leads into it.
 final class FoldRow extends RowSpec {
-  FoldRow(this.row, {super.advanced, super.shownWhen})
-    : super(row.path, row.label);
+  FoldRow(this.row, {super.shownWhen}) : super(row.path, row.label);
 
   final RowSpec row;
 

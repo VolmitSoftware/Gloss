@@ -301,7 +301,6 @@ final PartGroup _sections = _list(
           JsonPath('overflowFormat'),
           Words('Overflow text'),
           tokens: <String, String>{'{count}': '12'},
-          shownWhen: _counts,
         ),
       ],
     ),
@@ -327,10 +326,6 @@ final PartGroup _sections = _list(
     );
   },
 );
-
-/// A text for the rest is kept while nothing counts them.
-bool _counts(PropertyContext section) =>
-    section.advanced || section.text(const JsonPath('overflow')) == 'count';
 
 final PartGroup _skins = _list(
   _skinMap,

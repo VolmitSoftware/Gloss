@@ -53,7 +53,6 @@ class _ServerSettingsState extends State<ServerSettings> {
     final ServerHub hub = session.servers;
     final EditorSyncController? sync = session.open?.sync;
     return Object.hash(
-      session.advanced,
       Object.hashAll(<Object?>[
         for (final ServerProfile server in hub.servers) ...<Object?>[
           server,
@@ -233,23 +232,21 @@ class _ServerGroup extends StatelessWidget {
                 '${kind.key} ${kind.value}',
             ]),
           ),
-        if (session.advanced) ...<Widget>[
-          if (status.online && status.path != null)
-            WorkProperty(
-              label: huiText('Path'),
-              control: StyledBox.text(pathLabel(status.path!)),
-            ),
-          copyRow(
-            huiText('Fingerprint'),
-            server.fingerprint,
-            tip: huiText('Must match what /gloss editor status prints.'),
+        if (status.online && status.path != null)
+          WorkProperty(
+            label: huiText('Path'),
+            control: StyledBox.text(pathLabel(status.path!)),
           ),
-          if (server.directUrl case final String direct)
-            copyRow(huiText('Direct'), direct),
-          if (server.relayUrl case final String relay)
-            copyRow(huiText('Relay'), relay),
-          if (token != null) copyRow(huiText('Token'), token.tokenId),
-        ],
+        copyRow(
+          huiText('Fingerprint'),
+          server.fingerprint,
+          tip: huiText('Must match what /gloss editor status prints.'),
+        ),
+        if (server.directUrl case final String direct)
+          copyRow(huiText('Direct'), direct),
+        if (server.relayUrl case final String relay)
+          copyRow(huiText('Relay'), relay),
+        if (token != null) copyRow(huiText('Token'), token.tokenId),
         StyledBox(
           styles: const <BoxStyle>[_end],
           children: <Widget>[_buttons(session, ended: ended)],

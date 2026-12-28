@@ -4,23 +4,17 @@ import 'package:block_stage/block_stage.dart';
 import 'package:gloss_editor/kinds/damage_indicators/damage_indicators_spec.dart';
 import 'package:gloss_editor/kinds/entity_overlays/target.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
 
 import '../support/screen_driver.dart';
 import 'world_reading.dart';
 
-Future<ScreenDriver> _open({
-  double width = 1440,
-  bool touch = false,
-  EditorMode? mode,
-}) async {
+Future<ScreenDriver> _open({double width = 1440, bool touch = false}) async {
   final ScreenDriver screen = await openKind(
     WorkspaceDocKind.damageIndicators,
     width: width,
     touch: touch,
-    mode: mode,
     // The tests move the clock themselves, from the first picture on.
     stands: true,
   );
@@ -260,13 +254,6 @@ void main() {
       screen.value('healing.variants[0].presentation.motion'),
       isNot((shared! as Map<String, Object?>)['motion']),
     );
-  });
-
-  test('rare limits are in Advanced', () async {
-    final ScreenDriver simple = await _open(mode: EditorMode.simple);
-    expect(simple.shows('Maximum per second'), isTrue);
-    expect(simple.shows('Maximum pending samples'), isFalse);
-    expect(simple.shows('Aggregation ticks'), isFalse);
   });
 
   test('a limit changes alone and stays within its bounds', () async {

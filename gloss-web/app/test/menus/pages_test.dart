@@ -1,7 +1,6 @@
 import 'package:arcane_ui/workbench.dart' show WorkText;
 import 'package:arcane_ui_test/arcane_ui_test.dart' show PageFind;
 import 'package:gloss_editor/logic/validation.dart' show HuiIssue;
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:test/test.dart';
 
 import '../support/screen_driver.dart';
@@ -18,14 +17,8 @@ void main() {
     'action': action,
   };
 
-  Future<ScreenDriver> contents({
-    Object? json,
-    EditorMode mode = EditorMode.advanced,
-  }) async {
-    final ScreenDriver screen = await openMenu(
-      json: json ?? threeButtons,
-      mode: mode,
-    );
+  Future<ScreenDriver> contents({Object? json}) async {
+    final ScreenDriver screen = await openMenu(json: json ?? threeButtons);
     await screen.press('Contents');
     return screen;
   }
@@ -254,22 +247,6 @@ void main() {
         'Uses live functions'.allMatches(screen.page.outline),
         hasLength(1),
       );
-    });
-
-    test('keeps what Simple does not show', () async {
-      final ScreenDriver screen = await contents(
-        json: menuOf(<Object?>[
-          <String, Object?>{
-            ...button('one', 0, 0),
-            'show': "viewer.name == 'Alex'",
-          },
-        ]),
-        mode: EditorMode.simple,
-      );
-      await screen.press('one');
-      expect(screen.control('Show condition'), isNull);
-      await screen.edit('Offset X', '1');
-      expect(screen.file('components[0].show'), "viewer.name == 'Alex'");
     });
   });
 

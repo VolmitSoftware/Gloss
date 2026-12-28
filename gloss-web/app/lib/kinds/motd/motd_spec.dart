@@ -40,7 +40,6 @@ final class MotdSpec extends KindSpec {
       const GroupSpec(
         id: 'rotation',
         label: Words('Rotation'),
-        advanced: true,
         rows: <RowSpec>[
           ChoiceRow(
             JsonPath('rotation.mode'),
@@ -130,7 +129,6 @@ final class MotdSpec extends KindSpec {
           Words('Entry icon set'),
           several: true,
           size: _iconSize,
-          advanced: true,
         ),
       ],
     ),
@@ -147,7 +145,6 @@ final class MotdSpec extends KindSpec {
         ChoiceRow(
           JsonPath('sampleMode'),
           Words('Sample mode'),
-          advanced: true,
           none: Words('Automatic'),
           options: <Choice>[
             ('inherit', Words('Real players')),
@@ -176,7 +173,6 @@ final class MotdSpec extends KindSpec {
         ChoiceRow(
           _onlineMode,
           Words('Online count mode'),
-          advanced: true,
           menu: true,
           options: _countModes,
         ),
@@ -184,13 +180,11 @@ final class MotdSpec extends KindSpec {
           _onlineValue,
           Words('Online count value'),
           rule: _anyWhole,
-          advanced: true,
           shownWhen: _hasOnlineValue,
         ),
         ChoiceRow(
           _maximumMode,
           Words('Maximum count mode'),
-          advanced: true,
           menu: true,
           options: _countModes,
         ),
@@ -198,14 +192,9 @@ final class MotdSpec extends KindSpec {
           _maximumValue,
           Words('Maximum count value'),
           rule: _anyWhole,
-          advanced: true,
           shownWhen: _hasMaximumValue,
         ),
-        SwitchRow(
-          JsonPath('counts.hide'),
-          Words('Hide player counts'),
-          advanced: true,
-        ),
+        SwitchRow(JsonPath('counts.hide'), Words('Hide player counts')),
         TextRow(
           JsonPath('version'),
           Words('Version label'),
@@ -217,7 +206,6 @@ final class MotdSpec extends KindSpec {
     GroupSpec(
       id: 'when',
       label: Words('When'),
-      advanced: true,
       rows: <RowSpec>[
         ConditionRow(JsonPath('show'), Words('Show condition')),
         NamesRow(

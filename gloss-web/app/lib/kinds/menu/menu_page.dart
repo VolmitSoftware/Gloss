@@ -81,7 +81,6 @@ const PageSpec menuPage = PageSpec(
     GroupSpec(
       id: 'variables',
       label: Words('Variables'),
-      advanced: true,
       count: JsonPath('vars'),
       rows: <RowSpec>[
         MapRows(

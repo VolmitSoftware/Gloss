@@ -4,7 +4,6 @@ library;
 
 import 'package:gloss_editor/dialogs/dialogs.dart';
 import 'package:gloss_editor/search/findings.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:test/test.dart';
@@ -64,17 +63,15 @@ void main() {
     });
   });
 
-  Future<ScreenDriver> open({EditorMode mode = EditorMode.advanced}) async =>
-      ScreenDriver.open(
-        host: await fixtureHost(
-          kinds: const <WorkspaceDocKind>[
-            WorkspaceDocKind.menu,
-            WorkspaceDocKind.hologram,
-            WorkspaceDocKind.scoreboard,
-          ],
-        ),
-        mode: mode,
-      );
+  Future<ScreenDriver> open() async => ScreenDriver.open(
+    host: await fixtureHost(
+      kinds: const <WorkspaceDocKind>[
+        WorkspaceDocKind.menu,
+        WorkspaceDocKind.hologram,
+        WorkspaceDocKind.scoreboard,
+      ],
+    ),
+  );
 
   Future<void> find(ScreenDriver screen, String words) async {
     await screen.key('k', mod: true);

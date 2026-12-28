@@ -34,12 +34,6 @@ class _HelpDialogState extends State<HelpDialog> {
     _HelpPage.start => <(String?, String)>[
       (null, huiText('Make a document with New document or the key N.')),
       (null, huiText('Drag on the stage, or type exact values in Properties.')),
-      (
-        null,
-        huiText(
-          'Simple mode hides expert kinds and fields. Advanced shows all.',
-        ),
-      ),
     ],
     _HelpPage.text => <(String?, String)>[
       ('&a &l &r', huiText('Legacy color and style codes')),

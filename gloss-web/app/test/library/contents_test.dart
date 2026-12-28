@@ -7,7 +7,6 @@ import 'package:gloss_editor/kinds/menu/menu_spec.dart';
 import 'package:gloss_editor/library/contents_lines.dart';
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/session/editor_ui.dart';
 import 'package:gloss_editor/state/editor_store.dart';
@@ -22,14 +21,12 @@ void main() {
   Future<ScreenDriver> open(
     WorkspaceDocKind kind, {
     double width = 1440,
-    EditorMode mode = EditorMode.advanced,
     bool touch = false,
   }) async {
     final MemoryHost host = await fixtureHost(kinds: <WorkspaceDocKind>[kind]);
     final ScreenDriver screen = await ScreenDriver.open(
       host: host,
       width: width,
-      mode: mode,
       touch: touch,
     );
     screen.page.run(
@@ -226,22 +223,6 @@ void main() {
     final String look = screen.session.ui.part.key;
     expect(look, isNotEmpty);
     screen.expectText('Sections, $look');
-  });
-
-  test('Simple tells what only Advanced lists', () async {
-    final ScreenDriver screen = await open(
-      WorkspaceDocKind.entityOverlays,
-      mode: EditorMode.simple,
-    );
-    final ContentsLine hidden = lines(screen).last;
-    if (hidden.type == ContentsLineKind.advanced) {
-      await screen.press(
-        hidden.count == 1
-            ? '1 part in Advanced'
-            : '${hidden.count} parts in Advanced',
-      );
-      expect(screen.session.advanced, isTrue);
-    }
   });
 
   test('a place outside its own list takes no part', () async {

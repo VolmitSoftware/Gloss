@@ -49,7 +49,6 @@ class StageView extends StatelessWidget {
         session.ui.part,
         session.sample.revision,
         session.catalogs,
-        session.advanced,
         open.locked,
         open.store.unread,
         open.store.unread == null ? null : open.store.view,

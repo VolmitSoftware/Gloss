@@ -80,14 +80,12 @@ PageSpec _elementPage(PropertyContext element) {
 final Map<CardElementType?, PageSpec> _pages = <CardElementType?, PageSpec>{};
 
 PageSpec _pageOf(CardElementType? type) {
-  ExpressionRow number(String key, Words label, {bool advanced = false}) =>
-      ExpressionRow(
-        JsonPath(key),
-        label,
-        help: 'preview.element.$key',
-        result: ExpressionKind.number,
-        advanced: advanced,
-      );
+  ExpressionRow number(String key, Words label) => ExpressionRow(
+    JsonPath(key),
+    label,
+    help: 'preview.element.$key',
+    result: ExpressionKind.number,
+  );
   CardColorRow color(String key, Words label) =>
       CardColorRow(JsonPath(key), label, help: 'preview.element.$key');
   return PageSpec(
@@ -112,7 +110,7 @@ PageSpec _pageOf(CardElementType? type) {
         rows: <RowSpec>[
           number('x', const Words('X')),
           number('y', const Words('Y')),
-          number('z', const Words('Z'), advanced: true),
+          number('z', const Words('Z')),
         ],
       ),
       if (type != null)
@@ -160,7 +158,6 @@ PageSpec _pageOf(CardElementType? type) {
             JsonPath('show'),
             Words('Show condition'),
             help: 'preview.element.show',
-            advanced: true,
           ),
         ],
       ),
@@ -274,7 +271,6 @@ final List<RowSpec> ownMatchRows = <RowSpec>[
     Words('Priority'),
     help: 'preview.match.priority',
     rule: NumberRule(min: -1000000, max: 1000000, whole: true, optional: true),
-    advanced: true,
   ),
 ];
 

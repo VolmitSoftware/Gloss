@@ -189,7 +189,7 @@ class _VersionsDialogState extends State<VersionsDialog> {
       title: huiText('Versions of {name}', <String, Object?>{
         'name': document.title,
       }),
-      width: 860,
+      width: 1040,
       actions: <Widget>[
         if (narrow && _showsText)
           Button.outline(
@@ -207,7 +207,7 @@ class _VersionsDialogState extends State<VersionsDialog> {
           ),
       ],
       child: DialogRoom(
-        height: 520,
+        height: 600,
         child: versions.isEmpty
             ? _empty(sync)
             : StyledBox(

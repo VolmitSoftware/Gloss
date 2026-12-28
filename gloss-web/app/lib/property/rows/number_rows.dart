@@ -169,7 +169,6 @@ final class NumberRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.rule = const NumberRule(),
@@ -248,7 +247,6 @@ final class SliderRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     required this.min,
@@ -335,7 +333,6 @@ final class TimeRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.unit = HuiDurationUnit.ticks,
@@ -433,7 +430,6 @@ final class VectorRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.rule = const NumberRule(step: .1),

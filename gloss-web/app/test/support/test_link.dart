@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:gloss_editor/mcp/surface.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/state/workspace.dart';
 import 'package:mcp_link/mcp_link.dart';
 import 'package:test/test.dart';
@@ -190,7 +189,6 @@ typedef TestDocuments = Map<String, (WorkspaceDocKind, Json)>;
 Future<ScreenDriver> screenWith(
   TestDocuments documents, {
   Access access = Access.read,
-  EditorMode mode = EditorMode.advanced,
 }) async {
   final MemoryHost host = MemoryHost();
   final Workspace workspace = await Workspace.open(
@@ -207,7 +205,7 @@ Future<ScreenDriver> screenWith(
   }
   await workspace.writesSettled;
   workspace.dispose();
-  final ScreenDriver screen = await ScreenDriver.open(host: host, mode: mode);
+  final ScreenDriver screen = await ScreenDriver.open(host: host);
   await screen.allow(access);
   return screen;
 }

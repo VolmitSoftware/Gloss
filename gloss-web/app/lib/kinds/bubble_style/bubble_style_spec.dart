@@ -157,14 +157,12 @@ final class BubbleStyleSpec extends KindSpec {
           Words('Spawn delay'),
           unit: HuiDurationUnit.milliseconds,
           rule: _ms,
-          shownWhen: _atSpawn,
         ),
         TimeRow(
           JsonPath('shimmer.flyAwayLeadMs'),
           Words('Fly-away lead'),
           unit: HuiDurationUnit.milliseconds,
           rule: _ms,
-          shownWhen: _atFlyAway,
         ),
       ],
     ),
@@ -189,7 +187,6 @@ final class BubbleStyleSpec extends KindSpec {
           JsonPath('priority'),
           Words('Priority'),
           rule: NumberRule(whole: true),
-          advanced: true,
           shownWhen: BlockRow.isThere,
         ),
       ],
@@ -210,14 +207,6 @@ final class BubbleStyleSpec extends KindSpec {
       ],
     ),
   ]);
-
-  static bool _atSpawn(PropertyContext context) =>
-      context.advanced ||
-      context.flag(const JsonPath('shimmer.spawn'), fallback: true);
-
-  static bool _atFlyAway(PropertyContext context) =>
-      context.advanced ||
-      context.flag(const JsonPath('shimmer.flyAway'), fallback: true);
 
   static void _originalShimmer(PropertyContext context) {
     final String? refused = context.document.write(

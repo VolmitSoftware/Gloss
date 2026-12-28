@@ -351,7 +351,7 @@ final class SurfaceSpec extends KindSpec {
           Words('Delay'),
           rule: NumberRule(min: 0, max: 72000, whole: true, optional: true),
         ),
-        ConditionRow(JsonPath('when'), Words('Condition'), advanced: true),
+        ConditionRow(JsonPath('when'), Words('Condition')),
       ],
     ),
   ]);

@@ -137,7 +137,6 @@ const PageSpec _page = PageSpec(<GroupSpec>[
 const GroupSpec motdLinkGroup = GroupSpec(
   id: 'serverLinks',
   label: Words('Server links'),
-  advanced: true,
   rows: <RowSpec>[
     _AloneRow(),
     SwitchRow(

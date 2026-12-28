@@ -44,16 +44,8 @@ List<RowSpec> dialogRows() => <RowSpec>[
   ),
   const SwitchRow(JsonPath('escape'), Words('Escape closes'), fallback: true),
   const ExitButtonRow(),
-  const ActionRows.inside(
-    JsonPath('onTimeout'),
-    Words('Timeout actions'),
-    advanced: true,
-  ),
-  const ActionRows.inside(
-    JsonPath('unsupported'),
-    Words('Unsupported client'),
-    advanced: true,
-  ),
+  const ActionRows.inside(JsonPath('onTimeout'), Words('Timeout actions')),
+  const ActionRows.inside(JsonPath('unsupported'), Words('Unsupported client')),
 ];
 
 const JsonPath _kind = JsonPath('kind');
@@ -197,7 +189,6 @@ final class ExitButtonRow extends RowSpec {
     : super(
         const JsonPath('exitButton'),
         const Words('Exit button'),
-        advanced: true,
         shownWhen: _shown,
       );
 

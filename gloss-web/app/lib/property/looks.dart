@@ -128,13 +128,12 @@ extension LookPages on LookSpec {
       label: const Words('When'),
       open: true,
       rows: <RowSpec>[
-        const NameRow.id(advanced: true),
+        const NameRow.id(),
         ConditionRow(JsonPath(condition), const Words('Condition')),
         NumberRow(
           _priority,
           const Words('Priority'),
           rule: const NumberRule(decimals: 0),
-          advanced: true,
           shownWhen: (PropertyContext look) => look.field(_priority) != null,
         ),
       ],

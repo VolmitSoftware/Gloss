@@ -19,7 +19,6 @@ final class RawRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
   });
@@ -62,7 +61,6 @@ final class FactRow extends RowSpec {
     this.copies = true,
     this.code = true,
     super.help,
-    super.advanced,
     super.shownWhen,
   }) : super(JsonPath.document, label);
 

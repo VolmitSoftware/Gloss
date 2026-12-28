@@ -56,7 +56,6 @@ final class IconRows extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.kinds = const <IconKind>{...IconKind.values},

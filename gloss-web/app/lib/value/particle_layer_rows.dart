@@ -176,7 +176,7 @@ const Set<String> _flat = <String>{'outline', 'filledPlane', 'cuboid'};
 /// The settings of a layer, the ones that most people change first.
 final List<RowSpec> particleLayerRows = <RowSpec>[
   const TextRow.id(),
-  const ConditionRow(JsonPath('show'), Words('Show condition'), advanced: true),
+  const ConditionRow(JsonPath('show'), Words('Show condition')),
   particleTargetRow(const <String>{}),
   const _SpanRow(),
   PickRow(
@@ -338,7 +338,7 @@ const List<RowSpec> _rare = <RowSpec>[
   ),
 ];
 
-/// Keys of a layer that have no control, for Advanced.
+/// Keys of a layer that have no control.
 List<RowSpec> otherParticleKeys(PropertyContext layer) => <RowSpec>[
   ...otherKeys(layer, <String>{
     ..._known.keys,

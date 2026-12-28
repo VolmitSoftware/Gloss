@@ -92,9 +92,8 @@ async function camera(page, where, wanted) {
   await returns(page, `${where}: Reset view after Zoom in`, start, still);
   await page.locator('#stage [role=application]').last().focus();
   await page.keyboard.down('d');
-  await page.waitForTimeout(400);
-  await page.keyboard.up('d');
   await repaints(page, `${where}: the keys move the camera`, start, turned);
+  await page.keyboard.up('d');
   await page.getByRole('button', {name: 'Reset view'}).click();
 }
 

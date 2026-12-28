@@ -6,8 +6,6 @@ import 'package:gloss_editor/property/json_path.dart';
 import 'package:gloss_editor/property/page_rows.dart';
 import 'package:gloss_editor/property/part_tree.dart';
 import 'package:gloss_editor/property/rows/number_rows.dart';
-import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -20,13 +18,9 @@ void main() {
   late ScreenDriver screen;
   late EditorStore store;
 
-  Future<void> show(
-    WorkspaceDocKind kind, {
-    EditorMode mode = EditorMode.advanced,
-  }) async {
+  Future<void> show(WorkspaceDocKind kind) async {
     screen = await ScreenDriver.open(
       host: await fixtureHost(kinds: <WorkspaceDocKind>[kind]),
-      mode: mode,
     );
     store = screen.session.open!.store;
   }
@@ -42,47 +36,6 @@ void main() {
   );
 
   group('the rows of a page', () {
-    test('Simple says how many settings Advanced has more', () async {
-      const PageSpec page = PageSpec(<GroupSpec>[
-        GroupSpec(
-          id: 'general',
-          label: Words('General'),
-          rows: <RowSpec>[
-            NumberRow(JsonPath('viewDistance'), Words('View range')),
-            NumberRow(JsonPath('yaw'), Words('Yaw'), advanced: true),
-          ],
-        ),
-        GroupSpec(
-          id: 'more',
-          label: Words('More'),
-          advanced: true,
-          rows: <RowSpec>[NumberRow(JsonPath('pitch'), Words('Pitch'))],
-        ),
-      ]);
-      PageRows read() {
-        final PartTree parts = screen.session.parts!;
-        return PageRows.read(
-          OpenPart(
-            ref: PartRef.document,
-            context: parts.whole.context,
-            page: page,
-          ),
-          parts,
-        );
-      }
-
-      await show(WorkspaceDocKind.hologram, mode: EditorMode.simple);
-      expect(read().all, 1);
-      expect(read().inAdvanced, 2);
-      screen.page.run(() => screen.session.setMode(EditorMode.advanced));
-      await screen.settle();
-      expect(read().inAdvanced, 0);
-      expect(
-        read().groups.take(2).map((PageGroup group) => group.spec.id),
-        <String>['general', 'more'],
-      );
-    });
-
     test('Set leaves only what the file says', () async {
       await show(WorkspaceDocKind.hologram);
       final PageRows set = rows(onlySet: true);

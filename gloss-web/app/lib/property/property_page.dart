@@ -19,10 +19,7 @@ import 'specs.dart';
 /// The settings of the open part of the open document, in the dock or in the
 /// middle.
 class PropertyPage extends StatelessWidget {
-  const PropertyPage({this.maxWidth, this.titled = false, super.key});
-
-  /// Keeps the settings together in a wide middle.
-  final double? maxWidth;
+  const PropertyPage({this.titled = false, super.key});
 
   /// Where nothing above says what this is, a page without a part menu has its
   /// name there.
@@ -40,7 +37,6 @@ class PropertyPage extends StatelessWidget {
         revision: open.store.documentRevision,
         groups: session.ui.groupRevision,
         reveal: session.ui.reveal?.number ?? 0,
-        advanced: session.advanced,
         locked: open.locked,
         catalogs: session.catalogs,
         images: open.images.revision,
@@ -66,7 +62,7 @@ class PropertyPage extends StatelessWidget {
         ],
         children: <Widget>[
           if (parts.groups.isNotEmpty || part.group != null)
-            _PartHeader(parts, part, maxWidth)
+            _PartHeader(parts, part)
           else if (titled)
             WorkBar.header(middle: DockTitle(huiText('Properties'))),
           if (seen.presets case final String failure) _Presets(failure),
@@ -76,9 +72,8 @@ class PropertyPage extends StatelessWidget {
             child: PropertyTable(
               part: part,
               parts: parts,
-              maxWidth: maxWidth,
               // Everything a row reads beside its value.
-              around: (seen.advanced, seen.locked, seen.catalogs, seen.images),
+              around: (seen.locked, seen.catalogs, seen.images),
               key: ValueKey<String>('${seen.document}/${seen.page}'),
             ),
           ),
@@ -95,7 +90,6 @@ typedef _Seen = ({
   int revision,
   int groups,
   int reveal,
-  bool advanced,
   bool locked,
   HuiCatalogs catalogs,
   int images,
@@ -107,11 +101,10 @@ typedef _Seen = ({
 /// The name of the part as a menu of all of them, and what can be done with
 /// it.
 class _PartHeader extends StatelessWidget {
-  const _PartHeader(this.parts, this.part, this.maxWidth);
+  const _PartHeader(this.parts, this.part);
 
   final PartTree parts;
   final OpenPart part;
-  final double? maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -123,20 +116,14 @@ class _PartHeader extends StatelessWidget {
     return WorkBar.header(
       label: huiText('Part'),
       middle: StyledBox(
-        styles: <BoxStyle>[
-          const BoxStyle(
+        styles: const <BoxStyle>[
+          BoxStyle(
             display: BoxDisplay.flex,
             align: BoxAlign.center,
             columnGap: Length.px(4),
             grow: 1,
             minWidth: Length.zero,
           ),
-          // The edges of the settings below, less the room inside the bar.
-          if (maxWidth case final double width)
-            BoxStyle(
-              maxWidth: Length.px(width - 16),
-              margin: const Insets.symmetric(horizontal: Length.auto),
-            ),
         ],
         children: <Widget>[
           ArcaneDropdownMenu(

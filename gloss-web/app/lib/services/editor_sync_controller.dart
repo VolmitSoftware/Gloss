@@ -19,7 +19,6 @@ import 'dart:typed_data';
 
 import '../doctype/doctype.dart';
 import '../l10n/hui_localizations.dart';
-import '../logic/advanced_notice.dart' show ArrivedDocument;
 import '../logic/sync_history.dart';
 import '../logic/sync_problems.dart';
 import '../state/editor_store.dart';
@@ -59,10 +58,6 @@ typedef SyncConfirm = Future<bool> Function({
 /// [review] says that the answer leaves something to look at in Changes.
 typedef SyncToast = void Function(String message, {bool error, bool review});
 
-/// New documents the server wrote into the workspace: its listing after
-/// pairing, or a document made on the server.
-typedef SyncArrivals = void Function(List<ArrivedDocument> documents);
-
 Future<bool> _refuse({
   required String title,
   required String confirmLabel,
@@ -71,8 +66,6 @@ Future<bool> _refuse({
 }) async => false;
 
 void _silent(String message, {bool error = false, bool review = false}) {}
-
-void _unheard(List<ArrivedDocument> documents) {}
 
 /// Tells listeners that the background fill's count moved.
 final class SyncProgressNotifier extends ChangeNotifier {
@@ -91,7 +84,6 @@ class EditorSyncController extends ChangeNotifier {
     required this.bindings,
     this.confirm = _refuse,
     this.toast = _silent,
-    this.onArrived = _unheard,
     this.origin,
     this.landEvery = const Duration(milliseconds: 250),
     DateTime Function()? clock,
@@ -122,7 +114,6 @@ class EditorSyncController extends ChangeNotifier {
   final EditorSyncBindingStore bindings;
   final SyncConfirm confirm;
   final SyncToast toast;
-  final SyncArrivals onArrived;
 
   /// This page's origin, for the `origin-not-allowed` sentence.
   final String? origin;

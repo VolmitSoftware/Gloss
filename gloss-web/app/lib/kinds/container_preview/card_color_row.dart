@@ -16,13 +16,7 @@ import '../../value/expression_words.dart';
 
 /// A colour of a card: a constant out of the picker, or a calculation.
 final class CardColorRow extends RowSpec {
-  const CardColorRow(
-    super.path,
-    super.label, {
-    super.help,
-    super.advanced,
-    super.shownWhen,
-  });
+  const CardColorRow(super.path, super.label, {super.help, super.shownWhen});
 
   @override
   Widget build(PropertyContext context) => PropertyRow(

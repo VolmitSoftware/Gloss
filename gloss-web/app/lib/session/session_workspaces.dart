@@ -8,7 +8,6 @@ extension EditorWorkspaces on EditorSession {
   EditorSession beside(OpenWorkspace workspace) {
     final EditorSession copy = EditorSession(host, clock: () => 0)
       .._catalogs = _catalogs
-      .._mode = EditorMode.advanced
       .._open = workspace
       .._place = Place.editor;
     copy.playback.stands = true;
@@ -115,8 +114,6 @@ extension EditorWorkspaces on EditorSession {
       bindings: EditorSyncBindingStore.kept(host.storage),
       confirm: _askDeletes,
       toast: _toastFromSync,
-      onArrived: (List<ArrivedDocument> documents) =>
-          announce(Arrival.server, documents),
       origin: host.page.origin,
     );
     await _adopt(
@@ -208,18 +205,13 @@ extension EditorWorkspaces on EditorSession {
       workspace.workspace.pauseWrites();
     }
     _open = workspace;
-    workspace.lists = (WorkspaceDoc document) =>
-        listedInMode(document, advanced: advanced);
     ui.workspaceChanged();
     workspace.workspace.addListener(_workspaceChanged);
     workspace.store.addListener(_selectionMoved);
     workspace.store
       ..onError = messages.problem
-      ..onInfo = messages.note
-      ..onImported = (List<ArrivedDocument> documents, String? message) =>
-          announce(Arrival.imported, documents, message);
+      ..onInfo = messages.note;
     _openDocument(workspace, documentId, world: world);
-    _leaveHiddenDocument();
     final Completer<void> answered = Completer<void>();
     void answer() {
       if (!answered.isCompleted) answered.complete();
@@ -269,7 +261,6 @@ extension EditorWorkspaces on EditorSession {
   void _workspaceChanged() {
     _followDocument();
     _namePage();
-    _leaveHiddenDocument();
   }
 
   OpenWorkspace? _locked(String name) {

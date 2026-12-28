@@ -250,7 +250,7 @@ async function servers() {
     const label = wanted => settles(page, at, async () => server.json('marker', 'diner').label, now => now === wanted, now => `the server has "${now}" instead of "${wanted}"`);
     let page;
     await visit(`server ${at}`, {
-      hosted: true, at: '/#/pair', ...size, api: server.api, socket: server.socket, storage: {'gloss.mode': 'advanced'},
+      hosted: true, at: '/#/pair', ...size, api: server.api, socket: server.socket,
       // The browser itself says that a server does not answer.
       expected: /GPU stall|Failed to load resource|WebSocket/,
     }, async one => {

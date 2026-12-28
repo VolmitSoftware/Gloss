@@ -201,7 +201,7 @@ void main() {
     final ScreenDriver screen = await ScreenDriver.open();
     await screen.press(_mark);
     await screen.press('Download gloss-mcp.mjs');
+    await screen.until(() => screen.shows('Could not download gloss-mcp.mjs'));
     expect(screen.page.desk.saved, isEmpty);
-    expect(screen.shows('Could not download gloss-mcp.mjs'), isTrue);
   });
 }

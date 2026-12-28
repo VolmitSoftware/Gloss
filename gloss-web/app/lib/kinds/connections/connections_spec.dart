@@ -199,7 +199,6 @@ const PageSpec _look = PageSpec(<GroupSpec>[
         JsonPath('priority'),
         Words('Priority'),
         rule: NumberRule(whole: true),
-        advanced: true,
       ),
     ],
   ),

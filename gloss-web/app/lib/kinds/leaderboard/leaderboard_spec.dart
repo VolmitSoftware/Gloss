@@ -183,7 +183,6 @@ const PageSpec _page = PageSpec(<GroupSpec>[
         JsonPath('sample.playersPerTick'),
         Words('Players per tick'),
         rule: NumberRule(min: 1, max: 64, whole: true),
-        advanced: true,
       ),
     ],
   ),

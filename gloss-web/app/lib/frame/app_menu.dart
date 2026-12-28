@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:arcane_ui/arcane_ui.dart';
 
 import '../l10n/hui_localizations.dart';
-import '../session/editor_mode.dart';
 import '../session/editor_scope.dart';
 import '../session/editor_session.dart';
 import '../session/open_workspace.dart';
@@ -22,12 +21,8 @@ class AppMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EditorSession session = EditorScope.of(context);
-    Object looks() => (
-      session.mode,
-      session.themeChoice,
-      session.localeLoading,
-      session.place,
-    );
+    Object looks() =>
+        (session.themeChoice, session.localeLoading, session.place);
     if (!narrow) {
       return Watch<Object>(
         on: <Listenable>[session],
@@ -78,15 +73,6 @@ List<ArcaneMenuItem> appMenuItems(
   BuildContext context,
   EditorSession session,
 ) => <ArcaneMenuItem>[
-  MenuItemLabel(label: huiText('Mode')),
-  for (final EditorMode mode in EditorMode.values)
-    MenuItemRadio(
-      group: 'mode',
-      value: mode.name,
-      label: mode.label,
-      selected: mode == session.mode,
-      onChanged: (String _) => session.setMode(mode),
-    ),
   MenuItemLabel(label: huiText('Appearance')),
   for (final ThemeChoice choice in ThemeChoice.values)
     MenuItemRadio(

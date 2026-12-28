@@ -23,7 +23,6 @@ const List<RowSpec> scoreboardLineRows = <RowSpec>[
     JsonPath('id'),
     Words('Row ID'),
     code: true,
-    advanced: true,
     shownWhen: _isText,
     onWrite: _writeId,
   ),
@@ -31,14 +30,12 @@ const List<RowSpec> scoreboardLineRows = <RowSpec>[
     JsonPath('value'),
     Words('Value'),
     preview: true,
-    advanced: true,
     shownWhen: _isText,
     onWrite: _writeValue,
   ),
   ChoiceRow(
     JsonPath('format'),
     Words('Score format'),
-    advanced: true,
     menu: true,
     none: Words('Automatic'),
     options: scoreFormats,
@@ -49,7 +46,6 @@ const List<RowSpec> scoreboardLineRows = <RowSpec>[
     _show,
     // The page around the line has a show condition too.
     Words('Line visibility'),
-    advanced: true,
     onWrite: _writeShow,
   ),
 ];
@@ -118,7 +114,7 @@ List<String> sectionsAround(PropertyContext line) {
 /// Whether a line is a text or stands for a section. A section brings its own
 /// texts, so the line then has nothing but its condition.
 final class _RowType extends RowSpec {
-  const _RowType() : super(_section, const Words('Row type'), advanced: true);
+  const _RowType() : super(_section, const Words('Row type'));
 
   @override
   Object? watch(PropertyContext context) =>

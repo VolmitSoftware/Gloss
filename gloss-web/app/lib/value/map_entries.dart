@@ -297,7 +297,6 @@ class _MapEntriesState extends State<MapEntries> {
         jsonEncode(entry.value),
         renames,
         _part.locked,
-        _part.advanced,
         asked ? lit.number : 0,
         <String>[
           for (final PlacedIssue issue

@@ -28,7 +28,7 @@ final class HologramSpec extends KindSpec {
       Words('Scale'),
       rule: NumberRule(min: .01, max: 64, step: .1, optional: true),
     ),
-    ConditionRow(JsonPath('show'), Words('Show condition'), advanced: true),
+    ConditionRow(JsonPath('show'), Words('Show condition')),
   ];
 
   static const GroupSpec _text = GroupSpec(
@@ -122,7 +122,6 @@ final class HologramSpec extends KindSpec {
     const GroupSpec(
       id: 'actions',
       label: Words('Actions'),
-      advanced: true,
       count: JsonPath('actions'),
       rows: <RowSpec>[
         ActionRows(
@@ -135,7 +134,6 @@ final class HologramSpec extends KindSpec {
     const GroupSpec(
       id: 'hitbox',
       label: Words('Hitbox'),
-      advanced: true,
       rows: <RowSpec>[
         NumberRow(
           JsonPath('hitbox.width'),
@@ -155,7 +153,6 @@ final class HologramSpec extends KindSpec {
     const GroupSpec(
       id: 'refresh',
       label: Words('Display refresh'),
-      advanced: true,
       rows: <RowSpec>[
         TimeRow(
           JsonPath('refreshTicks'),
@@ -184,7 +181,6 @@ final class HologramSpec extends KindSpec {
       id: 'pages',
       label: const Words('Pages'),
       list: _pages,
-      advanced: true,
       page: (PropertyContext _) => _pagePage,
       line: (PropertyContext part) => PartLine(
         partName(part),

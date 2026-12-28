@@ -6,7 +6,6 @@ import 'dart:convert';
 
 import 'package:arcane_ui/arcane_ui.dart' show PageFile;
 import 'package:gloss_editor/dialogs/dialogs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/state/editor_store.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -30,14 +29,12 @@ Future<ScreenDriver> _local({
   List<WorkspaceDocKind> kinds = const <WorkspaceDocKind>[
     WorkspaceDocKind.menu,
   ],
-  EditorMode mode = EditorMode.advanced,
   double width = 1440,
 }) async => ScreenDriver.open(
   host: await fixtureHost(
     kinds: kinds,
     host: MemoryHost(images: const PngImages()),
   ),
-  mode: mode,
   width: width,
 );
 
@@ -202,21 +199,6 @@ void main() {
     expect(screen.page.widgets<ImportDialog>(), hasLength(1));
     await screen.press('Import 2 files');
     expect(screen.session.open!.workspace.docs, hasLength(3));
-  });
-
-  test('a document only Advanced lists says so in Simple', () async {
-    final ScreenDriver screen = await _local(mode: EditorMode.simple);
-    await _import(screen, <PageFile>[
-      _text('words.json', fixtureText(WorkspaceDocKind.strings)),
-    ]);
-    await screen.press('Import 1 file');
-    expect(screen.session.open!.workspace.docs, hasLength(2));
-    await screen.press('Switch to Advanced');
-    expect(screen.session.advanced, isTrue);
-    expect(
-      screen.session.open!.workspace.active!.kind,
-      WorkspaceDocKind.strings,
-    );
   });
 
   group('a whole workspace', () {

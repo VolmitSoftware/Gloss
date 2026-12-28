@@ -8,7 +8,7 @@ import '../../property/specs.dart';
 /// ```dart
 /// parts => <PartGroup>[otherLooks(looks), ...]
 /// ```
-PartGroup otherLooks(LookSpec looks, {bool advanced = false}) {
+PartGroup otherLooks(LookSpec looks) {
   final PartGroup all = lookGroup(looks);
   return PartGroup(
     id: all.id,
@@ -18,7 +18,6 @@ PartGroup otherLooks(LookSpec looks, {bool advanced = false}) {
     line: all.line,
     add: all.add,
     below: all.below,
-    advanced: advanced,
   );
 }
 

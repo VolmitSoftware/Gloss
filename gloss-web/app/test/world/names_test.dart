@@ -3,7 +3,6 @@ import 'package:gloss_editor/kinds/nameplate/nameplate_spec.dart';
 import 'package:gloss_editor/kinds/nameplate/shown_name.dart';
 import 'package:gloss_editor/kinds/nametag/nametag_spec.dart';
 import 'package:gloss_editor/property/specs.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/document_view.dart';
 import 'package:gloss_editor/stage/sample.dart';
 import 'package:gloss_editor/state/workspace.dart';
@@ -12,16 +11,8 @@ import 'package:test/test.dart';
 import '../support/screen_driver.dart';
 import 'world_reading.dart';
 
-Future<ScreenDriver> _plate({
-  double width = 1440,
-  bool touch = false,
-  EditorMode? mode,
-}) => openKind(
-  WorkspaceDocKind.nameplate,
-  width: width,
-  touch: touch,
-  mode: mode,
-);
+Future<ScreenDriver> _plate({double width = 1440, bool touch = false}) =>
+    openKind(WorkspaceDocKind.nameplate, width: width, touch: touch);
 
 Future<ScreenDriver> _tag({double width = 1440, bool touch = false}) =>
     openKind(WorkspaceDocKind.nametag, width: width, touch: touch);
@@ -216,19 +207,6 @@ void main() {
       await screen.undo();
       expect(screen.value('presentation.relations'), hasLength(1));
       screen.page.mustBeSound();
-    });
-
-    test('Simple leaves out Display style and the health bar signs', () async {
-      final ScreenDriver screen = await _plate(mode: EditorMode.simple);
-      await screen.openPart(const PartRef('looks', LookSpec.defaultKey));
-      expect(screen.shows('Health segments'), isTrue);
-      for (final String hidden in const <String>[
-        'Display style',
-        'Box decoration',
-        'Health bar',
-      ]) {
-        expect(screen.shows(hidden), isFalse, reason: hidden);
-      }
     });
 
     test('on a phone', () async {

@@ -42,15 +42,14 @@ final class PageGroup {
   bool get hasProblem => rows.any((PageRow row) => row.issues.isNotEmpty);
 }
 
-/// What Properties shows of a part: the settings of the mode and the filter,
-/// and which problem stands under which of them.
+/// What Properties shows of a part: the settings that the filter leaves, and
+/// which problem stands under which of them.
 final class PageRows {
   const PageRows._({
     required this.groups,
     required this.loose,
     required this.all,
     required this.set,
-    required this.inAdvanced,
   });
 
   final List<PageGroup> groups;
@@ -58,11 +57,8 @@ final class PageRows {
   /// Problems of the part that no setting shows.
   final List<HuiIssue> loose;
 
-  /// The settings of this mode, and how many of them are written in the file.
+  /// All settings, and how many of them are written in the file.
   final int all, set;
-
-  /// How many settings only Advanced shows.
-  final int inAdvanced;
 
   static PageRows read(
     OpenPart part,
@@ -88,12 +84,11 @@ final class PageRows {
     final List<GroupSpec> specs = <GroupSpec>[
       for (final GroupSpec group in part.page.groups)
         if (group.shownWhen?.call(groupContext(part, group)) ?? true) group,
-      if (context.advanced && (part.ref.isDocument || part.isEntry))
-        ?_others(part, tree, elsewhere),
+      if (part.ref.isDocument || part.isEntry) ?_others(part, tree, elsewhere),
     ];
     final Map<RowSpec, List<PlacedIssue>> placed = _place(part, specs, issues);
     final String wanted = query.trim().toLowerCase();
-    int all = 0, set = 0, inAdvanced = 0;
+    int all = 0, set = 0;
     final List<PageGroup> groups = <PageGroup>[];
     for (final GroupSpec group in specs) {
       final PartContext at = groupContext(part, group);
@@ -117,12 +112,6 @@ final class PageRows {
       for (final RowSpec row in group.rows) {
         if (!(row.shownWhen?.call(at) ?? true)) continue;
         final List<PlacedIssue> own = placed[row] ?? const <PlacedIssue>[];
-        if (!context.advanced &&
-            own.isEmpty &&
-            (group.advanced || row.advanced)) {
-          inAdvanced++;
-          continue;
-        }
         final bool isSet = row.paths.any(at.isWritten);
         all++;
         if (isSet) {
@@ -163,7 +152,6 @@ final class PageRows {
       ],
       all: all,
       set: set,
-      inAdvanced: inAdvanced,
     );
   }
 
@@ -190,9 +178,7 @@ final class PageRows {
   static ({GroupSpec group, String field})? nameOf(OpenPart part) {
     for (final GroupSpec group in part.page.groups) {
       final PartContext at = groupContext(part, group);
-      if (group.advanced && !at.advanced) continue;
       for (final RowSpec row in group.rows) {
-        if (row.advanced && !at.advanced) continue;
         final String? field = row.nameField(at);
         if (field != null) return (group: group, field: field);
       }
@@ -246,9 +232,7 @@ final class PageRows {
             : huiText(field.summary));
     if (body?.toLowerCase().contains(wanted) ?? false) return true;
     for (final (PropertyContext at, RowSpec inner) in row.inside(context)) {
-      if ((at.advanced || !inner.advanced) &&
-          (inner.shownWhen?.call(at) ?? true) &&
-          _fits(at, inner, wanted)) {
+      if ((inner.shownWhen?.call(at) ?? true) && _fits(at, inner, wanted)) {
         return true;
       }
     }
@@ -339,10 +323,8 @@ final class PageRows {
         : GroupSpec(
             id: 'other',
             label: const Words('Other keys'),
-            advanced: true,
             rows: <RowSpec>[
-              for (final JsonPath path in found)
-                RawRow(path, Words(path.text), advanced: true),
+              for (final JsonPath path in found) RawRow(path, Words(path.text)),
             ],
           );
   }

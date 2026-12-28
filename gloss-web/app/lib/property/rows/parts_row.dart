@@ -18,7 +18,6 @@ GroupSpec partsOnPage(PartGroup parts) => GroupSpec(
   id: 'parts-${parts.id}',
   label: parts.label,
   open: true,
-  advanced: parts.advanced,
   rows: <RowSpec>[PartsRow(parts)],
 );
 
@@ -50,7 +49,6 @@ final class PartsRow extends RowSpec {
     for (final OpenPart part in parts.entries(group)) {
       yield (part, 0);
       for (final PartGroup below in group.below) {
-        if (below.advanced && !context.advanced) continue;
         for (final OpenPart inner in parts.entries(below, within: part)) {
           yield (inner, 1);
         }
@@ -84,11 +82,10 @@ final class PartsRow extends RowSpec {
           styles: const <BoxStyle>[AddButton.place],
           children: <Widget>[
             for (final PartAdd add in group.add)
-              if (context.advanced || !add.advanced)
-                AddButton(
-                  addText(add.label.text),
-                  () => context.session.parts!.add(group, add),
-                ),
+              AddButton(
+                addText(add.label.text),
+                () => context.session.parts!.add(group, add),
+              ),
           ],
         ),
     ],

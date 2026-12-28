@@ -4,7 +4,6 @@ import 'package:arcane_ui/workbench.dart' show WorkAction, WorkTone;
 
 import '../code/code_actions.dart';
 import '../dialogs/dialogs.dart' show SettingsPage;
-import '../frame/empty_editor.dart';
 import '../frame/places.dart';
 import '../l10n/hui_localizations.dart';
 import '../services/editor_sync.dart';
@@ -242,11 +241,6 @@ class Attention extends ChangeNotifier {
   WorkAction _exportAll() =>
       WorkAction(huiText('Export'), () => _session.dialogs.export(whole: true));
 
-  bool get _pointsToAdvanced => switch (_session.open) {
-    final OpenWorkspace open => EmptyEditor.pointsToAdvanced(_session, open),
-    null => false,
-  };
-
   // What is true on every place.
   List<Matter> _pageMatters() => <Matter>[
     if (_session.linkProblem case final String text)
@@ -255,20 +249,6 @@ class Attention extends ChangeNotifier {
         rank: MatterRank.note,
         text: text,
         dismiss: _session.dismissLinkProblem,
-      ),
-    // The empty middle says it when nothing else can be open.
-    if (_session.arrival case final arrival? when !_pointsToAdvanced)
-      Matter(
-        id: 'arrival',
-        rank: MatterRank.note,
-        text: arrival.message,
-        actions: <WorkAction>[
-          WorkAction(
-            huiText('Switch to Advanced'),
-            () => _session.showInAdvanced(arrival.landing),
-          ),
-        ],
-        dismiss: _session.dismissArrival,
       ),
   ];
 

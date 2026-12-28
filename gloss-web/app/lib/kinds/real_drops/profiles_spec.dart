@@ -83,7 +83,6 @@ abstract final class Profiles {
           JsonPath('priority'),
           Words('Priority'),
           rule: NumberRule(min: -10000, max: 10000, whole: true),
-          advanced: true,
         ),
       ],
     ),

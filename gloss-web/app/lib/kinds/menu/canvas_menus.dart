@@ -234,7 +234,7 @@ List<ArcaneMenuItem> canvasViewItems(
     (double size) => store.gridSize = size,
     rule: const NumberRule(min: 0.01, max: 1, decimals: 2, step: 0.01),
   ),
-  if (session.advanced) uiScaleMenu(session, store),
+  uiScaleMenu(session, store),
 ];
 
 /// The scale of the preview, for the canvas and for Play.

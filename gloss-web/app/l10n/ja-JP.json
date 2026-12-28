@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "軸ごとの表示変位を追加します。",
     "Additive per-axis display rotation.": "軸ごとの追加的な表示回転。",
     "Address": "アドレス",
-    "Advanced": "上級",
     "Advanced modifiers": "高度な修飾子",
     "Advancements": "進捗",
     "Adventure": "アドベンチャー",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "高さ、X と同じ uiScale 乗算、および同じクリック プレーン リンクに加えて、追加の結果が 1 つあります。 複数行のテキストと画像アイコンをレイアウトするために使用される行の高さを調整します。 したがって、これを変更すると、グリフを伸ばすだけでなく、行の間隔が変更され、アイコンの垂直アンカーが移動します。",
     "Help": "ヘルプ",
     "Help and settings": "ヘルプと設定",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "ヘルプ、ショートカット、このツアー、設定。シンプルモードは上級者向け項目を隠し、詳細モードではすべて表示します。",
+    "Help, shortcuts, this tour and settings.": "ヘルプ、ショートカット、このツアー、設定。",
     "Hidden": "隠された",
     "Hidden beyond {blocks} blocks": "{blocks} ブロックより遠いと非表示",
     "Hidden by \"{setting}\".": "「{setting}」により非表示です。",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "符号付き 32 ビット整数。固定値は負の値にできません。",
     "Signs and colors of the health bar.": "体力バーの記号と色。",
     "Signs in the health bar, 1 through 40.": "体力バーの記号の数。1 から 40。",
-    "Simple": "シンプル",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "シンプルモードでは上級者向けの種類と項目が非表示になります。詳細ではすべて表示されます。",
     "Simulate request selection": "要求による選択をシミュレート",
     "Simulated server state": "シミュレーションのサーバー状態",
     "Simulation": "シミュレーション",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "この項目だけ画像を差し替えるので、ランダムな選択でテキストと一緒にアイコンも変わります。空欄にすると文書のアイコンに戻ります。PNG と 64x64 の同じ規則が当てはまります。",
     "Sweep duration": "スイープ期間",
     "Switch": "場合分け",
-    "Switch to Advanced": "詳細モードに切り替え",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "両方の角度を使用するには FIXED に切り替え、ピッチを維持するには VERTICAL に切り替えます。 または、ヨーを維持するには HORIZONTAL。",
     "Switched off": "オフ",
     "Sync": "同期",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} はサーバーでも変更されました。",
     "{name} changed while its text was not applied.": "{name} は、テキストが未適用の間に変更されました。",
     "{name} expects exactly one argument, got {count}": "{name}は正確に1つの引数を期待していますが、{count}が取得されました。",
-    "{name} is in Advanced.": "{name}は詳細モードにあります。",
     "{name} is not published while previewing this category; it reads as unresolved there.": "このカテゴリのプレビュー中は {name} は公開されません。 そこには未解決と表示されます。",
     "{name} is taken.": "{name} は使用されています。",
     "{name} is the server copy now": "{name} はサーバーのコピーになりました",
@@ -4616,17 +4611,11 @@
     "canvas.clickable_overlaps": {
       "other": "{count} クリック可能な重複"
     },
-    "contents.in_advanced": {
-      "other": "詳細に部品 {count} 件"
-    },
     "custom_items.storage_failure": {
       "other": "{count}アイテムをロードしましたが、このブラウザは保存を拒否したため、再ロード後に消えます。"
     },
     "duration.tick_count": {
       "other": "{count} ティック"
-    },
-    "empty.advanced": {
-      "other": "{count} 件のドキュメントが詳細モードにあります。"
     },
     "export.errors": {
       "other": "Gloss がこのファイルを読み込まない可能性があります: エラー {count} 件。"
@@ -4697,26 +4686,11 @@
     "library.folder_deleted": {
       "other": "フォルダー {folder} を削除し、{count} 件のドキュメントを上の階層に移動しました"
     },
-    "library.in_advanced": {
-      "other": "詳細に {count} 件"
-    },
     "library.moved": {
       "other": "{count} 件を {folder} に移動しました"
     },
-    "mode.imported_in_advanced": {
-      "other": "インポートした{count}件のドキュメントは詳細モードにあります。"
-    },
-    "mode.imported_some_in_advanced": {
-      "other": "インポートした{total}件のうち{count}件のドキュメントは詳細モードにあります。"
-    },
-    "mode.new_in_advanced": {
-      "other": "新しい{count}件のドキュメントは詳細モードにあります。"
-    },
     "motd.readout.excess-lines": {
       "other": "エントリーには{count}ラインがあります。 Gloss 過去の{maximum}を拒否"
-    },
-    "new_document.in_advanced": {
-      "other": "詳細に {count} 種類"
     },
     "play.log.dropped": {
       "other": "古い項目 {count} 件は残っていません"
@@ -4738,9 +4712,6 @@
     },
     "program.changed": {
       "other": "プログラムが {count} 件のドキュメントを変更しました"
-    },
-    "properties.in_advanced": {
-      "other": "詳細モードに {count} 件の設定"
     },
     "rename.flow_maps": {
       "other": "フローマップ {count} 件"

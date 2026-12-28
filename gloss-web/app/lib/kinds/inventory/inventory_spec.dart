@@ -61,7 +61,6 @@ final class InventorySpec extends KindSpec {
     GroupSpec(
       id: 'refresh',
       label: Words('Refresh'),
-      advanced: true,
       rows: <RowSpec>[
         ChoiceRow(
           JsonPath('refresh.mode'),

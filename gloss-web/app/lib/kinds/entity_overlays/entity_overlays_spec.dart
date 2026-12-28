@@ -153,7 +153,6 @@ final class EntityOverlaysSpec extends KindSpec {
           JsonPath('show'),
           Words('Pane visibility'),
           scope: entityOverlayVariables,
-          advanced: true,
         ),
         SwitchRow(
           JsonPath('includePlayers'),
@@ -182,7 +181,6 @@ final class EntityOverlaysSpec extends KindSpec {
     const GroupSpec(
       id: 'limits',
       label: Words('Limits'),
-      advanced: true,
       rows: <RowSpec>[
         TimeRow(
           JsonPath('updateIntervalTicks'),
@@ -214,7 +212,7 @@ final class EntityOverlaysSpec extends KindSpec {
   List<PartGroup> get parts => _parts;
   static final List<PartGroup> _parts = <PartGroup>[
     OverlayLines.parts,
-    otherLooks(_looks, advanced: true),
+    otherLooks(_looks),
   ];
 
   @override

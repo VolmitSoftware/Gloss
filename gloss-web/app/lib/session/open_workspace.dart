@@ -82,18 +82,11 @@ final class OpenWorkspace {
     _document = next;
   }
 
-  /// Whether the mode of the editor lists a document. Only those can be gone
-  /// back to.
-  bool Function(WorkspaceDoc document) lists = _all;
-  static bool _all(WorkspaceDoc document) => true;
-
   /// The document that was open before this one and still exists.
   WorkspaceDoc? get previous {
     for (final String id in _trail.reversed) {
       final WorkspaceDoc? document = workspace.byId(id);
-      if (document != null && id != workspace.activeId && lists(document)) {
-        return document;
-      }
+      if (document != null && id != workspace.activeId) return document;
     }
     return null;
   }

@@ -33,8 +33,12 @@ String _showing(String path) => jsonEncode(<String, Object?>{
   ],
 });
 
-Future<ScreenDriver> _open({http.Client? web, double width = 1440}) async {
-  final MemoryHost host = MemoryHost(images: const PngImages(), web: web);
+Future<ScreenDriver> _open({
+  http.Client? web,
+  double width = 1440,
+  PngImages pictures = const PngImages(),
+}) async {
+  final MemoryHost host = MemoryHost(images: pictures, web: web);
   final Workspace workspace = await Workspace.open(
     repository: host.openWorkspaces(),
   );
@@ -100,6 +104,20 @@ void main() {
       ..expectText('Download all');
     await screen.type('Search images', 'zzz');
     screen.expectText('Nothing matches');
+  });
+
+  test('a message about many made smaller names two of them', () async {
+    final ScreenDriver screen = await _open(
+      pictures: const PngImages(size: 32),
+    );
+    await _images(screen);
+    await _upload(screen, <PageFile>[
+      for (final String name in <String>['a', 'b', 'c', 'd']) _png('$name.png'),
+    ]);
+    screen.expectText(
+      'Added 4 images. Resized "a.png" from 32x32 to 16x16 for Gloss. '
+      'Resized "b.png" from 32x32 to 16x16 for Gloss. +2',
+    );
   });
 
   test('another name reaches every document that shows it', () async {

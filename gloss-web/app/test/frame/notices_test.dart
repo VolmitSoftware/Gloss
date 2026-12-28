@@ -8,10 +8,8 @@ import 'dart:convert';
 import 'package:gloss_editor/attention/attention.dart';
 import 'package:gloss_editor/dialogs/dialogs.dart';
 import 'package:gloss_editor/library/changes_view.dart';
-import 'package:gloss_editor/logic/advanced_notice.dart';
 import 'package:gloss_editor/server/pair_page.dart';
 import 'package:gloss_editor/services/storage_service.dart';
-import 'package:gloss_editor/session/editor_mode.dart';
 import 'package:gloss_editor/session/editor_session.dart';
 import 'package:gloss_editor/session/editor_ui.dart';
 import 'package:gloss_editor/state/editor_store.dart';
@@ -30,10 +28,7 @@ void main() {
     for (final Matter matter in screen.session.attention.matters) matter.id,
   };
 
-  Future<ScreenDriver> local({
-    MemoryHost? host,
-    EditorMode mode = EditorMode.advanced,
-  }) async => ScreenDriver.open(
+  Future<ScreenDriver> local({MemoryHost? host}) async => ScreenDriver.open(
     host: await fixtureHost(
       host: host,
       kinds: const <WorkspaceDocKind>[
@@ -41,7 +36,6 @@ void main() {
         WorkspaceDocKind.scoreboard,
       ],
     ),
-    mode: mode,
   );
 
   group('in this browser', () {
@@ -202,23 +196,6 @@ void main() {
       );
       await after.press('Close');
       expect(ids(after), isEmpty);
-    });
-
-    test('a new document that only Advanced lists', () async {
-      final ScreenDriver screen = await local(mode: EditorMode.simple);
-      final WorkspaceDoc words = screen.session.open!.workspace.create(
-        title: 'words',
-        json: fixtureText(WorkspaceDocKind.strings),
-        kind: WorkspaceDocKind.strings,
-      );
-      screen.session.announce(Arrival.server, <ArrivedDocument>[
-        (id: words.id, kind: words.kind),
-      ]);
-      await screen.settle();
-      expect(ids(screen), <String>{'arrival'});
-      await screen.press('Switch to Advanced');
-      expect(screen.session.advanced, isTrue);
-      expect(ids(screen), isEmpty);
     });
   });
 

@@ -251,7 +251,6 @@
     "Additive per-axis display displacement.": "添加每轴显示位移。",
     "Additive per-axis display rotation.": "添加每轴显示旋转。",
     "Address": "地址",
-    "Advanced": "高级",
     "Advanced modifiers": "高级修改器",
     "Advancements": "进度",
     "Adventure": "冒险",
@@ -1472,7 +1471,7 @@
     "Height, the same uiScale multiplication and the same click-plane link as X, plus one extra consequence: it scales the line height used to lay multi-line text and image icons out, so changing it re-spaces the lines and shifts the icon's vertical anchor rather than only stretching glyphs.": "高度、与 X 相同的 uiScale 乘法和相同的点击平面链接，加上一个额外的结果： 它缩放用于放置多行文本和图像图标的行高， 因此，更改它会重新调整线条的间距并移动图标的垂直锚点，而不仅仅是拉伸字形。",
     "Help": "帮助",
     "Help and settings": "帮助与设置",
-    "Help, shortcuts, this tour and settings. Simple mode hides expert fields; Advanced shows them all.": "帮助、快捷键、本教程与设置。简单模式隐藏专家字段，高级模式全部显示。",
+    "Help, shortcuts, this tour and settings.": "帮助、快捷键、本教程与设置。",
     "Hidden": "隐藏",
     "Hidden beyond {blocks} blocks": "超过 {blocks} 个方块后隐藏",
     "Hidden by \"{setting}\".": "被“{setting}”隐藏。",
@@ -3069,8 +3068,6 @@
     "Signed 32-bit integer; fixed values must not be negative.": "有符号 32 位整数；固定值不能为负数。",
     "Signs and colors of the health bar.": "生命条的符号和颜色。",
     "Signs in the health bar, 1 through 40.": "生命条中的符号数，1 到 40。",
-    "Simple": "简洁",
-    "Simple mode hides expert kinds and fields. Advanced shows all.": "简洁模式会隐藏专家级类型和字段。高级模式显示全部。",
     "Simulate request selection": "模拟请求筛选",
     "Simulated server state": "模拟服务器状态",
     "Simulation": "模拟",
@@ -3238,7 +3235,6 @@
     "Swaps the picture for this entry alone, so the random pick changes the icon along with the text. Leave it blank to fall back to the document icon. The same PNG-and-64x64 rule applies.": "只替换这一条目的图片，于是随机抽取会连同文本一起换掉图标。留空则回退到文档图标。同样适用 PNG 与 64x64 的规则。",
     "Sweep duration": "扫描持续时间",
     "Switch": "按情况分支",
-    "Switch to Advanced": "切换到高级模式",
     "Switch to FIXED to use both angles, VERTICAL to keep the pitch, or HORIZONTAL to keep the yaw.": "切换到 FIXED 以使用两个角度，VERTICAL 以保持俯仰，或 HORIZONTAL 以保持偏航。",
     "Switched off": "已关闭",
     "Sync": "同步",
@@ -4520,7 +4516,6 @@
     "{name} changed on the server too.": "{name} 在服务器上也已更改。",
     "{name} changed while its text was not applied.": "{name} 在其文本未应用时已更改。",
     "{name} expects exactly one argument, got {count}": "{name} 期待一个确切的参数,得到 {count}",
-    "{name} is in Advanced.": "{name}在高级模式中。",
     "{name} is not published while previewing this category; it reads as unresolved there.": "预览此类别时，{name} 未发布； 它在那里读作尚未解决。",
     "{name} is taken.": "{name} 已被占用。",
     "{name} is the server copy now": "{name} 现在是服务器副本",
@@ -4616,17 +4611,11 @@
     "canvas.clickable_overlaps": {
       "other": "{count} 个可点击区域重叠"
     },
-    "contents.in_advanced": {
-      "other": "高级中有 {count} 个部分"
-    },
     "custom_items.storage_failure": {
       "other": "已加载 {count} 个物品，但浏览器拒绝保存，因此重新加载后这些物品将消失。"
     },
     "duration.tick_count": {
       "other": "{count} 个游戏刻"
-    },
-    "empty.advanced": {
-      "other": "{count} 个文档在高级模式中。"
     },
     "export.errors": {
       "other": "Gloss 可能拒绝加载此文件：{count} 个错误。"
@@ -4697,26 +4686,11 @@
     "library.folder_deleted": {
       "other": "已删除文件夹 {folder}，{count} 个文档已上移"
     },
-    "library.in_advanced": {
-      "other": "高级中有 {count} 个"
-    },
     "library.moved": {
       "other": "已将 {count} 项移动到 {folder}"
     },
-    "mode.imported_in_advanced": {
-      "other": "导入的 {count} 个文件在高级模式中。"
-    },
-    "mode.imported_some_in_advanced": {
-      "other": "导入的 {total} 个文件中有 {count} 个在高级模式中。"
-    },
-    "mode.new_in_advanced": {
-      "other": "{count} 个新文件在高级模式中。"
-    },
     "motd.readout.excess-lines": {
       "other": "条目有 {count} 行；超过 {maximum} 行时 Gloss 会拒绝"
-    },
-    "new_document.in_advanced": {
-      "other": "高级中有 {count} 种类型"
     },
     "play.log.dropped": {
       "other": "{count} 条较早的条目已移除"
@@ -4738,9 +4712,6 @@
     },
     "program.changed": {
       "other": "程序更改了 {count} 个文档"
-    },
-    "properties.in_advanced": {
-      "other": "高级模式中有 {count} 项设置"
     },
     "rename.flow_maps": {
       "other": "{count} 个流程图"

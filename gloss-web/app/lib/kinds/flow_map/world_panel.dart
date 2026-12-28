@@ -21,7 +21,6 @@ const PartGroup worldPanelGroup = PartGroup(
   list: panelRoot,
   fixed: true,
   ordered: false,
-  advanced: true,
   entries: _entries,
   line: _line,
   page: _page,

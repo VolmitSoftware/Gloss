@@ -54,7 +54,6 @@ final class WaypointSpec extends KindSpec {
     GroupSpec(
       id: 'audience',
       label: Words('Audience'),
-      advanced: true,
       rows: <RowSpec>[
         ConditionRow(JsonPath('audience.when'), Words('Viewer condition')),
       ],

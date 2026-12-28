@@ -71,12 +71,7 @@ enum DialogInput {
         Words('Initial value'),
         rule: NumberRule(optional: true),
       ),
-      TextRow(
-        JsonPath('labelFormat'),
-        Words('Label translation'),
-        code: true,
-        advanced: true,
-      ),
+      TextRow(JsonPath('labelFormat'), Words('Label translation'), code: true),
     ],
   };
 

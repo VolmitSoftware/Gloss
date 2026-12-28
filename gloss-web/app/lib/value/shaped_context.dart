@@ -90,8 +90,6 @@ final class ShapedContext implements PropertyContext {
   @override
   PartRef get part => inner.part;
   @override
-  bool get advanced => inner.advanced;
-  @override
   bool get locked => inner.locked;
   @override
   PropertyContext below(JsonPath path) =>

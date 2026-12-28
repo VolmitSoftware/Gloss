@@ -11,7 +11,6 @@ final class ColorRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.alpha = false,

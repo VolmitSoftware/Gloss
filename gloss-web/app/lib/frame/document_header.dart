@@ -147,7 +147,6 @@ final class _Seen {
     required this.dockShown,
     required this.oneLine,
     required this.narrow,
-    required this.advanced,
     required this.problems,
   });
 
@@ -158,9 +157,7 @@ final class _Seen {
       id: document?.id,
       title: document?.title ?? '',
       kind: document == null ? null : kindBeside(document),
-      runtimeId: session.advanced && document != null
-          ? idBeside(document)
-          : null,
+      runtimeId: document == null ? null : idBeside(document),
       previous: open.previous?.title,
       view: open.store.view,
       front: ui.sideCovers ? ui.frontPage : null,
@@ -172,7 +169,6 @@ final class _Seen {
       dockShown: ui.dockShown,
       oneLine: session.middleWidth >= DocumentHeader.oneLineFrom,
       narrow: ui.sideCovers,
-      advanced: session.advanced,
       problems: document == null
           ? ProblemCount.none
           : open.problems.countOf(document.id),
@@ -184,13 +180,12 @@ final class _Seen {
   final String? kind, runtimeId, previous, front;
   final EditorView view;
   final bool draft, readOnly, naming, hasDock, dockShown, oneLine, narrow;
-  final bool advanced;
   final ProblemCount problems;
 
   Object get _all => (
     (id, title, kind, runtimeId, previous, front, view),
     (draft, readOnly),
-    (naming, hasDock, dockShown, oneLine, narrow, advanced, problems),
+    (naming, hasDock, dockShown, oneLine, narrow, problems),
   );
 
   @override

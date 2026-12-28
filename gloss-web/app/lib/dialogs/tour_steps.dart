@@ -71,10 +71,7 @@ final List<TourStep> tourSteps = <TourStep>[
   ),
   TourStep(
     () => huiText('Help and settings'),
-    () => huiText(
-      'Help, shortcuts, this tour and settings. Simple mode hides expert '
-      'fields; Advanced shows them all.',
-    ),
+    () => huiText('Help, shortcuts, this tour and settings.'),
     (EditorSession session) => const <String>['app-menu', 'more-menu'],
   ),
 ];

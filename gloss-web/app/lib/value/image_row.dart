@@ -21,7 +21,6 @@ final class ImageRow extends RowSpec {
     super.path,
     super.label, {
     super.help,
-    super.advanced,
     super.shownWhen,
     super.onWrite,
     this.several = false,

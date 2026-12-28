@@ -21,7 +21,7 @@ async function walk(page, where) {
 }
 
 async function mouse() {
-  const {browser, page, problems} = await open({hosted: true, at: workspace, width: 1600, height: 1000, storage: {'gloss.mode': 'advanced'}});
+  const {browser, page, problems} = await open({hosted: true, at: workspace, width: 1600, height: 1000});
   try {
     if (!await until(page, 'workspace', ready)) return;
     if (await height(page, '#toolbar') !== 38) fault('toolbar', `${await height(page, '#toolbar')} px high`);
@@ -60,7 +60,7 @@ async function mouse() {
 }
 
 async function finger() {
-  const {browser, page, problems} = await open({hosted: true, at: workspace, width: 390, height: 844, coarse: true, storage: {'gloss.mode': 'advanced'}});
+  const {browser, page, problems} = await open({hosted: true, at: workspace, width: 390, height: 844, coarse: true});
   try {
     if (!await until(page, 'workspace at 390', ready)) return;
     for (const colorScheme of ['dark', 'light']) {
