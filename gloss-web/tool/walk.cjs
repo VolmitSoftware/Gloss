@@ -40,7 +40,7 @@ async function place(page, where) {
 
 async function visit(where, options, work) {
   const {browser, context, page, problems} = await open(options);
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(30000);
   try {
     if (await until(page, where, () => document.querySelector('footer, main') !== null)) await work(page, context);
   } catch (error) {

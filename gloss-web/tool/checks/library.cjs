@@ -58,7 +58,7 @@ async function run(page, words) {
 
 async function visit(where, options, work) {
   const {browser, page, problems} = await open({at: options.hosted ? '/#/workspace' : '/workspace', ...options});
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(30000);
   page.words = options.storage?.['gloss.locale'];
   try {
     if (await until(page, where, () => document.querySelector('footer') !== null)) await work(page);

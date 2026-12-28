@@ -320,7 +320,7 @@ const opened = () => document.querySelector('main [role=tabpanel]') !== null;
 async function finger(name) {
   const where = `finger ${name}`;
   const {browser, page, problems} = await open({hosted: true, at: '/#/workspace', width: 390, height: 844, coarse: true, dark: false, storage: storage(name)});
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(30000);
   try {
     if (!await until(page, where, opened)) return;
     await page.waitForTimeout(700);

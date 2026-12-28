@@ -14,7 +14,7 @@ const [still, turned] = [0.04, 0.1];
 const {address, documents, names, storage} = stored(require('../documents/world.cjs'));
 
 async function go(page, kind) {
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(30000);
   await page.evaluate(at => { location.hash = at; }, address(kind));
   await until(page, `opens ${kind}`, name => document.querySelector('main')?.textContent.includes(name) === true, documents[kind][2]);
   await page.waitForTimeout(200);

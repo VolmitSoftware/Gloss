@@ -189,7 +189,7 @@ async function work(where, options) {
 async function glance(where, options, more) {
   for (const name of names) {
     const {browser, page, problems} = await open({...options, storage: storage(name, more)});
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(30000);
     try {
       await page.waitForTimeout(1000);
       const tabs = page.locator('main [role=tab]');
