@@ -1,6 +1,7 @@
 package art.arcane.gloss.entity;
 
 import art.arcane.gloss.Gloss;
+import art.arcane.gloss.hologram.RegionVisibility;
 import art.arcane.gloss.service.VisibilityGovernor;
 import art.arcane.gloss.integration.EcoMobsEntityNames;
 import art.arcane.gloss.bedrock.BedrockPolicy;
@@ -684,7 +685,8 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             EntityOverlaySource.ScanPolicy sourcePolicy = source == null ? EntityOverlaySource.ScanPolicy.INHERIT : source.scanPolicy();
             double range = sourcePolicy.range() > 0 ? sourcePolicy.range() : current.range();
             double distanceSquared = anchor.distanceSquared(target.x(), target.y(), target.z());
-            if (distanceSquared > range * range || !viewer.canSee(target.entity())) {
+            if (distanceSquared > range * range || !RegionVisibility.owned(target.entity())
+                || !viewer.canSee(target.entity())) {
                 continue;
             }
             int maximum = sourcePolicy.subjects() > 0 ? sourcePolicy.subjects() : current.maxEntitiesPerViewer();
@@ -792,7 +794,8 @@ public final class EntityOverlayService implements Listener, RegistryOwner {
             position.clone().add(0, target.getHeight() + paneOffset(target, current, null), 0), relationship, source);
         Player viewer = anchor.player();
         Runnable admit = () -> {
-            if (!enabled() || settings != current || !viewer.isOnline() || !viewer.canSee(target)) {
+            if (!enabled() || settings != current || !viewer.isOnline() || !RegionVisibility.owned(target)
+                || !viewer.canSee(target)) {
                 return;
             }
             EntityOverlayTarget overlay = admit(viewerId, cellTarget, current, sequence);

@@ -115,7 +115,7 @@ public final class ViewerDisplayBudget {
 
     private State create(Player viewer) {
         Map<UUID, Entity> displays = new HashMap<>();
-        DisplayEntityGroup.Transport transport = new WorldTransport(plugin, viewer, displays);
+        DisplayEntityGroup.Transport transport = new WorldTransport(viewer, displays);
         DisplayEntityGroup group = new DisplayEntityGroup(new DisplayEntityGroup.Options(viewer, surface.get(),
             () -> plugin.runtime().governor(), transport));
         UUID viewerId = viewer.getUniqueId();
@@ -131,12 +131,24 @@ public final class ViewerDisplayBudget {
     private record State(DisplayEntityGroup group, Map<UUID, Entity> displays) {
     }
 
-    private record WorldTransport(Gloss plugin, Player viewer, Map<UUID, Entity> displays)
-        implements DisplayEntityGroup.Transport {
+    private boolean shows(UUID viewerId, UUID handle) {
+        State state = viewers.get(viewerId);
+        return state != null && state.group.visible(handle);
+    }
+
+    private final class WorldTransport implements DisplayEntityGroup.Transport {
+        private final Player viewer;
+        private final Map<UUID, Entity> displays;
+
+        private WorldTransport(Player viewer, Map<UUID, Entity> displays) {
+            this.viewer = viewer;
+            this.displays = displays;
+        }
+
         @Override
         public boolean spawn(UUID handle) {
             Entity display = displays.get(handle);
-            if (display == null || !viewer.isOnline()) {
+            if (display == null || !viewer.isOnline() || !RegionVisibility.owned(display)) {
                 return false;
             }
             viewer.showEntity(plugin, display);
@@ -147,8 +159,9 @@ public final class ViewerDisplayBudget {
         public void remove(List<UUID> handles, boolean delete) {
             for (UUID handle : handles) {
                 Entity display = displays.get(handle);
-                if (display != null && viewer.isOnline()) {
-                    viewer.hideEntity(plugin, display);
+                if (display != null) {
+                    RegionVisibility.apply(plugin, viewer, display, () -> !shows(viewer.getUniqueId(), handle),
+                        () -> viewer.hideEntity(plugin, display));
                 }
                 if (delete) {
                     displays.remove(handle);

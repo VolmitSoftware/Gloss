@@ -11,6 +11,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -95,6 +96,27 @@ class TemporaryHologramMotionTest {
 
         assertEquals(callsAfterSpawn, display.callLog.size(), "an unmoved hologram must not re-arm motion");
         assertTrue(display.teleports.isEmpty());
+    }
+
+    @Test
+    void aDisplayThatMovedIntoAnotherRegionIsLeftAloneUntilTheNextDrive() {
+        TemporaryHologramDisplay temporary = temporary("t-region");
+        temporary.bindRenderedFrames(time -> List.of("frame"));
+        temporary.drive(true);
+        DisplayHandle display = harness.onlySpawned(world);
+        AtomicInteger reads = new AtomicInteger();
+        display.entityIdRead = reads::incrementAndGet;
+
+        harness.ownsThread = false;
+        temporary.teleport(harness.at(world, 4000.5D, 64.0D, 4000.5D));
+        temporary.drive(true);
+        assertEquals(1, display.teleports.size());
+        assertEquals(0, reads.get(), "the display belongs to the destination region after the move");
+
+        harness.ownsThread = true;
+        temporary.drive(true);
+        assertEquals(1, display.teleports.size());
+        assertFalse(display.removed);
     }
 
     @Test

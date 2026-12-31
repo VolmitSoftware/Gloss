@@ -85,6 +85,10 @@ public final class DisplayEntityGroup {
         return shown;
     }
 
+    public boolean visible(UUID handle) {
+        return visible.contains(handle);
+    }
+
     public int visibleCount() {
         return shownCount;
     }
